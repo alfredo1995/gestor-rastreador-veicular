@@ -1,0 +1,255 @@
+{
+  "prefixo": "funil-",
+  "modo": "largo",
+  "titulo": "Do telefonema à visita marcada",
+  "etiqueta": "Percorrido em produção &nbsp;·&nbsp; 08/10/2026 &nbsp;·&nbsp; empresa 66 (base de teste)",
+  "linha": "Cadastro de lead, funil de vendas e <strong>agendamento</strong> — os três na ordem em que acontecem, em 26 passos clicados de verdade no painel. O interessado liga, vira cartão no funil, atravessa os estágios, vira cliente, ganha placa, ordem de serviço e <strong>hora marcada na agenda do técnico</strong> — e cada passo que escreve data ou hora mostra, ao lado, o que o servidor devolveu depois.",
+  "provas": [
+    {
+      "titulo": "O fluxo fecha",
+      "texto": "Do primeiro telefonema até a visita na agenda de um técnico, sem sair do painel e sem nenhuma etapa feita por fora."
+    },
+    {
+      "titulo": "São DOIS agendamentos",
+      "texto": "O retorno que o vendedor marca na ficha do lead, e a visita que a gestão marca na ordem. Gente diferente, telas diferentes, campos diferentes."
+    },
+    {
+      "titulo": "A hora combinada é a hora gravada",
+      "texto": "14:30 na criação, 16:00 ao remarcar — conferidos no banco a cada Salvar, porque foi aqui que moraram os defeitos de horário deste mês."
+    },
+    {
+      "titulo": "O achado, corrigido no mesmo dia",
+      "texto": "O percurso pegou a ficha mostrando a hora ANTIGA depois de salvar — o relato “remarquei e ele voltou sozinho”. A correção foi ao ar em 08/10/2026, e estes prints são de depois dela."
+    }
+  ],
+  "atos": {
+    "Onde o negócio começa": "A porta de entrada, e o quadro que a empresa olha todo dia",
+    "O interessado": "Do telefonema ao cartão no funil",
+    "Tocar o funil": "Avançar, perder com motivo, e converter",
+    "Da venda para a operação": "O cliente nasce, a placa entra",
+    "A visita marcada": "A ordem de serviço com dia, hora e técnico",
+    "A agenda, e o remarcar": "O dia do técnico, e o que acontece quando o cliente pede outro horário"
+  },
+  "titulo_gravado": "O que esta rodada escreveu",
+  "gravado": [
+    [
+      "Lead criado",
+      "#1516 — ROTA DO SOL TRANSPORTES LTDA"
+    ],
+    [
+      "Estágio final",
+      "ganho",
+      "ok"
+    ],
+    [
+      "Retorno marcado",
+      "09/10/2026 10:30 — gravado 10:30",
+      "ok"
+    ],
+    [
+      "Cliente criado",
+      "#219, do próprio lead",
+      "ok"
+    ],
+    [
+      "Placa",
+      "RTS4F28 · Rastreamento Plus (sem ativação)"
+    ],
+    [
+      "Ordem de serviço",
+      "OS-000360 — instalação, 09/10/2026"
+    ],
+    [
+      "Hora na criação",
+      "pedida 14:30 — gravada 14:30",
+      "ok"
+    ],
+    [
+      "Hora ao remarcar",
+      "pedida 16:00 — gravada 16:00",
+      "ok"
+    ],
+    [
+      "Hora que a ficha mostrou",
+      "16:00 — a mesma do banco",
+      "ok"
+    ]
+  ],
+  "fora": [
+    [
+      "A montagem e a conclusão da ordem.",
+      "Rastreador + chip + placa num conjunto, check-list, foto e o botão que encerra a visita são o dia do técnico — estão nos roteiros do celular e do escritório. Aqui a ordem fica <b>marcada</b>, que é onde o agendamento termina."
+    ],
+    [
+      "A ativação e a primeira fatura.",
+      "A placa nasce <b>sem data de ativação</b>, e é a conclusão da ordem de instalação que grava essa data. Cobrança e régua seguem desligadas nesta empresa por decisão do dono: nada aqui emite boleto."
+    ],
+    [
+      "O lembrete D-1 por WhatsApp.",
+      "O botão existe no alto da agenda e dispara mensagem de verdade para o cliente. Não foi tocado — roteiro que exercita a tela não tem o direito de mandar mensagem para ninguém."
+    ],
+    [
+      "O funil visto pelo VENDEDOR.",
+      "Tudo aqui foi feito pela conta de administração, que vê o funil inteiro. O vendedor vê o mesmo quadro recortado na carteira dele, e não alcança ordem de serviço — isso está no roteiro de vendas."
+    ]
+  ],
+  "rodape": "Empresa 66 (TESTE GERAL), prints de 1366&nbsp;×&nbsp;940 no tema claro. O lead, o cliente, a placa e a ordem são fictícios. O roteiro é repetível: a cada rodada ele escolhe uma placa e um CNPJ ainda livres, porque apagar ordem e veículo no RASTOR é baixa lógica — por isso aparecem, ao fundo de alguns prints, ordens <em>canceladas</em> do mesmo cliente (RTS4F21 a RTS4F26), que são das rodadas anteriores deste mesmo percurso.",
+  "passos": [
+    {
+      "arquivo": "01-login",
+      "ato": "Onde o negócio começa",
+      "titulo": "A porta",
+      "texto": "Mesmo endereço para todo mundo; o que muda é o que cada conta alcança, e isso é decidido no servidor. Este percurso inteiro foi feito com a conta de <strong>administração</strong> da empresa de teste."
+    },
+    {
+      "arquivo": "02-funil",
+      "ato": "Onde o negócio começa",
+      "titulo": "O funil de vendas",
+      "texto": "Seis estágios, e cada coluna <strong>soma dinheiro</strong> — não é uma lista colorida. Em cima, os indicadores do trimestre: total, em andamento, conversão, <em>win rate</em>, ganhos e perdidos. É esta a tela que responde \"onde a semana está parada\"."
+    },
+    {
+      "arquivo": "03-lead-vazio",
+      "ato": "O interessado",
+      "titulo": "Novo lead",
+      "texto": "O formulário vem em <strong>seções</strong> — contato, veículo e plano, origem e responsável, acompanhamento. Ele pede pouco de propósito: lead é um telefonema, e exigir cadastro completo antes da primeira conversa é o jeito mais rápido de o atendente anotar no papel."
+    },
+    {
+      "arquivo": "04-lead-contato",
+      "ato": "O interessado",
+      "titulo": "Quem ligou",
+      "texto": "Nome, documento, telefone, WhatsApp, cidade. O quadro preto mede o que interessa: digitou-se <code>43999887766</code> e o campo desenhou <strong>(43) 99988-7766</strong>. A máscara é da tela — no banco ficam os dígitos, e é assim que se quer, senão discar vira interpretação de pontuação. O CNPJ é conferido na hora: documento errado não entra, porque daqui ele é copiado para o cadastro do cliente e, lá na frente, para o gateway de cobrança."
+    },
+    {
+      "arquivo": "05-lead-valor",
+      "ato": "O interessado",
+      "titulo": "O que ele tem, e quanto vale",
+      "texto": "Duas Ford Ranger. O <strong>Plano sai da tabela de preços da empresa</strong> (Rastreamento Plus — R$ 69,90), e não de texto livre: era palpite de grafia até 08/10/2026, e esse nome é o que vai para o cadastro do cliente na conversão. O <strong>Valor Estimado se calcula sozinho</strong> — R$ 139,80 por duas placas — e só para de se calcular quando alguém digita um valor negociado."
+    },
+    {
+      "arquivo": "06-lead-retorno",
+      "ato": "O interessado",
+      "titulo": "O primeiro agendamento: o retorno",
+      "texto": "A <strong>Próxima Ação</strong> é o agendamento de quem vende: dia e hora de ligar de volta. É dela que sai o aviso de lead <em>atrasado</em> no cartão. Marcado para amanhã, 10:30 — e ao lado, a observação com o que o cliente pediu, que é o texto que o vendedor relê antes de discar."
+    },
+    {
+      "arquivo": "07-lead-no-funil",
+      "ato": "O interessado",
+      "titulo": "O cartão entra em Novos",
+      "texto": "Salvou: o cartão nasce na primeira coluna, com valor, veículo, origem e a data do retorno — e com a idade (<em>hoje</em>) no canto. O quadro preto confere o que o <strong>servidor</strong> guardou, inclusive o retorno: pedido 10:30 em São Paulo, gravado 10:30 em São Paulo. <em>(Até esta manhã esse canto dizia “-1d” num lead recém-criado: a idade é calculada com o relógio do navegador contra um carimbo do relógio do servidor, e o arredondamento de um intervalo negativo desce para -1. Bastavam três segundos de diferença entre os dois relógios. Corrigido em 08/10/2026.)</em>"
+    },
+    {
+      "arquivo": "08-ficha",
+      "ato": "Tocar o funil",
+      "titulo": "A ficha do lead",
+      "texto": "O clique no cartão abre a ficha em <strong>leitura</strong>, e não o formulário: a pergunta de quem clica é quase sempre \"em que pé está\", e respondê-la dentro de uma tela onde qualquer tecla altera o cadastro é pedir dado trocado sem querer. O estágio atual fica à vista, e os outros viram botões."
+    },
+    {
+      "arquivo": "09-qualificado",
+      "ato": "Tocar o funil",
+      "titulo": "Avançou de coluna",
+      "texto": "Mover é um clique, e fica gravado quando. Repare na soma: <strong>Qualificados passou de R$ 7.481,70 para R$ 7.621,50</strong> — exatamente os R$ 139,80 que mudaram de lugar. É esse acompanhamento que faz a coluna significar alguma coisa."
+    },
+    {
+      "arquivo": "10-proposta",
+      "ato": "Tocar o funil",
+      "titulo": "Proposta enviada",
+      "texto": "Segunda parada. O funil tem seis estágios e nenhum deles é obrigatório: quem fecha na primeira conversa salta direto para ganho, e o quadro continua somando certo."
+    },
+    {
+      "arquivo": "11-perda-pede-motivo",
+      "ato": "Tocar o funil",
+      "titulo": "Perder exige motivo",
+      "texto": "Marcar como perdido abre esta pergunta, e o botão de confirmar fica <strong>apagado enquanto não houver motivo</strong>: preço, sem interesse, concorrente, sem contato, plano não serve, outros — com detalhe opcional. Funil em que só se avança não ensina nada sobre o que não fecha. Aqui o roteiro <em>cancelou</em>: este lead não foi perdido."
+    },
+    {
+      "arquivo": "12-convertido",
+      "ato": "Tocar o funil",
+      "titulo": "Converter em cliente",
+      "texto": "Um botão, e o lead vira cadastro: nome, documento, telefone, cidade e o plano vão para <code>clients</code> pelo <strong>mesmo caminho do cadastro normal</strong> — com código de indicação, linha de histórico e os padrões comerciais da empresa. O lead fica marcado como ganho e guarda o número do cliente que nasceu dele."
+    },
+    {
+      "arquivo": "13-cliente",
+      "ato": "Da venda para a operação",
+      "titulo": "O cadastro que nasceu do lead",
+      "texto": "Nada foi redigitado: CNPJ, cidade, telefone e e-mail vieram do funil, e a forma de pagamento (<em>Boleto · Mensal</em>) veio dos padrões da empresa. É a partir daqui que o cliente existe para a operação e para o financeiro."
+    },
+    {
+      "arquivo": "14-veiculo",
+      "ato": "Da venda para a operação",
+      "titulo": "A placa",
+      "texto": "O que se rastreia — e o que se cobra — é a <strong>placa</strong>, não o cliente. Ela entra com marca, modelo, tipo e cor (que decidem o desenho do veículo no painel inteiro), vinculada ao cliente e <strong>ao plano</strong>: é do plano que sai o valor da fatura, com a primeira proporcional aos dias a partir da ativação."
+    },
+    {
+      "arquivo": "15-veiculo-salvo",
+      "ato": "Da venda para a operação",
+      "titulo": "Na lista, e ainda sem cobrar",
+      "texto": "A placa já existe, com plano e dono — e <strong>sem data de ativação</strong>. Essa data nasce quando a ordem de instalação é concluída, e é ela que liga a cobrança. Placa cadastrada não é placa faturada, e essa distinção é o que impede cobrar um veículo que ainda não tem rastreador."
+    },
+    {
+      "arquivo": "16-ordens",
+      "ato": "A visita marcada",
+      "titulo": "A fila da empresa",
+      "texto": "Ordens de Serviço é onde a operação vive: cada cartão traz o número, a situação, o tipo, a placa, o valor, o técnico e <strong>quando está agendada</strong>. Os filtros de cima recortam por situação e por tipo."
+    },
+    {
+      "arquivo": "17-ordem-tipo",
+      "ato": "A visita marcada",
+      "titulo": "O tipo decide o que a conclusão faz",
+      "texto": "\"Instalação\" traz o aviso que faltava na tela: <strong>ao concluir, esta ordem ATIVA a placa — é dela que saem a primeira fatura e a vigência do contrato</strong>. Escolher instalação quando era manutenção grava uma data de ativação que vira cobrança; agora isso está escrito onde se escolhe."
+    },
+    {
+      "arquivo": "18-ordem-agenda",
+      "ato": "A visita marcada",
+      "titulo": "Cliente, placa, técnico, dia e hora",
+      "texto": "O cliente e a placa saem de campos de <strong>busca</strong>, e não de listas roláveis — em produção são centenas de cada. Só aparecem os veículos do cliente escolhido. Depois vêm o endereço do atendimento, o dia, a <strong>hora combinada</strong> e o valor do serviço."
+    },
+    {
+      "arquivo": "19-ordem-salva",
+      "ato": "A visita marcada",
+      "titulo": "A ordem entra na fila",
+      "texto": "OS-000358, instalação, amanhã às 14:30, com o técnico atribuído. O quadro preto compara o que foi pedido com o que o servidor gravou — <strong>dia e hora batem</strong>. A conferência não é cerimônia: até este mês, editar uma ordem podia apagar a data e sumir com ela da agenda, com resposta de sucesso."
+    },
+    {
+      "arquivo": "20-agenda-dia",
+      "ato": "A agenda, e o remarcar",
+      "titulo": "O dia, técnico por técnico",
+      "texto": "A agenda agrupa por técnico e ordena por hora. Cada visita é um cartão com horário, cliente, placa, endereço e telefone, e quatro portas: <strong>Ver</strong> a ficha, abrir a <strong>OS</strong>, a <strong>conversa</strong> com o campo e <strong>Editar</strong>. No alto, o seletor de dia, a visão de semana e os lembretes de véspera."
+    },
+    {
+      "arquivo": "21-visita-ficha",
+      "ato": "A agenda, e o remarcar",
+      "titulo": "A ficha da visita, em leitura",
+      "texto": "Quem é, onde é — com o <strong>mapa do endereço</strong> —, quando e com quem. Esta tela existe porque, até 07/10/2026, o único jeito de conferir o endereço inteiro ou o técnico era abrir a <em>edição</em>: formulário e botão Salvar para fazer uma leitura."
+    },
+    {
+      "arquivo": "22-visita-editar",
+      "ato": "A agenda, e o remarcar",
+      "titulo": "Os três campos da gestão",
+      "texto": "Mesmo quadro, agora escrevendo: <strong>data, hora e instalador</strong>, mais a situação e a nota da ordem. Para o técnico esses três são leitura mesmo na edição — remarcar é combinar com o cliente, e quem fala com o cliente é o escritório. A API recusa, não só o botão."
+    },
+    {
+      "arquivo": "23-visita-remarcada",
+      "ato": "A agenda, e o remarcar",
+      "titulo": "O cliente pediu mais tarde",
+      "texto": "14:30 vira 16:00. O Salvar manda <strong>só o campo que mudou</strong>, e isso não é economia de rede: reenviar o formulário inteiro fazia a edição de uma ordem sem técnico ser recusada com \"Dados inválidos\", e o próprio técnico levar 403 ao mexer na nota."
+    },
+    {
+      "arquivo": "24-agenda-depois",
+      "ato": "A agenda, e o remarcar",
+      "titulo": "Gravou 16:00 — e é 16:00 que a ficha diz",
+      "texto": "Três medidas, as três iguais: <strong>pedido 16:00, gravado no banco 16:00, mostrado na ficha 16:00</strong>. <em>Este passo é o motivo de o roteiro existir.</em> Na primeira vez que ele foi percorrido, hoje de manhã, a ficha voltava para a leitura anunciando “09/10/2026 às 14:30” com 16:00 já no banco: ela desenhava a visita que recebeu ao abrir, e a agenda atrás recarregava sozinha. O dado estava certo e a tela mentia — que é a forma exata do relato <strong>“remarquei e ele voltou sozinho”</strong>, e ainda convida a remarcar de novo. Corrigido em 08/10/2026 (<code>Agenda.jsx</code>: o quadro passa a receber a ordem recarregada, e fecha se ela saiu do dia). Estes prints são da rodada seguinte à correção."
+    },
+    {
+      "arquivo": "25-agenda-cartao",
+      "ato": "A agenda, e o remarcar",
+      "titulo": "E o cartão concorda",
+      "texto": "Fechado o quadro, o cartão da agenda mostra a mesma hora — ficha, cartão e banco dizendo 16:00. Antes da correção, era <strong>só aqui</strong>, depois de fechar e reabrir, que a hora nova aparecia: um clique de distância entre acreditar e não acreditar que o sistema salvou."
+    },
+    {
+      "arquivo": "26-semana",
+      "ato": "A agenda, e o remarcar",
+      "titulo": "A semana, por técnico",
+      "texto": "Cada técnico vira um cartão, e os sete dias são botões: dia com visita fica azul e leva para ele; dia vazio fica apagado e inerte. A semana conta <strong>só o que está em aberto</strong> — concluídas e canceladas não entram aqui, e continuam na visão de Dia. Essa frase está escrita na tela desde que alguém trocou de visão, viu o número mudar e concluiu que o sistema tinha perdido a agenda."
+    }
+  ]
+}

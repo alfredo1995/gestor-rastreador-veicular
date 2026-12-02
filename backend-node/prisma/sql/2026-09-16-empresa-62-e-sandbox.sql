@@ -1,0 +1,50 @@
+-- dialeto: ambos
+
+-- A EMPRESA 62 PASSA A DIZER, NO BANCO, O QUE JA ERA VERDADE
+--
+-- ─── O que esta linha corrige ────────────────────────────────────────
+--
+-- Em 08/09/2026 o dono decidiu que os exercicios do sistema acontecem na
+-- empresa 62 — ALFREDO TESTER TESTER, modo manual, criada para isso. A
+-- decisao virou regra escrita e foi seguida desde entao.
+--
+-- So que `tenants.ambiente` nunca soube dela. A coluna nasceu em 01/09 com
+-- `producao` por padrao, e as marcadas como sandbox foram as que existiam
+-- naquele dia: 1, 3, 4 e 5. A 61 e a 62 vieram depois.
+--
+-- O resultado e o avesso do que se queria: **a unica empresa que a regra manda
+-- usar para teste era a unica que os scripts de simulacao recusavam**, enquanto
+-- as tres ficticias de 28/08 seguiam liberadas. Quem fosse exercitar qualquer
+-- coisa na 62 batia na trava e tinha duas saidas — mudar de empresa, ou
+-- desligar a trava. A segunda e a que custa caro, e e a que um prazo apertado
+-- escolhe.
+--
+-- ─── Por que isto e uma DECLARACAO, e nao uma deducao ────────────────
+--
+-- O delta de 01/09 ja explicava: nenhuma linha do banco separa empresa real de
+-- descartavel. Em 28/08 a empresa REAL tinha zero faturas, zero pagamentos e
+-- zero contratos, igual as de teste — qualquer heuristica do tipo "empresa
+-- vazia pode receber simulacao" teria aprovado exatamente o caso que cobrou 32
+-- clientes de verdade.
+--
+-- Entao isto aqui nao infere nada: registra uma decisao humana, tomada em
+-- 08/09 e reafirmada em 16/09/2026, de que a 62 e descartavel.
+--
+-- ─── O que NAO entra, e por que ──────────────────────────────────────
+--
+-- A **61 (REST LTDA)** fica de fora. Ela e do dono e nao foi declarada
+-- descartavel por ninguem — e o padrao `producao` existe justamente para que
+-- esquecer seja seguro. Marcar "as duas novas de uma vez" seria inferir.
+--
+-- A **2 (APOLLOSAT)** continua de fora pelo motivo obvio: e a empresa real.
+--
+-- ─── Por que um delta novo, e nao editar o de 01/09 ──────────────────
+--
+-- `prisma/migrar.mjs` guarda a impressao de cada delta aplicado e AVISA quando
+-- um ja aplicado foi editado. Mexer no antigo produziria esse aviso em todo
+-- servidor que ja o rodou, sem nada de errado ter acontecido — e aviso que
+-- aparece sem motivo e aviso que se aprende a ignorar.
+--
+-- Idempotente nos dois dialetos: so mexe em quem ainda nao esta marcado.
+
+UPDATE tenants SET ambiente = 'sandbox' WHERE id = 62 AND ambiente <> 'sandbox';

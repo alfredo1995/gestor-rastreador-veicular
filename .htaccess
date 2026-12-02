@@ -1,0 +1,227 @@
+# ============================================================
+# RASTOR V5.5 - Root .htaccess - Security Hardened
+#
+#   ██  ESTE ARQUIVO NAO PROTEGE NADA. NAO E LIDO POR NINGUEM.  ██
+#
+# ============================================================
+#
+# Ele foi escrito para LiteSpeed/Apache + PHP, que era a arquitetura ate
+# 08/05/2026. Hoje quem serve o painel e o nginx (container `rastor-web` +
+# vhost do host), e **nginx nao le `.htaccess`** — nem por engano, nem
+# parcialmente: o mecanismo nao existe nesse servidor.
+#
+# Ele fica no repositorio pela mesma razao que `api/` fica: e a especificacao
+# executavel de uma decisao antiga, e apagar levaria junto o registro do que
+# um dia foi protegido. **Mas ate 08/09/2026 ele nao dizia isso** — abria com
+# "Security Hardened" e listava um WAF completo, e o unico comentario da stack
+# Node que o citava prometia que o nginx "replicava" o arquivo. Quem abrisse
+# concluiria que ha um WAF ligado. Nao ha. Dizer isso no topo e o item 5 da
+# vistoria de 04/09/2026, e a decisao registrada aqui vale mais que o resto do
+# arquivo.
+#
+# ─── O QUE FOI CONFERIDO CONTRA PRODUCAO EM 08/09/2026 ───────────────
+#
+# Cada regra abaixo foi EXERCITADA contra painel.rastor.com.br, e nao lida:
+#
+#   regra do .htaccess              hoje            onde vive agora
+#   ------------------------------  --------------  -----------------------
+#   arquivo oculto (.env/.git/...)  COBERTA (404)   rastor.conf, location ~ /\.
+#   extensao perigosa (.sql/.bak)   COBERTA (404)   rastor.conf, location ~ \.(env|...)$
+#   codigo de servidor (.php/.py)   COBERTA (404)   rastor.conf, location ~ \.(php|...)$
+#   path traversal codificado       COBERTA (400)   o proprio nginx normaliza
+#   cabecalhos de seguranca         COBERTA         snippets/seguranca.conf (v6.8.43)
+#   HSTS                            COBERTA         helmet, em app.ts
+#   `Header unset Server`           COBERTA         server_tokens off no vhost do
+#                                                   HOST — 08/09/2026; ate entao
+#                                                   saia `nginx/1.24.0 (Ubuntu)`
+#   limite de corpo (10 MB)         COBERTA         client_max_body_size (3m na
+#                                                   API, 5m no host)
+#   SQLi/XSS/wrapper na query       NAO PORTADA     de proposito, ver abaixo
+#   bad bot por User-Agent          NAO PORTADA     de proposito, ver abaixo
+#
+# ─── POR QUE O WAF DE QUERY STRING NAO FOI PORTADO ───────────────────
+#
+# Nao foi esquecimento nem preguica. Sao tres razoes, e a primeira sozinha ja
+# bastaria:
+#
+# 1. **Ele olhava onde o dado nao passa.** As regras inspecionam
+#    `QUERY_STRING` e `REQUEST_URI`. A API do RASTOR recebe JSON no CORPO de
+#    POST/PUT — nenhuma dessas regras jamais olhou para la. Portar seria
+#    reconstruir uma tranca na janela que ninguem usa.
+#
+# 2. **A query string chega a um arquivo estatico.** Medido: `?q=<script>...`
+#    devolve 200 servindo `index.html`, que e o build do Vite. Nada interpola
+#    a query no HTML, entao nao ha XSS refletido para bloquear. Idem
+#    `php://filter`: nao ha interpretador PHP no container.
+#
+# 3. **O que protege de SQL injection ja esta um nivel abaixo, e melhor.**
+#    Toda consulta passa por Prisma parametrizado; a varredura da v6.8.43
+#    conferiu as 140 consultas cruas, todas com filtro de empresa e valor por
+#    parametro. Regex em cima disso nao acrescenta defesa e ACRESCENTA falso
+#    positivo — um cliente chamado "SELECT ... LTDA", um endereco com `../`,
+#    uma anotacao com `<script>` passam a ser recusados. A analise de
+#    07/05/2026 ja tinha anotado isso: "WAF query string com falsos positivos
+#    previsiveis".
+#
+# ─── POR QUE O BLOQUEIO POR USER-AGENT NAO FOI PORTADO ───────────────
+#
+# Porque o User-Agent e escolhido por quem ataca. `curl -A Mozilla` derruba a
+# regra inteira, e nenhum scanner serio anuncia o proprio nome. O que sobra e
+# a impressao de defesa, que e pior que nada: ela desloca a atencao de quem
+# revisa. Quem realmente segura volume aqui e o fail2ban do host, que conta
+# tentativa e nao acredita em cracha.
+#
+# ─── CONDICAO PARA APAGAR ESTE ARQUIVO ───────────────────────────────
+#
+# Igual a `api/LEIA-ME.md`: quando `api/` sair, este sai junto — os dois so
+# fazem sentido descrevendo a mesma arquitetura. Enquanto `api/` estiver aqui
+# como especificacao do formato de cifra e do JWT, este fica como
+# especificacao do que a borda daquela epoca bloqueava.
+#
+# Ha guarda automatica em `config/waf-historico.test.ts`: ela reprova se este
+# aviso sumir do topo, e reprova se alguem escrever noutro lugar que o nginx
+# "replica" o `.htaccess`.
+# ============================================================
+
+DirectoryIndex public/index.html
+
+# ── Desabilitar listagem de diretorios ──
+Options -Indexes -MultiViews
+
+# ── Headers de Seguranca (GLOBAL) ──
+<IfModule mod_headers.c>
+    # Previne MIME-type sniffing
+    Header always set X-Content-Type-Options "nosniff"
+    # Previne clickjacking
+    Header always set X-Frame-Options "SAMEORIGIN"
+    # XSS Protection (legacy browsers)
+    Header always set X-XSS-Protection "1; mode=block"
+    # HSTS - Forca HTTPS por 1 ano
+    Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
+    # Referrer Policy
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    # Permissions Policy
+    Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(self)"
+    # Remove server signature
+    Header always unset X-Powered-By
+    Header always unset Server
+</IfModule>
+
+# ── Server Signature Off ──
+ServerSignature Off
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # ════════════════════════════════════════════
+    # BLOQUEAR ACESSO A ARQUIVOS/PASTAS SENSIVEIS
+    # ════════════════════════════════════════════
+
+    # Bloquear .git, .env, .claude, .svn, .hg
+    RewriteRule ^\.git(/|$) - [F,L]
+    RewriteRule ^\.env$ - [F,L]
+    RewriteRule ^\.claude(/|$) - [F,L]
+    RewriteRule ^\.svn(/|$) - [F,L]
+    RewriteRule ^\.hg(/|$) - [F,L]
+
+    # Bloquear docs/, deploy/, frontend/ (source code)
+    RewriteRule ^docs(/|$) - [F,L]
+    RewriteRule ^deploy(/|$) - [F,L]
+    RewriteRule ^frontend(/|$) - [F,L]
+
+    # Bloquear acesso direto a pastas internas da API
+    RewriteRule ^api/config(/|$) - [F,L]
+    RewriteRule ^api/core(/|$) - [F,L]
+    RewriteRule ^api/models(/|$) - [F,L]
+    RewriteRule ^api/middleware(/|$) - [F,L]
+    RewriteRule ^api/services(/|$) - [F,L]
+    RewriteRule ^api/sql(/|$) - [F,L]
+    RewriteRule ^api/controllers(/|$) - [F,L]
+    RewriteRule ^api/autoload\.php$ - [F,L]
+    RewriteRule ^api/debug\.php$ - [F,L]
+
+    # ════════════════════════════════════════════
+    # WAF - BLOQUEAR PAYLOADS MALICIOSOS NA URL
+    # ════════════════════════════════════════════
+
+    # SQL Injection patterns na query string
+    RewriteCond %{QUERY_STRING} (\bUNION\b.*\bSELECT\b|\bSELECT\b.*\bFROM\b.*\bWHERE\b) [NC,OR]
+    RewriteCond %{QUERY_STRING} (\bINSERT\b.*\bINTO\b|\bDELETE\b.*\bFROM\b|\bDROP\b.*\bTABLE\b) [NC,OR]
+    RewriteCond %{QUERY_STRING} (\bUPDATE\b.*\bSET\b|\bALTER\b.*\bTABLE\b) [NC,OR]
+    RewriteCond %{QUERY_STRING} (CONCAT\s*\(|CHAR\s*\(|0x[0-9a-f]{8,}|BENCHMARK\s*\() [NC,OR]
+    RewriteCond %{QUERY_STRING} (SLEEP\s*\(|WAITFOR\s+DELAY|LOAD_FILE\s*\(|INTO\s+(OUT|DUMP)FILE) [NC,OR]
+    RewriteCond %{QUERY_STRING} (information_schema|sysdatabases|syslogins|sysusers) [NC]
+    RewriteRule .* - [F,L]
+
+    # Path traversal
+    RewriteCond %{QUERY_STRING} (\.\./|\.\.\\|%2e%2e%2f|%2e%2e/) [NC,OR]
+    RewriteCond %{REQUEST_URI} (\.\./|\.\.\\|%2e%2e%2f|%2e%2e/) [NC]
+    RewriteRule .* - [F,L]
+
+    # XSS patterns na query string
+    RewriteCond %{QUERY_STRING} (<script|%3Cscript|javascript:|vbscript:|onload=|onerror=|onclick=) [NC,OR]
+    RewriteCond %{QUERY_STRING} (document\.cookie|document\.write|window\.location) [NC]
+    RewriteRule .* - [F,L]
+
+    # Null bytes
+    RewriteCond %{QUERY_STRING} (%00|%0d%0a|\0) [NC,OR]
+    RewriteCond %{REQUEST_URI} (%00|%0d%0a|\0) [NC]
+    RewriteRule .* - [F,L]
+
+    # PHP wrappers / Remote File Inclusion
+    RewriteCond %{QUERY_STRING} (php://|data://|expect://|zip://|phar://|glob://) [NC]
+    RewriteRule .* - [F,L]
+
+    # ════════════════════════════════════════════
+    # BLOQUEAR BAD BOTS / SCANNERS
+    # ════════════════════════════════════════════
+    RewriteCond %{HTTP_USER_AGENT} (nikto|sqlmap|nmap|masscan|havij|acunetix|nessus|w3af|dirbuster|gobuster|wfuzz|nuclei) [NC]
+    RewriteRule .* - [F,L]
+
+    # ════════════════════════════════════════════
+    # ROTAS NORMAIS
+    # ════════════════════════════════════════════
+
+    # Handle Authorization Header
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+    # API routes -> api/index.php
+    RewriteRule ^api(/.*)?$ api/index.php [QSA,L]
+
+    # Real files serve directly
+    RewriteCond %{REQUEST_FILENAME} -f
+    RewriteRule ^ - [L]
+
+    # Assets -> public/
+    RewriteRule ^assets/(.*)$ public/assets/$1 [L]
+
+    # SPA fallback -> public/index.html
+    RewriteRule ^(.*)$ public/index.html [L]
+</IfModule>
+
+# ════════════════════════════════════════════
+# BLOQUEAR EXTENSOES PERIGOSAS
+# ════════════════════════════════════════════
+<FilesMatch "\.(env|ini|log|sh|sql|bak|old|tmp|swp|dist|cfg|conf|yaml|yml|toml|xml|md|json|lock|git|svn)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+</FilesMatch>
+
+# Bloquear arquivos ocultos (exceto .htaccess)
+<FilesMatch "^\.(?!htaccess)">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+</FilesMatch>
+
+# ════════════════════════════════════════════
+# LIMITAR TAMANHO DE REQUEST (anti-flood)
+# ════════════════════════════════════════════
+<IfModule mod_security2.c>
+    SecRequestBodyLimit 10485760
+</IfModule>
+
+# Limitar upload
+LimitRequestBody 10485760

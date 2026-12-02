@@ -1,0 +1,224 @@
+{
+  "meta": {
+    "projeto": "RASTOR",
+    "descricao": "ERP SaaS multi-tenant para empresas de rastreamento veicular",
+    "gerado_em": "2026-08-05",
+    "fonte": "Mapeamento a partir da leitura direta do codigo-fonte (nao da documentacao)",
+    "aviso": "Numeros e listas refletem o estado real do repositorio na data de geracao. A documentacao textual (CLAUDE.md, MEMORY.md, SOBRE.md) estava desatualizada; ver secao 'divergencias'.",
+    "versao_real_funcional": "v6.3.0 (nenhum arquivo declara isso canonicamente)",
+    "empresa": { "nome": "TMAX TELECOM", "cnpj": "60.505.378/0001-79", "local": "Sao Paulo" }
+  },
+
+  "componentes": [
+    {
+      "nome": "Backend Node (producao VPS)",
+      "papel": "Backend HTTP principal, em producao na VPS Contabo",
+      "status": "ativo",
+      "caminho": "backend-node/",
+      "stack": ["Node >=22", "TypeScript 5.7", "Express 5", "Prisma 5", "ESM"],
+      "versao_reportada": "6.0.0-node (GET /health e GET /)",
+      "versao_package": "0.1.0",
+      "modulos": 48,
+      "rotas": 229,
+      "entrypoint": "src/server.ts -> src/app.ts (createApp), tudo montado sob /api",
+      "auth": "JWT HS256 via lib jose (nao jsonwebtoken); bcrypt cost 12; Crypto AES-256-CBC via node:crypto",
+      "middlewares_globais": ["helmet (CSP off)", "cors (allowlist CORS_ALLOWED_ORIGINS, credentials)", "express.json 10mb", "express.urlencoded", "pino-http"],
+      "ordem_routers": "publicos antes dos com auth: health, contracts(pub), nps(pub), referrals(pub), bot(pub), webhooks, client-portal, depois auth e o resto",
+      "modulos_nao_documentados_no_claude_md": ["agenda", "dunning", "leads", "nps", "payouts", "referrals", "client-portal"]
+    },
+    {
+      "nome": "Backend PHP (legado cPanel)",
+      "papel": "Backend legado, mantido em producao no cPanel/LiteSpeed",
+      "status": "legado ativo (hardening recente, .htaccess operacional)",
+      "caminho": "api/",
+      "stack": ["PHP 8.1.33", "sem framework", "sem Composer", "framework proprio em api/core/"],
+      "versao_reportada": "5.5.4 (api/index.php:106)",
+      "controllers": 41,
+      "models": 16,
+      "core_classes": 12,
+      "middlewares": 3,
+      "services": 5,
+      "rotas": 174,
+      "rotas_detalhe": { "publicas": 12, "super_admin": 13, "protegidas_auth_tenant": 149 },
+      "tabelas_sql_estatico": 64
+    },
+    {
+      "nome": "Frontend Web (PWA)",
+      "papel": "Painel React, PWA mobile-ready, servido como SPA",
+      "status": "ativo",
+      "caminho": "frontend/ (build em public/)",
+      "stack": ["React 19.2", "Vite 7.3", "react-router-dom 7.13", "axios 1.13"],
+      "paginas": 48,
+      "rotas": 44,
+      "baseURL_api": "/api",
+      "vite_base": "/",
+      "auth_cliente": "JWT em localStorage(rastor_token); 401 desloga; sem refresh no cliente",
+      "componentes": ["Layout", "Topbar", "Sidebar", "PageHeader", "StatusFilterCards", "CrudPage", "Term"],
+      "utils": ["formatting.js", "ui.jsx", "statusFilters.js", "glossary.js"],
+      "libs_mapa_grafico": "NENHUMA (graficos feitos com div+CSS; mapa depende de impl externa)",
+      "controle_acesso_por_perfil": "apenas no menu/sidebar e redirect do SmartDashboard; gate real e no backend"
+    },
+    {
+      "nome": "Mobile App (React Native)",
+      "papel": "App nativo iOS/Android, com stack dedicado para instalador",
+      "status": "ativo (nao empacotado/eas build pendente)",
+      "caminho": "mobile/",
+      "stack": ["Expo SDK 54", "React Native 0.81.5", "React 19.1", "React Navigation 7", "axios 1.16", "AsyncStorage"],
+      "bundle_id": "com.trackmax.rastor",
+      "scheme": "rastor",
+      "baseURL_api": "https://painel.rastor.com.br/api",
+      "auth_cliente": "JWT em AsyncStorage(rastor.token)",
+      "telas": { "listagens": 25, "placeholders": 10, "dashboard": 1, "login": 1, "reports": 1, "fechamentos": 2, "instalador": 2 },
+      "navegacao": "Login | InstallerStack (perfil=instalador) | DrawerNavigator (demais); drawer com super_admin vs tenant"
+    },
+    {
+      "nome": "Site de Marketing (landing)",
+      "papel": "Landing institucional single-page",
+      "status": "ativo (versionamento proprio v1.0.x)",
+      "caminho": "site/",
+      "stack": ["HTML + CSS puro", "JS vanilla", "sem framework", "sem build"],
+      "funcionalidades": ["widget de voz TTS (Web Speech API)", "lightbox de 11 screenshots", "drawer mobile", "nav sticky glass"],
+      "assets": ["logos webp", "icones PWA", "11 screenshots do painel"]
+    },
+    {
+      "nome": "Tools (pipeline de imagens)",
+      "papel": "Conversao de prints e logos para WebP do site",
+      "status": "ativo",
+      "caminho": "tools/",
+      "stack": ["Node ESM", "sharp 0.34.5"],
+      "script": "convert-images.mjs (PNG PRINT_WEB/ -> WebP site/assets/screens/; logos com fundo transparente)"
+    }
+  ],
+
+  "banco_de_dados": {
+    "engine": "MariaDB 10.11 (driver mysql no Prisma)",
+    "container": "rastor-db (docker-compose)",
+    "prisma_models": 56,
+    "prisma_enums": ["platform_plans_plataforma", "platform_plans_status", "tenants_status", "users_perfil", "users_status"],
+    "tabelas_sql_php_estatico": 64,
+    "grupos": {
+      "multi_tenant": ["tenants", "tenant_settings", "tenant_integrations"],
+      "usuarios": ["users", "user_permissions", "user_sessions"],
+      "crm": ["clients", "client_contacts", "client_notes", "client_status_history", "client_leads"],
+      "veiculos": ["vehicles", "vehicle_documents"],
+      "dispositivos": ["device_models", "devices", "chips", "device_assignments", "fornecedores", "apns", "operadoras", "pacotes_mb", "tecnologias"],
+      "rastreamento": ["tracking_accounts", "tracking_devices", "last_positions", "tracking_events", "tracking_commands", "geofences", "geofence_vehicles", "position_history", "plate_cache"],
+      "tecnico": ["plans", "installers", "service_orders", "service_order_items", "service_order_photos", "service_order_checklists", "technical_history", "installation_points"],
+      "vendas": ["sellers", "seller_sales", "seller_commissions"],
+      "financeiro": ["invoices", "payments", "subscriptions", "payment_links", "expenses", "cashflow"],
+      "contratos": ["contract_templates", "contracts"],
+      "suporte": ["support_tickets", "support_messages"],
+      "roadmap_v6_3": ["dunning_rules", "dunning_steps", "dunning_executions", "nps_responses", "referrals", "payouts"],
+      "comunicacao_logs": ["notifications", "whatsapp_queue", "whatsapp_history", "audit_logs", "api_logs"]
+    }
+  },
+
+  "integracoes": [
+    { "nome": "Asaas", "tipo": "cobranca/billing", "endpoint": "https://api.asaas.com/v3 (sandbox: sandbox.asaas.com/api/v3)", "onde": "backend-node/src/services/billing/asaas-service.ts", "consumidores": ["invoices", "client-portal", "integrations"] },
+    { "nome": "MercadoPago", "tipo": "pagamento/webhook", "endpoint": "webhook publico", "onde": "modules/webhooks (handleMercadoPago)" },
+    { "nome": "PayTrackMax", "tipo": "gateway proprio/webhook", "onde": "modules/webhooks" },
+    { "nome": "Traccar / TrackMax", "tipo": "rastreamento GPS", "endpoint": "dinamico por tenant (TraccarClientFactory.forTenant)", "onde": "services/tracking/traccar-service.ts", "consumidores": ["tracking", "sync", "migration", "vehicles", "dunning(bloqueio)"] },
+    { "nome": "wdapi2", "tipo": "consulta de placas", "endpoint": "https://wdapi2.com.br", "onde": "modules/plates", "auth": "PLATE_API_TOKEN", "cache": "plate_cache" },
+    { "nome": "BrasilAPI", "tipo": "lookup CNPJ", "endpoint": "https://brasilapi.com.br/api/cnpj/v1", "onde": "frontend Clients.jsx / Settings.jsx (chamada direta do browser)" },
+    { "nome": "ViaCEP", "tipo": "lookup CEP", "endpoint": "https://viacep.com.br/ws", "onde": "frontend Clients.jsx / Settings.jsx" },
+    { "nome": "WhatsApp", "tipo": "mensageria", "endpoint": "dinamico por tenant", "onde": "services/whatsapp/whatsapp-service.ts", "consumidores": ["whatsapp", "bot", "dunning", "nps", "referrals", "automations"], "obs": "ENFILEIRA em whatsapp_queue; NAO ha worker consumindo (pendencia critica)" },
+    { "nome": "SMTP / E-mail", "tipo": "email transacional", "onde": "services/email/email-service.ts (nodemailer)", "config": "por tenant em tenant_integrations", "consumidores": ["dunning"] }
+  ],
+
+  "dependencias": {
+    "backend_node": {
+      "dependencies": {
+        "@prisma/client": "^5.22.0", "@types/nodemailer": "^8.0.0", "bcrypt": "^5.1.1",
+        "cors": "^2.8.5", "dotenv": "^16.4.5", "express": "^5.0.0", "helmet": "^8.0.0",
+        "jose": "^5.9.6", "multer": "^2.1.1", "nodemailer": "^8.0.7", "pino": "^9.5.0",
+        "pino-http": "^10.3.0", "undici": "^6.21.0", "zod": "^3.23.8"
+      },
+      "devDependencies": {
+        "prisma": "^5.22.0", "tsx": "^4.19.2", "typescript": "^5.7.2", "vitest": "^2.1.6",
+        "eslint": "^9.16.0", "prettier": "^3.4.1", "pino-pretty": "^11.3.0",
+        "@typescript-eslint/eslint-plugin": "^8.16.0", "@typescript-eslint/parser": "^8.16.0",
+        "@types/node": "^22.10.0", "@types/express": "^5.0.0", "@types/bcrypt": "^5.0.2",
+        "@types/cors": "^2.8.17", "@types/multer": "^2.1.0"
+      }
+    },
+    "frontend": {
+      "dependencies": { "axios": "^1.13.6", "react": "^19.2.0", "react-dom": "^19.2.0", "react-router-dom": "^7.13.1" },
+      "devDependencies": { "vite": "^7.3.1", "@vitejs/plugin-react": "^5.1.1", "eslint": "^9.39.1" }
+    },
+    "mobile": {
+      "dependencies": { "expo": "~54.0.33", "react": "19.1.0", "react-native": "0.81.5", "@react-navigation/native": "^7.2.4", "@react-navigation/drawer": "^7.9.11", "@react-navigation/native-stack": "^7.14.14", "axios": "^1.16.0", "@react-native-async-storage/async-storage": "2.2.0", "react-native-gesture-handler": "*", "react-native-reanimated": "~4.1.1" }
+    },
+    "tools": { "dependencies": { "sharp": "^0.34.5" } }
+  },
+
+  "variaveis_ambiente": {
+    "backend_node": ["APP_KEY", "CORS_ALLOWED_ORIGINS", "DATABASE_URL", "DB_UPDATE_TOKEN", "HTTP_TLS_VERIFY_DEFAULT", "JWT_REFRESH_TTL_MINUTES", "JWT_SECRET", "JWT_TTL_MINUTES", "LOG_LEVEL", "NODE_ENV", "PLATE_API_TOKEN", "PORT", "UPLOADS_DIR"],
+    "docker": ["DB_DATABASE", "DB_USERNAME", "DB_PASSWORD", "DB_ROOT_PASSWORD"],
+    "obs": "Credenciais sensiveis armazenadas com prefixo ENC: (AES-256-CBC, chave mestra APP_KEY). Integracoes de tenant (Asaas/WhatsApp/SMTP) ficam cifradas no banco, nao em env global."
+  },
+
+  "infraestrutura": {
+    "docker_compose": {
+      "servicos": [
+        { "servico": "mariadb", "container": "rastor-db", "imagem": "mariadb:10.11", "portas": "127.0.0.1:3306:3306", "volumes": ["mariadb_data", "./docker/mariadb/init"] },
+        { "servico": "api", "container": "rastor-api", "build": "./backend-node/Dockerfile", "porta_interna": 3000, "env": "NODE_ENV=production", "volumes": ["rastor_uploads:/app/storage/uploads"] },
+        { "servico": "web", "container": "rastor-web", "imagem": "nginx:alpine", "portas": "127.0.0.1:8080:80", "volumes": ["./docker/nginx/conf.d", "./public (ro)", "rastor_uploads (ro)", "nginx_logs"] }
+      ],
+      "rede": "rastor (bridge)",
+      "volumes_nomeados": ["mariadb_data", "nginx_logs", "rastor_uploads"]
+    },
+    "nginx_container": {
+      "upstream": "api:3000 (keepalive 32)",
+      "escuta": "HTTP porta 80 (SSL termina no host)",
+      "rotas": ["/api/ -> proxy api", "/uploads/ -> volume compartilhado", "/sw.js -> no-cache", "/assets/* -> cache 30d immutable", "/ -> SPA fallback try_files /index.html"]
+    },
+    "topologia_deploy": {
+      "vps_producao": {
+        "provedor": "Contabo Ubuntu 24.04",
+        "path": "/opt/rastor",
+        "dominio": "painel.rastor.com.br",
+        "ssl": "Let's Encrypt no nginx do host, 443 -> 127.0.0.1:8080",
+        "coabitacao": "mesma VPS serve vl01.trackmax.com.br"
+      },
+      "cpanel_legado": {
+        "dominio": "trackmax.com.br/sistemas/rastor/rastor_v1",
+        "backend": "PHP 5.5.4",
+        "db_host": "localhost"
+      }
+    }
+  },
+
+  "fluxos_comunicacao": [
+    "Browser -> nginx host (443 SSL) -> nginx container (8080) -> [estatico SPA public/] OU [/api -> Node api:3000] -> MariaDB rastor-db:3306",
+    "Mobile RN -> https://painel.rastor.com.br/api -> mesmo pipeline",
+    "Node -> externos: Asaas (billing), Traccar (por tenant), wdapi2 (placas), WhatsApp (por tenant), SMTP (por tenant)",
+    "Frontend browser -> direto: BrasilAPI (CNPJ), ViaCEP (CEP)",
+    "Webhooks entrada -> Node /api/webhooks/payments (Asaas / MercadoPago / PayTrackMax)",
+    "Portais publicos (sem auth JWT): /portal/auth (cliente), /portal/nps/:token, /portal/indique/:code, /contracts/sign/:token, /bot/webhook",
+    "Backend PHP legado -> cPanel/LiteSpeed separado, mesmo schema de banco no cPanel"
+  ],
+
+  "perfis_usuario": ["super_admin", "admin", "financeiro", "supervisor", "vendedor", "instalador", "suporte"],
+
+  "divergencias_doc_vs_codigo": [
+    { "doc": "docs/dashboard-design-brief.md descreve o dashboard do RASTOR", "codigo": "Descreve o sistema CentralMax (vocabulario de central 24h: Atendimentos/Prestadores/Beneficiarios). Dashboard.jsx reusa o mesmo esqueleto visual (classes cm-*, comentario 'estilo CentralMax') mas com vocabulario de rastreamento", "veredito": "DIVERGE - e referencia de skin visual, nao doc de conteudo" },
+    { "doc": "CLAUDE.md: 40 controllers PHP", "codigo": "41 arquivos (falta ClientPortalController na lista)", "veredito": "DIVERGE" },
+    { "doc": "CLAUDE.md: 195+ rotas PHP", "codigo": "174 rotas reais (index.php v5.5.4)", "veredito": "DIVERGE" },
+    { "doc": "CLAUDE.md: 38 paginas frontend", "codigo": "48 paginas", "veredito": "DIVERGE" },
+    { "doc": "CLAUDE.md: 4 services PHP", "codigo": "5 (TraccarClientFactory)", "veredito": "DIVERGE" },
+    { "doc": "Versao atual (CLAUDE.md 6.2 / MEMORY.md 5.5.2 / memory 6.3.0)", "codigo": "5 numeros conflitantes: health=6.0.0-node, PHP=5.5.4, packages placeholders", "veredito": "DIVERGE - sem fonte unica de verdade" },
+    { "doc": "SOBRE.md: NPS/regua/D-1 enviados por WhatsApp", "codigo": "Nao existe worker/cron consumindo whatsapp_queue; so INSERT. project_estado_v6_3.md admite a pendencia", "veredito": "DIVERGE - pendencia critica" },
+    { "doc": "CLAUDE.md 'Deploy e Servidor': cPanel v5.5.0, base /sistemas/rastor/rastor_v1/", "codigo": "vite base '/' + api baseURL '/api' = VPS painel.rastor.com.br", "veredito": "DIVERGE - secao obsoleta" },
+    { "doc": "CLAUDE.md stack v6.2 sem v6.3", "codigo": "7 modulos novos em producao: agenda, dunning, leads, nps, payouts, referrals, client-portal", "veredito": "DIVERGE" }
+  ],
+
+  "pendencias_criticas": [
+    "Worker consumidor de whatsapp_queue nao existe - NPS, regua de cobranca e D-1 da agenda so enfileiram, nada dispara",
+    "Cron diario de POST /dunning/run inexistente (acionamento so manual)",
+    "Cron mensal de faturas recorrentes inexistente",
+    "App do instalador nao empacotado (eas build pendente)",
+    "Recompensa de indicacao nao vira desconto em fatura",
+    "Sem fonte unica de versao (5 valores conflitantes)",
+    "APP_KEY mestra versionada no repo (com VPS, da para mover para secret do container)"
+  ]
+}

@@ -1,0 +1,55 @@
+-- dialeto: ambos
+
+-- A EMPRESA PASSA A DIZER SE PODE RECEBER DADO INVENTADO
+--
+-- ─── O que aconteceu em 28/08/2026 ───────────────────────────────────
+--
+-- `scripts/simular-empresa.mjs` rodou contra a empresa 2 — COMERCIAL J PERES /
+-- APOLLOSAT, real, 110 clientes e 403 placas. Ele criou quatro planos com preco
+-- arbitrado por faixa de porte de frota (44,90 / 54,90 / 69,90 / 79,90) e os
+-- aplicou a 393 placas. O faturamento gerou 96 faturas em cima disso e a
+-- emissao mandou 32 ao Asaas, com e-mail automatico a cada uma. A empresa,
+-- sem reconhecer o proprio sistema no remetente, publicou para a base inteira
+-- que a cobranca dela era tentativa de golpe.
+--
+-- O script tinha `const TENANT = Number(process.env.BASE_TENANT ?? 2)`:
+-- rodar sem variavel nenhuma apontava para a empresa real.
+--
+-- ─── Por que uma COLUNA, e nao uma lista de ids no codigo ────────────
+--
+-- A trava ja existia em dois scripts (`aceite-ponta-a-ponta.mjs` e
+-- `aceite-segunda-leva.mjs`), escrita como `if (TENANT === 2)`. Ela estava
+-- certa na intencao e errada no mecanismo: lista de id envelhece. No dia em
+-- que a segunda empresa real for cadastrada — id 6, 7 — ela nasce fora da
+-- lista, e nenhum script a recusa. As tres empresas de teste criadas em 28/08
+-- ja tinham provado que a base cresce.
+--
+-- ─── Por que SANDBOX e opt-in, e nao o contrario ─────────────────────
+--
+-- O padrao e `producao`, entao empresa nova nasce PROTEGIDA e o script a
+-- recusa sem ninguem precisar lembrar de marcar nada. Marcar as reais teria a
+-- falha oposta: a protecao dependeria de alguem lembrar, no cadastro, de uma
+-- coluna que nao aparece em tela nenhuma. Aqui esquecer e seguro.
+--
+-- ─── Por que nao dava para deduzir do dado ───────────────────────────
+--
+-- Em 28/08 a empresa 2 tinha ZERO faturas, ZERO pagamentos e ZERO contratos —
+-- exatamente como as de teste. Uma heuristica do tipo "empresa vazia pode
+-- receber simulacao" teria aprovado justamente o caso que causou o estrago. E
+-- "tem cliente cadastrado" reprovaria as tres empresas de teste, que tem 3, 8
+-- e 12 clientes e existem para ser simuladas. Nenhuma linha do banco separa as
+-- duas coisas: quem separa e uma decisao humana, e por isso ela e declarada.
+--
+-- Idempotente nos dois dialetos.
+
+-- POSTGRES
+ALTER TABLE tenants ADD COLUMN IF NOT EXISTS ambiente VARCHAR(20) NOT NULL DEFAULT 'producao';
+
+-- As de teste e o sandbox de demonstracao passam a ser marcados. A 2 NAO entra
+-- aqui: e a empresa real, e o padrao 'producao' ja a protege.
+--
+--   1  RASTOR Demo      sandbox do seed, vazia de proposito
+--   3  Rastreia Sul     criada em 28/08 para exercitar o onboarding
+--   4  Guardiao         idem
+--   5  Frota Segura     idem
+UPDATE tenants SET ambiente = 'sandbox' WHERE id IN (1, 3, 4, 5);

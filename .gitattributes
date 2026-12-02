@@ -1,0 +1,101 @@
+# Fim de linha LF obrigatorio em arquivos executados no Linux (VPS).
+# Sem isto, o autocrlf do Windows gera CRLF e o bash quebra ("set: pipefail:
+# invalid option name") e o mariadb pode falhar ao ler .sql.
+*.sh    text eol=lf
+*.sql   text eol=lf
+*.conf  text eol=lf
+# Arquivos de cron nao terminam em .sh e escaparam da regra acima: o deploy
+# de 21/08/2026 entregou scripts/cron.d-rastor com CRLF. O blob no repositorio
+# estava certo — quem converte e o `git archive` com autocrlf=true, entao so
+# aparece do lado da VPS, depois de instalado.
+scripts/cron.d-*            text eol=lf
+# TERCEIRA vez que um arquivo do host escapa das regras acima, e sempre pelo
+# mesmo motivo: ele nao tem extensao. Agora foi o `logrotate.d-rastor`, no
+# deploy de 08/09/2026 — o `logrotate` e mais rigoroso que o `cron` e RECUSA a
+# configuracao inteira com `` no fim da linha:
+#
+#   error: /etc/logrotate.d/rastor:60 lines must begin with a keyword or a
+#   filename (possibly in double quotes)
+#
+# O arquivo scp-ado a mao funcionava (LF), e o que veio pelo `git archive`
+# quebrou — entao o defeito so aparece DEPOIS do deploy, e so no dia em que o
+# logrotate for rodar. Ha guarda em `config/fim-de-linha-do-host.test.ts`, que
+# cobre a pasta inteira em vez de mais um alvo por vez.
+scripts/logrotate.d-*       text eol=lf
+deploy/vps/gen-secrets.sh   text eol=lf
+deploy/vps/bootstrap.sh     text eol=lf
+deploy/vps/deploy.sh        text eol=lf
+# Mesma armadilha de `cron.d-*`: sem extensao, escapou de `*.sql` acima. O
+# deploy compara linha a linha com `grep -qxF`, e um `` no fim faz NENHUMA
+# linha casar — o passo de faxina apagaria os deltas VALIDOS. Aconteceu em
+# 21/08/2026, na estreia do passo: sete arquivos apagados do servidor.
+backend-node/prisma/sql/.manifesto  text eol=lf
+
+# O arquivo que responde "qual codigo esta no ar".
+#
+# `/opt/rastor` NAO e um clone git — o deploy e `git archive | tar -x` — entao
+# o servidor nao tem como calcular o hash sozinho. `export-subst` faz o proprio
+# `git archive` substituir `$Format:%h %cI$` no momento de empacotar.
+#
+# Na copia de trabalho ele fica com o texto literal, e isso e correto: uma
+# maquina de desenvolvimento nao passou por deploy nenhum, e `versao.ts` le
+# isso como "nao sei" em vez de inventar um hash.
+#
+# `eol=lf` pelo mesmo motivo de todo o resto: ele e lido por codigo no Linux.
+backend-node/COMMIT         text eol=lf export-subst
+
+# QUARTA vez que um arquivo do host escapa — agora pela EXTENSAO nova.
+#
+# Em 02/10/2026 escaparam os cinco `scripts/video-do-sistema/*.mjs`: shebang,
+# modo 755, e uma SUBPASTA que `scripts/cron.d-*` e `scripts/logrotate.d-*`
+# nao alcancam. Diferente das tres vezes anteriores, o que faltava nao era
+# mais um alvo sem extensao: era a extensao `.mjs` nao estar na lista junto
+# de `*.sh`, `*.sql` e `*.conf`.
+#
+# Cobrir `scripts/**` inteiro foi tentado e DESFEITO: a guarda
+# `config/fim-de-linha-do-host.test.ts` tem um auto-teste que pergunta por um
+# caminho inventado e sem extensao dentro de `scripts/` e exige que ele NAO
+# tenha regra. Com a pasta coberta por atacado, a afirmacao principal da
+# guarda passaria a ser verdadeira por construcao — ela nunca mais acusaria
+# nada, e foi ela que pegou este caso.
+*.mjs   text eol=lf
+
+# QUINTA vez, e a primeira num ARTEFATO DE BUILD.
+#
+# Em 02/10/2026 o bundle `public/assets/index-*.js` chegou na VPS com 400
+# quebras de linha convertidas: 1.377.757 bytes no repositorio, 1.378.157
+# servidos por producao. Nada truncou e o painel funcionou — JavaScript nao se
+# importa com `\r` fora de string —, mas o arquivo que o navegador baixa
+# deixou de ser o arquivo que o `vite build` gerou e que foi conferido. Num
+# bundle de 1,4 MB ninguem compara sha256 a mao; o que se compara e o NOME, e
+# o nome e igual nos dois.
+#
+# `-text` (e nao `text eol=lf`) porque isto nao e codigo-fonte: e saida de
+# compilacao. Nao deve ser convertida em nenhuma direcao, nem mesclada, nem
+# diferenciada linha a linha. `public/index.html` fica FORA de proposito: ele
+# e lido a olho e por `grep` para saber qual bundle esta no ar, e marca-lo
+# como binario tiraria justamente esse diff.
+public/assets/**            -text
+
+# SEXTA vez, e de novo por extensao nova — agora tres de uma vez.
+#
+# Em 08/10/2026 escaparam dez arquivos dos roteiros: `scripts/roteiros/*.py`,
+# `scripts/roteiros/*.json` e `scripts/roteiros/planilhas/*.csv`. A guarda
+# `config/fim-de-linha-do-host.test.ts` os pegou, como pegou os `.mjs` da
+# quinta vez — mas ela so pode pegar, nunca cobrir: foi o CI parado por falta
+# de minutos de Actions, de 05/10 a 08/10, que deixou o vermelho dela sem ser
+# lido por 153 commits.
+#
+# A CSV e a mais perigosa das tres, e nao e a mais obvia: ela e lida pelo
+# importador de leads, e um `` no fim da linha entra DENTRO do valor do
+# ultimo campo. Nao da erro, nao reprova nada — grava um cliente cujo telefone
+# ou cidade termina num caractere invisivel, e a busca por ele nunca mais
+# casa.
+#
+# Por extensao e dentro de `scripts/`, nao `scripts/**`: a guarda tem um
+# auto-teste que exige que um caminho SEM extensao ali continue descoberto,
+# porque cobrir a pasta por atacado tornaria a afirmacao principal verdadeira
+# por construcao — e e ela que vem pegando cada uma destas seis vezes.
+scripts/**/*.py     text eol=lf
+scripts/**/*.json   text eol=lf
+scripts/**/*.csv    text eol=lf

@@ -1,0 +1,68 @@
+-- dialeto: ambos
+--
+-- O PACOTE DE NF-e QUE SE CHAMAVA "TESTE".
+--
+-- `catalogo_pacotes` tinha, entre os tres pacotes de NF-e, uma linha chamada
+-- `TESTE - NF Essencial`. Nao era rascunho esquecido no sistema novo: a
+-- `referencia` diz `legado:fiscal_package:2`, ou seja, ela veio da MIGRACAO da
+-- tabela antiga `fiscal_packages` em 21/08/2026, tres horas antes de o
+-- `seed-precos.mjs` criar os oficiais. O nome atravessou a migracao como
+-- estava.
+--
+-- ─── Por que isso importa, e nao e so feiura ──────────────────────────
+--
+-- `fiscal_packages` esta VAZIA hoje (a migracao a drenou), entao esta coluna e
+-- o unico lugar onde aquele nome ainda existe. E ele nao fica escondido: e a
+-- UNICA assinatura viva do sistema inteiro, e quem a tem e a **APOLLOSAT** —
+-- empresa real, com 403 veiculos. A aba "Plano e modulos" do cadastro dela
+-- mostra, hoje, "Nota Fiscal Eletronica · CONTRATADO · 0 de 50 notas no mes ·
+-- TESTE - NF Essencial".
+--
+-- Um cliente que ve a palavra TESTE ao lado do que paga conclui, com razao,
+-- que o sistema esta em ensaio — ou que a cobranca dele nao vale.
+--
+-- ─── De onde sai o nome novo ──────────────────────────────────────────
+--
+-- Do proprio pacote, seguindo a convencao que os irmaos ja usam na mesma
+-- tabela — nao foi inventado nome comercial:
+--
+--     NF-e avulsa            franquia 0    "Sem franquia mensal; paga por nota emitida."
+--     NF-e — até 30 notas    franquia 30   "30 notas por mês."
+--     (este)                 franquia 50   -> "NF-e — ate 50 notas"
+--
+-- A descricao acompanha: era `Ate 50 notas/mes`, sem acento, como o legado
+-- gravava, e o irmao usa ACENTO (`ate` -> `até`, `mes` -> `mês`). Escrever sem
+-- criaria uma terceira grafia para a mesma coisa na mesma lista.
+--
+-- ─── O que este delta NAO faz, de proposito ───────────────────────────
+--
+-- **Nao toca em valor nenhum.** Franquia (50), mensalidade (R$ 49,90) e
+-- excedente (R$ 0,90) ficam como estao. Mexer neles mudaria o que uma empresa
+-- REAL paga, e isso e decisao comercial do dono, nao arrumacao de nome.
+--
+-- Fica anotado o que a medicao mostrou: **esta faixa de 50 notas nao existe na
+-- tabela de precos oficial**, que tem so a avulsa (R$ 0,99/nota) e o pacote de
+-- ate 30 notas (R$ 24,90). Renomear a deixa com cara de oficial sem ela ser —
+-- se o certo for migrar a APOLLOSAT para a faixa da tabela, isso e outro
+-- delta, com outro efeito.
+--
+-- ─── Por que delta, e nao um UPDATE solto ─────────────────────────────
+--
+-- Isto e dado comercial de producao com assinatura ativa em cima, e
+-- `trilha_de_auditoria` so grava o que passa pela API: SQL direto nao deixa
+-- rastro nela. O delta E o registro — versionado, com o motivo, e
+-- `schema_migrations` guarda quando rodou. Mesmo criterio da v6.8.18.
+--
+-- IDEMPOTENTE: casa pelo nome ANTIGO, entao reexecutar nao faz nada, e nao
+-- desfaz um nome que alguem tenha escolhido depois pela tela.
+--
+-- A `referencia` NAO muda: e por ela que o seed identifica a linha, e
+-- `aposentarOQueSaiu` protege quem comeca com `legado:`. Trocar a referencia
+-- tiraria essa protecao e a proxima rodada do seed poderia inativar o pacote
+-- que a APOLLOSAT paga.
+
+UPDATE catalogo_pacotes
+   SET nome      = 'NF-e — até 50 notas',
+       descricao = '50 notas por mês.'
+ WHERE referencia = 'legado:fiscal_package:2'
+   AND nome       = 'TESTE - NF Essencial';

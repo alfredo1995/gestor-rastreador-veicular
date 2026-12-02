@@ -1,0 +1,61 @@
+-- dialeto: postgres
+
+-- A ASSINATURA DESENHADA — o traco de proprio punho, na tela
+--
+-- ─── O que faltava ───────────────────────────────────────────────────
+--
+-- A pagina publica de assinatura pedia nome e CPF, e o botao "Assinar
+-- contrato" gravava nome, documento, data e IP. Juridicamente isso e um
+-- aceite eletronico valido (Art. 10, §2o da MP 2.200-2/2001 admite outros
+-- meios de comprovacao de autoria), e continua sendo a prova que o sistema
+-- guarda.
+--
+-- O que nao havia era o gesto que a pessoa espera fazer: **assinar**. Quem
+-- recebia o link digitava dois campos e apertava um botao — e ficava com a
+-- sensacao de ter preenchido um cadastro, nao de ter assinado um contrato. O
+-- proprio dono relatou isso em 24/09/2026 depois de percorrer o link de um
+-- contrato de demonstracao: "quando clicar em assinar precisa ter a funcao
+-- para assinar na tela".
+--
+-- Isso nao e so estetica. O documento que sai em PDF vai para processo, vai
+-- para o cliente, vai para discussao — e um PDF com o nome datilografado ao
+-- lado de um bloco de metadados pesa menos, aos olhos de quem le, do que o
+-- mesmo bloco com o traco reproduzido acima dele.
+--
+-- ─── Por que a imagem, e nao um vetor de pontos ──────────────────────
+--
+-- Guardar a sequencia de coordenadas do traco (x, y, tempo) seria um dado
+-- mais rico — da para medir pressao, velocidade, hesitacao. E tambem seria
+-- dado BIOMETRICO COMPORTAMENTAL, que a LGPD trata como sensivel (Art. 5o,
+-- II) e exige base legal propria, avaliacao de impacto e um cuidado que
+-- ninguem decidiu tomar aqui. A imagem achatada e o menor dado que resolve o
+-- problema: ela reproduz a assinatura e nao guarda a dinamica do gesto.
+--
+-- ─── Por que TEXT, e nao um arquivo em disco ─────────────────────────
+--
+-- Pela mesma razao que o PDF do contrato NAO e guardado (ver
+-- 2026-08-27-impressao-do-contrato.sql e contrato-pdf.ts): arquivo em disco
+-- e uma segunda verdade, com backup proprio, caminho proprio e a chance de
+-- divergir da linha do banco. A stack nao tem storage de objetos, e a unica
+-- coisa que o backup ja cobre e o banco.
+--
+-- O tamanho e pequeno por construcao: o canvas exporta 1200x400 em PNG, e um
+-- traco de caneta fina nessa area da algumas dezenas de KB. A rota de
+-- assinatura recusa acima de 400.000 caracteres de data URL (~300 KB) — nao
+-- para economizar espaco, mas porque a rota e PUBLICA e sem esse teto
+-- qualquer um com o token empurraria megabytes para dentro da tabela.
+--
+-- ─── Nulo e permitido, e nao e descuido ──────────────────────────────
+--
+-- Contrato assinado antes desta versao nao tem traco, e continua valendo: a
+-- prova sempre foi nome + CPF + data + IP, e ela nao mudou. O PDF desses
+-- contratos sai como sempre saiu — o bloco de aceite so ganha a imagem
+-- quando ela existe. Preencher para tras seria inventar assinatura de
+-- terceiro, que e a unica coisa que este modulo jamais pode fazer.
+--
+-- A rota tambem aceita assinatura SEM traco de proposito. Quem usa leitor de
+-- tela, ou um navegador antigo em que o canvas nao responde, precisa ter como
+-- assinar: exigir o desenho no servidor transformaria um recurso visual numa
+-- porta fechada. Quem exige o traco e a PAGINA, onde ha como desenha-lo.
+
+ALTER TABLE contracts ADD COLUMN IF NOT EXISTS assinatura_imagem TEXT;

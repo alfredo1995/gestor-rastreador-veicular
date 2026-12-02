@@ -1,0 +1,239 @@
+# RASTOR - Stack para VPS Ubuntu 24.04
+# Subir: docker compose up -d --build
+# Logs:  docker compose logs -f api
+# Parar: docker compose down
+
+services:
+
+  # BANCO DE PRODUCAO — o UNICO banco desde 28/09/2026.
+  #
+  # O MariaDB legado foi REMOVIDO daqui em 28/09/2026 (a migracao para PostgreSQL
+  # estava concluida desde 19/08). Enquanto ele existia como "plano de volta",
+  # era uma armadilha: um `.env` que apontasse `DB_PROVIDER=mysql` (ou o default
+  # antigo `mysql`) subia a API contra o MariaDB VAZIO em silencio, e o painel
+  # mostrava "zero acessos" — o "deploy perdeu os acessos" que se repetiu varias
+  # vezes. Sem banco para onde apontar errado, a armadilha deixa de existir.
+  postgres:
+    image: postgres:16
+    container_name: rastor-pg
+    # Log com teto. Sem isto o arquivo do container cresce sem limite ate
+    # encher o disco — e o agendador escreve a cada 30s, entao cresce sempre.
+    # Fica no compose, e nao em /etc/docker/daemon.json, porque o daemon e
+    # compartilhado: mexer nele mudaria o log dos outros sites deste servidor
+    # e exigiria reiniciar TODOS os containers do host, inclusive os deles.
+    logging:
+      driver: json-file
+      options:
+        max-size: "20m"
+        max-file: "5"
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${PG_USERNAME:-rastor}
+      # Sem default de proposito: vazio faz a imagem do postgres recusar a
+      # subir ("superuser password is not specified"). Como este e o banco de
+      # producao, e melhor o container recusar em alto e bom som do que subir
+      # com senha em branco. NAO usar `:?` aqui: o compose interpola o arquivo
+      # inteiro ao carregar, entao a variavel obrigatoria derrubaria qualquer
+      # comando de compose — inclusive `logs` e `ps`, justo quando se precisa.
+      POSTGRES_PASSWORD: ${PG_PASSWORD:-}
+      POSTGRES_DB: ${PG_DATABASE:-rastor}
+      TZ: ${TZ:-America/Sao_Paulo}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      # So no loopback do host, como o mariadb. Em prod nao expor para fora.
+      # Porta variavel pelo mesmo motivo: pode haver PostgreSQL nativo.
+      - "127.0.0.1:${PG_PORT_HOST:-5432}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${PG_USERNAME:-rastor} -d ${PG_DATABASE:-rastor}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - rastor
+
+  api:
+    build:
+      context: ./backend-node
+      dockerfile: Dockerfile
+    container_name: rastor-api
+    # Log com teto. Sem isto o arquivo do container cresce sem limite ate
+    # encher o disco — e o agendador escreve a cada 30s, entao cresce sempre.
+    # Fica no compose, e nao em /etc/docker/daemon.json, porque o daemon e
+    # compartilhado: mexer nele mudaria o log dos outros sites deste servidor
+    # e exigiria reiniciar TODOS os containers do host, inclusive os deles.
+    logging:
+      driver: json-file
+      options:
+        max-size: "20m"
+        max-file: "5"
+    restart: unless-stopped
+    # Espera o banco (PostgreSQL, o unico) ficar saudavel antes de subir, senao
+    # a primeira consulta falha num restart do host. O MariaDB saiu daqui em
+    # 28/09/2026 (ver o comentario do postgres acima), entao nao ha mais o
+    # segundo `depends_on`.
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      APP_KEY: ${APP_KEY}
+      # Dominio publico desta instalacao, sem barra no fim. Entra nos links que
+      # o CLIENTE FINAL recebe — cobranca, NPS e indicacao. Sem ela a API
+      # recusa subir, de proposito: ate 21/08/2026 o dominio estava escrito no
+      # codigo, e uma segunda instalacao mandaria o cliente para o painel da
+      # primeira sem que nada parecesse errado.
+      # Aspas obrigatorias: a mensagem tem `: `, e sem elas o YAML le como
+      # mapeamento e o compose nem carrega.
+      APP_URL: "${APP_URL:?defina APP_URL no .env, ex. https://painel.suaempresa.com.br}"
+      # O sistema decide "hoje" pelo fuso do processo. Num container em UTC,
+      # das 21h a meia-noite ele ja considera o dia seguinte para o usuario
+      # brasileiro — o que desloca agenda, vencimento e regua de cobranca.
+      TZ: ${TZ:-America/Sao_Paulo}
+      # PostgreSQL e o UNICO banco. `DB_PROVIDER` fica `postgres` (o env.ts nem
+      # aceita mais outro valor); nao ha mais `DATABASE_URL` do MariaDB porque
+      # nao ha MariaDB. PG_HOST e o servico `postgres` deste arquivo; troque se
+      # o banco for externo. Sem PG_PASSWORD a URL nasce sem senha de proposito
+      # — melhor falhar a conexao do que carregar um default plausivel.
+      DB_PROVIDER: ${DB_PROVIDER:-postgres}
+      DATABASE_URL_POSTGRES: "postgresql://${PG_USERNAME:-rastor}:${PG_PASSWORD:-}@${PG_HOST:-postgres}:${PG_PORT:-5432}/${PG_DATABASE:-rastor}?connection_limit=${DB_POOL_LIMIT:-32}&pool_timeout=${DB_POOL_TIMEOUT:-20}"
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_TTL_MINUTES: ${JWT_TTL_MINUTES:-60}
+      JWT_REFRESH_TTL_MINUTES: ${JWT_REFRESH_TTL_MINUTES:-2880}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS}
+      HTTP_TLS_VERIFY_DEFAULT: ${HTTP_TLS_VERIFY_DEFAULT:-true}
+      # Permite saida para a rede interna (loopback, 10/8, metadados da nuvem).
+      # Em producao fica false: o container divide a bridge com o banco e o
+      # nginx, e URL de integracao vem do banco. Ver services/destino-permitido.ts
+      HTTP_PERMITIR_REDE_INTERNA: ${HTTP_PERMITIR_REDE_INTERNA:-false}
+      # Trava global de escrita na plataforma de rastreamento. Ligada, nenhum
+      # PUT/POST/DELETE sai — nem de tela, nem de automacao, nem de bug.
+      # Obrigatoria enquanto o sistema apontar para a base de um cliente REAL:
+      # `PUT` la e substituicao total do objeto e nao existe desfazer.
+      TRACKING_SOMENTE_LEITURA: ${TRACKING_SOMENTE_LEITURA:-false}
+      PLATE_API_TOKEN: ${PLATE_API_TOKEN}
+      DB_UPDATE_TOKEN: ${DB_UPDATE_TOKEN}
+      # Agendador (backend-node/src/workers/agendador.ts). Precisa estar aqui:
+      # este bloco enumera as variaveis uma a uma, entao o que nao aparece nele
+      # nao chega ao container por mais que exista no .env — e o job ficaria no
+      # default do codigo, em silencio.
+      #
+      # A fila de WhatsApp entrega o que a regua, o NPS e a agenda ja
+      # enfileiraram, e nao faz nada para empresa sem integracao ativa: vem
+      # ligada. A regua COBRA e BLOQUEIA rastreador; a geracao CRIA fatura em
+      # nome da empresa. Numa base de cliente real a primeira rodada alcanca
+      # todo o passivo de uma vez, e nao existe desfazer — ligar e decisao de
+      # quem opera, com a base conferida.
+      # Aceitar notificacao de pagamento sem token cadastrado. Ligada, um POST
+      # com o provider_id certo marca fatura como paga sem pagamento nenhum.
+      WEBHOOK_PAGAMENTO_SEM_TOKEN: ${WEBHOOK_PAGAMENTO_SEM_TOKEN:-false}
+      # O vigia so CONTA linha e denuncia invariante quebrada. Vem ligado.
+      # `VIGIA_TOKEN` NAO tem default de proposito: sem ele a rota
+      # GET /api/health/vigia responde 404 e o diagnostico nao vaza. Foi
+      # exatamente o que aconteceu na estreia — a variavel existia no .env, mas
+      # nao aqui, e a rota ficou muda com o segredo certo na mao.
+      WORKER_VIGIA: ${WORKER_VIGIA:-true}
+      WORKER_VIGIA_SEGUNDOS: ${WORKER_VIGIA_SEGUNDOS:-600}
+      VIGIA_TOKEN: ${VIGIA_TOKEN:-}
+      # Canal de OPERACAO do vigia. Sem os dois nao ha chamada de rede — o
+      # diagnostico fica no log e nada mais acontece. Separado da fila de
+      # WhatsApp de proposito: aquela e do PRODUTO, e se ela quebrar o aviso
+      # disso nao pode depender dela.
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID:-}
+      # E-mail do vigia: o canal que alcanca a EQUIPE. O bot do Telegram fala
+      # com UMA pessoa; sem isto, incidente de madrugada acorda so ela.
+      # Faltando host, usuario, senha ou destinatario, o canal fica inerte.
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      SMTP_FROM: ${SMTP_FROM:-}
+      ALERTA_EMAILS: ${ALERTA_EMAILS:-}
+      # Erro que ESTOURA (excecao, 500). Sem DSN o SDK nem inicializa.
+      SENTRY_DSN: ${SENTRY_DSN:-}
+      WORKER_FILA_WHATSAPP: ${WORKER_FILA_WHATSAPP:-true}
+      WORKER_FILA_WHATSAPP_SEGUNDOS: ${WORKER_FILA_WHATSAPP_SEGUNDOS:-30}
+      # Posicoes: so faz GET na plataforma, entao nao altera a base do cliente.
+      # Sem ele o mapa mostra a ultima sincronizacao manual — em 19/08 eram
+      # dois dias de atraso, com cara de dado atual. Vem ligado.
+      WORKER_SYNC_POSICOES: ${WORKER_SYNC_POSICOES:-true}
+      WORKER_SYNC_POSICOES_SEGUNDOS: ${WORKER_SYNC_POSICOES_SEGUNDOS:-120}
+      # Eventos: so faz GET e grava em tabela nossa. `tracking_events` esteve em
+      # ZERO ate 27/08/2026, com tela lendo dela. Vem ligado.
+      WORKER_SYNC_EVENTOS: ${WORKER_SYNC_EVENTOS:-true}
+      WORKER_SYNC_EVENTOS_SEGUNDOS: ${WORKER_SYNC_EVENTOS_SEGUNDOS:-900}
+      # Fila de sincronizacao: termina a escrita que falhou por queda da
+      # plataforma. Nao decide nada por conta propria. Vem ligado, e inerte
+      # enquanto TRACKING_SOMENTE_LEITURA estiver ligada.
+      WORKER_FILA_PLATAFORMA: ${WORKER_FILA_PLATAFORMA:-true}
+      WORKER_FILA_PLATAFORMA_SEGUNDOS: ${WORKER_FILA_PLATAFORMA_SEGUNDOS:-120}
+      # Cadastros (clientes, geocercas, modelos, aparelhos). Diario. ESCREVE no
+      # cadastro — o que a plataforma informa vence o que foi digitado aqui.
+      # Vem desligado.
+      WORKER_SYNC_CADASTROS: ${WORKER_SYNC_CADASTROS:-false}
+      WORKER_SYNC_CADASTROS_HORARIO: ${WORKER_SYNC_CADASTROS_HORARIO:-04:00}
+      WORKER_REGUA_COBRANCA: ${WORKER_REGUA_COBRANCA:-false}
+      WORKER_REGUA_HORARIO: ${WORKER_REGUA_HORARIO:-09:00}
+      WORKER_FATURAS_RECORRENTES: ${WORKER_FATURAS_RECORRENTES:-false}
+      WORKER_FATURAS_HORARIO: ${WORKER_FATURAS_HORARIO:-06:00}
+      WORKER_EMISSAO_HORARIO: ${WORKER_EMISSAO_HORARIO:-07:30}
+      # So LE o gateway e corrige o status da fatura quando o webhook nao
+      # chegou. Ligado por padrao: o risco de rodar e uma consulta a mais; o de
+      # nao rodar e a regua cobrar cliente que ja pagou.
+      WORKER_CONFERIR_COBRANCAS: ${WORKER_CONFERIR_COBRANCAS:-true}
+      WORKER_CONFERIR_COBRANCAS_HORARIO: ${WORKER_CONFERIR_COBRANCAS_HORARIO:-07:00}
+      WORKER_RETENCAO: ${WORKER_RETENCAO:-true}
+      WORKER_RETENCAO_HORARIO: ${WORKER_RETENCAO_HORARIO:-03:00}
+      WORKER_IPCA: ${WORKER_IPCA:-true}
+      WORKER_IPCA_HORARIO: ${WORKER_IPCA_HORARIO:-08:00}
+      FATURAS_EMITEM_COBRANCA: ${FATURAS_EMITEM_COBRANCA:-false}
+      # Fica colado no volume de proposito: os dois apontam para o MESMO
+      # caminho, e mudar um sem o outro faz a API escrever onde nada e servido.
+      UPLOADS_DIR: ${UPLOADS_DIR:-/app/storage/uploads}
+    volumes:
+      - rastor_uploads:${UPLOADS_DIR:-/app/storage/uploads}
+    expose:
+      - "3000"
+    networks:
+      - rastor
+
+  web:
+    image: nginx:alpine
+    container_name: rastor-web
+    # Log com teto. Sem isto o arquivo do container cresce sem limite ate
+    # encher o disco — e o agendador escreve a cada 30s, entao cresce sempre.
+    # Fica no compose, e nao em /etc/docker/daemon.json, porque o daemon e
+    # compartilhado: mexer nele mudaria o log dos outros sites deste servidor
+    # e exigiria reiniciar TODOS os containers do host, inclusive os deles.
+    logging:
+      driver: json-file
+      options:
+        max-size: "20m"
+        max-file: "5"
+    restart: unless-stopped
+    depends_on:
+      - api
+    ports:
+      # SSL termina no nginx do HOST (que tambem serve vl01.trackmax.com.br).
+      # Aqui dentro do container o nginx so escuta HTTP em 80, exposto so em
+      # 127.0.0.1:8080 do host. O nginx host faz proxy 443 -> 8080.
+      - "127.0.0.1:8080:80"
+    volumes:
+      - ./docker/nginx/conf.d:/etc/nginx/conf.d:ro
+      - ./public:/var/www/rastor/public:ro
+      - rastor_uploads:/var/www/rastor/uploads:ro
+      - nginx_logs:/var/log/nginx
+    networks:
+      - rastor
+
+volumes:
+  postgres_data:
+  nginx_logs:
+  rastor_uploads:
+
+networks:
+  rastor:
+    driver: bridge

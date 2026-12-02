@@ -1,0 +1,128 @@
+{
+  "prefixo": "importacao-",
+  "modo": "largo",
+  "titulo": "A carteira antiga entra no funil",
+  "etiqueta": "Percorrido em produção &nbsp;·&nbsp; 07/10/2026 &nbsp;·&nbsp; empresa 66 (base de teste)",
+  "linha": "O quinto roteiro, e o único que começa <strong>antes do primeiro lead existir</strong>: é o que a empresa faz no dia em que chega — trazer a lista de contatos que ela já tinha. Oito passos clicados de verdade com a conta <code>vendedor.geral@</code>, de uma planilha de 15 linhas até a ficha do lead importado, passando pelos quatro jeitos de uma linha <em>não</em> entrar.",
+  "provas": [
+    {
+      "titulo": "A conferência vem antes de gravar",
+      "texto": "A tela mostra o que entendeu de cada coluna e <strong>quais vai ignorar</strong> — coluna ignorada não dá erro: o lead entra sem telefone e isso só aparece no dia em que alguém liga."
+    },
+    {
+      "titulo": "Cada linha que não entrou diz por quê",
+      "texto": "Com o número dela na planilha e a regra que bateu — <em>UF: 6 caracteres (máximo 2)</em>, não “dado inválido”. “2 pulados” em 300 contatos não diz quais, e sobra conferir os 300 na mão."
+    },
+    {
+      "titulo": "Importar duas vezes não duplica",
+      "texto": "A mesma planilha subida de novo: <strong>zero</strong> entraram, 13 pulados, cada um apontando o telefone que já está lá. O medo de quem importa é esse, e o passo 08 responde com a tela."
+    },
+    {
+      "titulo": "O vendedor importa como dono",
+      "texto": "Os leads nascem no nome de quem subiu o arquivo. Sem isso ele importaria 300 contatos e veria o funil continuar vazio — o recorte do funil é por vendedor."
+    }
+  ],
+  "atos": {
+    "Antes de existir lead": "O funil de hoje, e o botão ao lado do + Novo Lead",
+    "A planilha": "Escolher, e conferir o que o sistema entendeu",
+    "O resultado": "O que entrou, o que foi pulado e o que foi recusado",
+    "De quem é o lead": "A ficha do contato importado",
+    "Importar duas vezes": "A mesma planilha de novo"
+  },
+  "titulo_gravado": "O que esta rodada escreveu",
+  "gravado": [
+    [
+      "Leads importados",
+      "11 — na empresa 66",
+      "ok"
+    ],
+    [
+      "Linhas puladas",
+      "2 — sem nome e telefone repetido",
+      "ok"
+    ],
+    [
+      "Linhas recusadas",
+      "2 — estágio e UF",
+      "ok"
+    ],
+    [
+      "Segunda importação",
+      "0 entraram, 13 pulados",
+      "ok"
+    ],
+    [
+      "Cliente de verdade",
+      "nenhum tocado"
+    ]
+  ],
+  "fora": [
+    [
+      "Planilha de migração inteira.",
+      "A importação pelo funil aceita até 2.000 linhas por vez. Migração de verdade vem em dezenas de milhares e é trabalho da área da plataforma, com a empresa escolhida a dedo e backup antes."
+    ],
+    [
+      "Atualizar quem já está no funil.",
+      "Linha repetida é <strong>pulada</strong>, nunca reescrita. Importar de novo nunca apaga o que alguém anotou no lead depois."
+    ],
+    [
+      "Cadastrar cliente.",
+      "A planilha entra como <em>lead</em>. Virar cliente é a conversão, que acontece quando a venda fecha — e copia os dados sem redigitar."
+    ],
+    [
+      "Escolher de quem é o lead.",
+      "Com a conta de vendedor, a coluna de responsável da planilha é sobrescrita por ele mesmo. Administração e supervisão podem distribuir a carteira pelo e-mail do vendedor."
+    ]
+  ],
+  "rodape": "Mesma empresa de teste dos outros quatro roteiros. Os prints saem do navegador em 1366&nbsp;×&nbsp;940, no tema claro. A planilha é a <code>leads-exemplo-com-problemas.csv</code>, que vem no repositório (<code>scripts/roteiros/planilhas/</code>) e pode ser refeita com <code>gerar-planilhas-de-teste.mjs</code>: o cabeçalho dela é o do sistema ANTIGO, de propósito.",
+  "passos": [
+    {
+      "arquivo": "01-login",
+      "ato": "Antes de existir lead",
+      "titulo": "Quem importa é quem vende",
+      "texto": "Mesma porta das outras contas. O que muda é o que ela alcança — e isso é decidido no servidor, não no menu. O vendedor cai no Funil, que é a casa dele."
+    },
+    {
+      "arquivo": "02-funil-antes",
+      "ato": "Antes de existir lead",
+      "titulo": "O funil, e o botão ao lado do + Novo Lead",
+      "texto": "<strong>Importar planilha</strong> fica onde se cadastra lead, e não na área da plataforma. Era lá que ela morava — e quem cadastra lead nunca chegava lá, justamente no dia em que a lista de contatos é tudo o que a empresa tem."
+    },
+    {
+      "arquivo": "03-modal-vazio",
+      "ato": "A planilha",
+      "titulo": "Arraste a planilha, ou escolha o arquivo",
+      "texto": "A trilha diz o que vem: escolher, <strong>conferir</strong> e só então o resultado. Anunciar o passo do meio é o que tira o medo de clicar — quem nunca importou nada não sabe se o próximo botão já grava. Ao lado, as duas saídas de quem ainda não tem planilha pronta: <strong>Baixar modelo</strong>, com o cabeçalho certo e duas linhas de exemplo, e <strong>Colunas que eu entendo</strong>, que mostra o catálogo e avisa que o cabeçalho não precisa ser igual — só o Nome é obrigatório."
+    },
+    {
+      "arquivo": "04-conferencia",
+      "ato": "A planilha",
+      "titulo": "O que o sistema entendeu, antes de gravar",
+      "texto": "Esta planilha tem o cabeçalho do sistema ANTIGO, que é como ela chega na vida real: <code>Fone</code> virou Telefone, <code>Municipio</code> virou Cidade, <code>Etapa</code> virou Estágio, <code>Qtd</code> virou quantidade de veículos. E, embaixo, a única que ele <strong>não</strong> reconheceu — o <code>Cód. antigo</code> do CRM velho. Coluna ignorada não dá erro em lugar nenhum: o lead entraria sem aquele campo e isso só apareceria no dia em que alguém precisasse dele. As três primeiras linhas vêm logo abaixo, já do jeito que vão entrar."
+    },
+    {
+      "arquivo": "05-resultado",
+      "ato": "O resultado",
+      "titulo": "Onze entraram, duas pularam, duas foram recusadas",
+      "texto": "E cada uma diz por quê, com o número da linha na planilha. A <strong>linha 7</strong> trazia o estágio <em>“aguardando retorno”</em>, que só existia no sistema antigo — estágio desconhecido não dá erro em lugar nenhum e faria o lead sumir do quadro, então a linha é recusada em vez de entrar torta. A <strong>linha 9</strong> escreveu a UF por extenso: <em>UF: 6 caracteres (máximo 2) — “PARANA”</em>, e não um “dado inválido” que mandaria procurar. A <strong>linha 5</strong> veio sem nome. E a <strong>linha 8</strong> repete um contato da própria planilha — apontada pelo TELEFONE, que é como se reconhece o mesmo contato escrito de dois jeitos."
+    },
+    {
+      "arquivo": "06-funil-depois",
+      "ato": "O resultado",
+      "titulo": "Cada contato no estágio que a planilha dizia",
+      "texto": "Não entram todos em “Novos”: cada contato caiu no estágio que a coluna <code>Etapa</code> dizia — Qualificados, Proposta, Negociação. O funil que a empresa tinha na planilha é o funil que ela vê na primeira tela."
+    },
+    {
+      "arquivo": "07-lead-importado",
+      "ato": "De quem é o lead",
+      "titulo": "A ficha, com o que a planilha trouxe",
+      "texto": "Telefone, e-mail, cidade, UF, veículo, quantidade, plano e valor estimado — e o <strong>Responsável</strong> já é quem importou. O recorte do funil é por vendedor: sem isso ele subiria a carteira inteira e veria a tela continuar vazia. Daqui para a frente é o caminho normal: mover de estágio e, quando fechar, <strong>Converter em Cliente</strong>."
+    },
+    {
+      "arquivo": "08-nada-duplica",
+      "ato": "Importar duas vezes",
+      "titulo": "A mesma planilha outra vez: nada entra duas vezes",
+      "texto": "Zero entraram, 13 pulados, cada um apontando o telefone que já está no funil — e as duas recusadas continuam recusadas, pelo mesmo motivo de antes. Importar de novo <strong>não reescreve</strong> o que existe: o que alguém anotou no lead depois continua lá. É o medo de quem aperta o botão a primeira vez, e a resposta é a tela, não uma promessa."
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "expo": {
+    "name": "RASTOR",
+    "slug": "rastor",
+    "scheme": "rastor",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#FFFFFF"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.trackmax.rastor",
+      "infoPlist": {
+        "NSAppTransportSecurity": { "NSAllowsArbitraryLoads": false },
+        "ITSAppUsesNonExemptEncryption": false
+      }
+    },
+    "android": {
+      "package": "com.trackmax.rastor",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#FFFFFF"
+      },
+      "edgeToEdgeEnabled": true,
+      "predictiveBackGestureEnabled": false,
+      "blockedPermissions": ["android.permission.RECORD_AUDIO"]
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "O RASTOR anexa fotos da instalação à ordem de serviço.",
+          "cameraPermission": "O RASTOR usa a câmera para fotografar a instalação na ordem de serviço."
+        }
+      ]
+    ],
+    "extra": {
+      "apiBaseUrl": "https://painel.rastor.com.br/api",
+      "webUrl": "https://painel.rastor.com.br"
+    }
+  }
+}

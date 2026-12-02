@@ -1,0 +1,491 @@
+{
+  "titulo": "Teste Guiado do RASTOR",
+  "etiqueta": "45 telas · prints de produção · 09/10/2026 · empresa 66 (TESTE GERAL)",
+  "linha": "Este é o roteiro para <strong>uma pessoa executar</strong>: 45 passos, na ordem em que o negócio acontece, cada um com o print da tela que vai aparecer, o que fazer nela e <strong>o que tem que acontecer</strong>. Marque cada passo conferido — a página guarda o que você marcou.",
+  "preparo": {
+    "titulo": "Antes de começar",
+    "itens": [
+      [
+        "Em qual empresa",
+        "Na <b>66 — TESTE GERAL</b>, que existe para isto: tem dado em 31 das 33 telas e nenhum cliente real. <b>Nunca</b> percorra este roteiro na APOLLOSAT (empresa 2) nem na DRIVE (65) — são clientes de verdade."
+      ],
+      [
+        "Com quais logins",
+        "<code>admin.geral@rastor.com.br</code> (atos 1 a 5, 7 a 9 e 11), <code>tecnico.geral@rastor.com.br</code> (ato 6, no celular), <code>vendedor.geral@rastor.com.br</code> e <code>financeiro.geral@rastor.com.br</code> (ato 10). As senhas estão no cofre, não aqui."
+      ],
+      [
+        "Em que aparelho",
+        "Os atos 1 a 5 e 7 a 11 são de computador (janela de 1366 px). O ato 6 é <b>no telefone</b> — ou no computador com a janela estreitada para ~412 px, que é como estes prints foram feitos."
+      ],
+      [
+        "Quanto tempo",
+        "Cerca de 40 minutos para a volta inteira. Cada ato fecha sozinho: dá para parar no fim de um e voltar depois."
+      ]
+    ]
+  },
+  "naoaperte": {
+    "titulo": "Os três botões que ninguém aperta",
+    "texto": "Existem e funcionam — é justamente por isso. Estão desligados por decisão do dono, e apertá-los mexe com dinheiro de gente de verdade.",
+    "itens": [
+      [
+        "Ligar régua / Executar Agora",
+        "na Régua de Cobrança. Em 30/08/2026 a régua ligada alcançou todo o passivo de uma vez e disparou cobrança indevida em massa."
+      ],
+      [
+        "Emitir cobrança no gateway",
+        "em Cobranças. Emitir gera boleto e PIX de verdade, no CPF de alguém."
+      ],
+      [
+        "Pagar fechamento",
+        "em Fechamentos. O pagamento tem duas portas (o fechamento e o botão $ da comissão) e já pagou duas vezes a mesma comissão."
+      ]
+    ]
+  },
+  "atos": {
+    "Entrar": "A porta, o painel e o aviso que chega sozinho",
+    "Vender": "Do primeiro contato até o cliente cadastrado",
+    "Contratar": "O contrato que o cliente assina pelo celular, sem login",
+    "Equipar": "O rastreador, o chip e a placa — e o encontro dos três",
+    "Marcar a visita": "Quem vai, em que dia, a que hora e onde",
+    "O técnico no celular": "O outro lado do mesmo dia, na mão de quem instala",
+    "Cobrar": "A fatura, a cobrança, o atraso e o caixa",
+    "Pagar quem vendeu": "A comissão que nasce na ativação da placa",
+    "Acompanhar": "Onde o veículo está, e como a empresa vai",
+    "Cada um vê o seu": "A mesma tela, com outra conta, mostra outra coisa",
+    "Administrar": "Quem entra, o que está ligado e quem mexeu em quê"
+  },
+  "passos": [
+    {
+      "arquivo": "teste-01-login",
+      "ato": "Entrar",
+      "titulo": "A porta",
+      "onde": "/login",
+      "fazer": "Abra <code>painel.rastor.com.br/login</code> e entre com a conta de administração.",
+      "esperar": "O painel abre direto. Com a senha errada, a mensagem fala de credencial inválida — e não de erro do servidor. A oferta de <em>Instalar o app</em> pode aparecer: é o PWA, e dispensar não atrapalha nada.",
+      "cuidado": ""
+    },
+    {
+      "arquivo": "teste-03-painel",
+      "ato": "Entrar",
+      "titulo": "O painel do dia",
+      "onde": "/",
+      "fazer": "Leia os cartões de cima para baixo e guarde três números: clientes ativos, veículos ativos e cobranças em atraso.",
+      "esperar": "Os números do painel têm que bater com as telas de onde vêm — clientes ativos com a aba <em>Ativos</em> de Clientes, cobranças em atraso com a aba <em>Atrasadas</em> de Faturas. É a conferência mais barata do roteiro.",
+      "cuidado": "O MRR só conta placa <b>ativada</b>. Placa montada e não ativada não fatura e não entra no MRR — por isso o MRR pode parecer pequeno ao lado de 161 veículos ativos."
+    },
+    {
+      "arquivo": "teste-36-sino",
+      "ato": "Entrar",
+      "titulo": "O sino de avisos",
+      "onde": "barra superior, em qualquer tela",
+      "fazer": "Clique no sino. Depois abra <code>/notifications</code> numa outra aba.",
+      "esperar": "O painel do sino traz os seis últimos avisos com a hora relativa (<em>há 2 h</em>), e o crachá traz a contagem de <b>não lidas</b>. Esse número tem que ser o mesmo da tela de Notificações.",
+      "cuidado": "Até 09/10/2026 o crachá dizia 12 e a tela mostrava 4 — a contagem olhava a tabela e a tela peneirava só a primeira página. Se os dois números discordarem de novo, é este defeito voltando."
+    },
+    {
+      "arquivo": "teste-34-minha-conta",
+      "ato": "Entrar",
+      "titulo": "Minha Conta",
+      "onde": "/minha-conta",
+      "fazer": "Confira quem você é, de qual empresa, e o que ela tem contratado.",
+      "esperar": "Nome, e-mail, perfil e empresa; abaixo, a contratação (plano, veículos cadastrados, mensalidade) e os módulos extras. É daqui que se troca a própria senha.",
+      "cuidado": "Desde 26/09/2026 <b>não há mais onde ligar o segundo fator</b>: as rotas existem, a tela não. Se você procurar 2FA aqui, não está cego — ele saiu."
+    },
+    {
+      "arquivo": "teste-04-funil",
+      "ato": "Vender",
+      "titulo": "O funil, em seis estágios",
+      "onde": "/leads",
+      "fazer": "Arraste um lead de <em>Novos</em> para <em>Em contato</em>. Depois tente movê-lo para <em>Perdido</em>.",
+      "esperar": "O cartão muda de coluna e a soma do estágio se refaz. Para <b>perder</b>, o sistema exige o motivo — lead perdido sem motivo não ensina nada a ninguém, e por isso a tela não deixa.",
+      "cuidado": "Os cartões mostram cidade, valor do plano e o veículo. Quem entra pelo WhatsApp chega com o ícone da origem — confira se a origem do lead que você criou aparece certa."
+    },
+    {
+      "arquivo": "teste-02-lead-novo",
+      "ato": "Vender",
+      "titulo": "O cadastro do lead",
+      "onde": "/leads › + Novo Lead",
+      "fazer": "Abra <em>+ Novo Lead</em>, preencha nome, telefone e um horário de retorno na Próxima Ação, e salve.",
+      "esperar": "O formulário vem <b>em seções</b> (ícone + caixa cinza), e o lead aparece na coluna <em>Novos</em> assim que salva.",
+      "cuidado": "O horário é o campo que mais escorregou: já andou 3 h a cada Salvar. Reabra o lead depois de salvar e confira se a hora é a mesma que você digitou."
+    },
+    {
+      "arquivo": "teste-05-clientes",
+      "ato": "Vender",
+      "titulo": "A carteira",
+      "onde": "/clients",
+      "fazer": "Use a busca com uma <b>placa</b>, e depois com um telefone sem máscara.",
+      "esperar": "A procura alcança nome, documento, telefone, e-mail, endereço e também a placa ou o modelo de qualquer veículo do cliente. As abas de cima (Todos, Ativos, Inativos, Suspensos, Cancelados, Inadimplentes, Excluídos) trazem a contagem de cada situação.",
+      "cuidado": "Converter um lead em cliente é o caminho normal — cadastrar o mesmo cliente duas vezes, uma pelo funil e outra aqui, é o jeito mais fácil de duplicar carteira."
+    },
+    {
+      "arquivo": "teste-06-planos",
+      "ato": "Vender",
+      "titulo": "A tabela de preços",
+      "onde": "/plans",
+      "fazer": "Abra a <em>Ficha</em> de um plano e veja quantas placas ele tem e quantas estão faturando.",
+      "esperar": "Cada plano mostra preço por mês, fidelidade e o total do contrato, mais a contagem de placas. <b>Placas</b> e <b>faturando</b> são números diferentes de propósito: a segunda só conta placa ativada.",
+      "cuidado": ""
+    },
+    {
+      "arquivo": "teste-07-indicacoes",
+      "ato": "Vender",
+      "titulo": "Indique e ganhe",
+      "onde": "/referrals",
+      "fazer": "Pegue o <em>Link</em> de um cliente que já indicou alguém e abra num navegador anônimo.",
+      "esperar": "A página pública aceita o cadastro de quem foi indicado, sem login. Na volta, a indicação nasce <em>pendente</em> e o painel mostra quantas viraram cliente e quanto já foi creditado.",
+      "cuidado": "Dois caminhos parecidos convivem aqui: o <b>cliente</b> que indica pelo link próprio, e o <b>parceiro</b> cadastrado em Indicadores (sem link). Converter o lead não converte a indicação — quem credita é o botão <em>Creditar</em>."
+    },
+    {
+      "arquivo": "teste-08-contratos",
+      "ato": "Contratar",
+      "titulo": "O contrato",
+      "onde": "/contracts",
+      "fazer": "Em <em>Gerar contrato</em>, escolha um cliente, gere, e depois use <em>Enviar</em>.",
+      "esperar": "O modelo vira um documento com os dados do cliente. <em>Enviar</em> manda por WhatsApp <b>e</b> e-mail de uma vez, com um link de assinatura que não exige login.",
+      "cuidado": "Quando o cliente assina, o sistema abre a ordem de instalação sozinho e avisa no sino (passo 3). Se o aviso não chegar, foi a assinatura que não completou — e não o sino."
+    },
+    {
+      "arquivo": "teste-37-conferir-contrato",
+      "ato": "Contratar",
+      "titulo": "Conferir um contrato assinado",
+      "onde": "/portal/conferir",
+      "fazer": "Pegue o código que aparece no rodapé do PDF, logo depois da palavra <em>conteudo</em>, e confira aqui — sem login.",
+      "esperar": "O sistema responde se aquele código corresponde a um contrato assinado nesta plataforma, com a data. É a página que se manda para quem duvida do documento.",
+      "cuidado": "Código errado tem que dizer <b>não encontrado</b>, e não dar erro de servidor. Teste também com lixo no campo."
+    },
+    {
+      "arquivo": "teste-09-rastreadores",
+      "ato": "Equipar",
+      "titulo": "O estoque de rastreadores",
+      "onde": "/devices",
+      "fazer": "Filtre por <em>Em estoque</em> e abra a <em>Ficha</em> de um aparelho.",
+      "esperar": "Os filtros de fabricante, modelo, tecnologia e situação trazem a contagem entre parênteses, e as somas de cima (todos / em estoque / instalados) fecham com elas.",
+      "cuidado": "IMEI é único <b>por empresa</b>, não no sistema inteiro: o mesmo IMEI pode existir em duas empresas e isso está certo."
+    },
+    {
+      "arquivo": "teste-10-chips",
+      "ato": "Equipar",
+      "titulo": "Os chips",
+      "onde": "/chips",
+      "fazer": "Cadastre um chip novo e cole o ICCID. Confira operadora, pacote e a <b>linha</b>.",
+      "esperar": "O ICCID aceita colagem e o campo mostra o que foi colado inteiro. Os filtros por operadora, fornecedor e pacote fecham com os totais.",
+      "cuidado": "O campo do ICCID já teve <b>largura zero</b> — aceitava a colagem e não se via nada. Se o conteúdo não aparecer, o defeito é esse, não o seu teclado."
+    },
+    {
+      "arquivo": "teste-12-veiculos",
+      "ato": "Equipar",
+      "titulo": "As placas",
+      "onde": "/vehicles",
+      "fazer": "Cadastre uma placa, escolha o plano e use <em>consultar a placa</em> para completar o cadastro.",
+      "esperar": "A consulta preenche marca, modelo, cor e ano. A placa nasce sem plataforma (<em>Plataforma: —</em>) e <b>sem ativação</b>.",
+      "cuidado": "Veículo cadastrado ainda não cobra nada. Quem inicia a cobrança é a ativação, que acontece ao concluir a ordem de instalação — passo 24."
+    },
+    {
+      "arquivo": "teste-11-montagem",
+      "ato": "Equipar",
+      "titulo": "Montar o conjunto",
+      "onde": "/vehicle-assembly",
+      "fazer": "Em <em>+ Nova Montagem</em>, junte uma placa, um rastreador em estoque e um chip disponível.",
+      "esperar": "O conjunto aparece com os três juntos e o rastreador sai do estoque. O aviso do topo conta quantas placas estão montadas e <b>ainda não ativadas</b>.",
+      "cuidado": "Quem monta é a <b>gestão</b>, nunca o técnico — no celular ele só confere. E <em>Desmontar</em> é baixa lógica: a linha antiga continua, porque é ela que guarda o histórico de troca."
+    },
+    {
+      "arquivo": "teste-13-ordens",
+      "ato": "Marcar a visita",
+      "titulo": "A fila do campo",
+      "onde": "/service-orders",
+      "fazer": "Filtre por <em>Abertas</em>, depois procure por uma placa.",
+      "esperar": "A busca alcança número da OS, cliente, placa, técnico, ponto, vendedor, endereço, tipo e a nota. Quando passa de 100 resultados, a tela avisa que está mostrando uma parte.",
+      "cuidado": ""
+    },
+    {
+      "arquivo": "teste-35-ordem-nova",
+      "ato": "Marcar a visita",
+      "titulo": "Abrir a ordem",
+      "onde": "/service-orders › Nova ordem",
+      "fazer": "Escolha tipo <em>Instalação</em>, o cliente, a placa, o instalador, o endereço, o dia e a hora. Salve.",
+      "esperar": "O próprio formulário avisa: ao concluir, esta ordem <b>ativa a placa</b> — é dela que saem a primeira fatura e a vigência do contrato. Só aparecem os veículos do cliente escolhido.",
+      "cuidado": "Depois de salvar, <b>reabra a ordem e confira a data e a hora</b>. Ordem que perde a data some de toda a agenda, e a tela diz 'salvo' do mesmo jeito."
+    },
+    {
+      "arquivo": "teste-14-agenda",
+      "ato": "Marcar a visita",
+      "titulo": "A agenda dos técnicos",
+      "onde": "/agenda",
+      "fazer": "Escolha um técnico, veja o dia, troque para <em>Ver Semana</em> e remarque uma visita para outro horário.",
+      "esperar": "As rotas aparecem lado a lado, uma coluna por técnico, com a contagem de OS do dia. Remarcar muda a hora no cartão e na ordem.",
+      "cuidado": "A agenda abre <b>em hoje</b>. Se a visita que você marcou é de amanhã, troque a data antes de concluir que ela sumiu."
+    },
+    {
+      "arquivo": "teste-15-instaladores",
+      "ato": "Marcar a visita",
+      "titulo": "Quem atende",
+      "onde": "/installers",
+      "fazer": "Veja quais instaladores têm <em>Com login</em> e abra a ficha de um deles.",
+      "esperar": "Cada instalador traz cidade, valor da visita e telefone. <em>Com login</em> significa que existe uma conta ligada àquele cadastro — sem ela, o técnico não entra no celular.",
+      "cuidado": "Um login ligado a <b>dois</b> cadastros de instalador faz as ordens de um deles darem 404 para o próprio técnico. Se ele reclamar de ordem sumida, confira isto primeiro."
+    },
+    {
+      "arquivo": "teste-16-pontos",
+      "ato": "Marcar a visita",
+      "titulo": "Onde se atende",
+      "onde": "/installation-points",
+      "fazer": "Abra o <em>Mapa</em> de um ponto de instalação.",
+      "esperar": "O ponto tem cidade, valor, responsável e telefone, e o mapa mostra o endereço. Existe também o ponto móvel, para quem atende no cliente.",
+      "cuidado": "Endereço com complemento às vezes não é encontrado no mapa, e o geocodificador recusa por volume (429). Mapa vazio aqui não significa endereço errado."
+    },
+    {
+      "arquivo": "teste-38-cel-login",
+      "ato": "O técnico no celular",
+      "titulo": "A mesma porta, no telefone",
+      "onde": "/login, em tela de ~412 px",
+      "fazer": "No celular (ou com a janela estreitada), entre com a conta do técnico.",
+      "esperar": "O login é o mesmo, e o técnico cai direto em <b>Minhas Ordens</b> — não no painel.",
+      "cuidado": ""
+    },
+    {
+      "arquivo": "teste-39-cel-ordens",
+      "ato": "O técnico no celular",
+      "titulo": "Minhas Ordens",
+      "onde": "/service-orders",
+      "fazer": "Veja a lista e confira de quem são as ordens.",
+      "esperar": "Só aparecem as ordens <b>atribuídas a este técnico</b>. O menu dele é curto: Minhas Ordens, Agenda, Notificações e Minha Conta.",
+      "cuidado": ""
+    },
+    {
+      "arquivo": "teste-40-cel-agenda",
+      "ato": "O técnico no celular",
+      "titulo": "A agenda do dia, e o Iniciar verde",
+      "onde": "/agenda",
+      "fazer": "Encontre uma visita <em>aberta</em> e olhe os quatro botões do cartão.",
+      "esperar": "<em>Ver</em>, <em>OS</em> e o balão de recados são azuis; <b>Iniciar é verde</b> — ele é a única ação do cartão que muda o estado da ordem. Ao tocar, a visita passa a <em>em andamento</em>.",
+      "cuidado": "Em ordem já <b>em andamento</b> ou <b>concluída</b> o botão Iniciar <b>não existe</b>. A falta dele não é defeito."
+    },
+    {
+      "arquivo": "teste-41-cel-os",
+      "ato": "O técnico no celular",
+      "titulo": "A ordem aberta",
+      "onde": "/service-orders?abrir=&lt;id&gt;",
+      "fazer": "Abra a ordem pelo botão <em>OS</em> do cartão. Confira o IMEI e o ICCID contra o que está escrito no aparelho, preencha o check-list, lance o material e envie a foto.",
+      "esperar": "A ordem traz instalador, data, valor, mapa do atendimento, cliente, telefone clicável, veículo e a nota. O quadro <b>Conjunto montado</b> mostra o rastreador e o chip daquela placa.",
+      "cuidado": "Se disser <em>ainda não há conjunto montado para esta placa</em>, a instalação <b>não fecha</b> — e está certo: quem monta é a gestão (passo 15). O técnico confere, não monta."
+    },
+    {
+      "arquivo": "teste-42-cel-recusa",
+      "ato": "O técnico no celular",
+      "titulo": "A porta que se fecha",
+      "onde": "/clients, com o login do técnico",
+      "fazer": "Ainda logado como técnico, digite <code>/clients</code> na barra de endereço.",
+      "esperar": "<b>Sem acesso a esta tela</b>, com o caminho de quem pode liberar. O menu encurtado não é a proteção — a proteção é esta recusa, que vem do servidor.",
+      "cuidado": "Repita com <code>/invoices</code>, <code>/devices</code> e <code>/vehicle-assembly</code>. Todas têm que recusar. Se alguma abrir, é achado grave."
+    },
+    {
+      "arquivo": "teste-17-faturas",
+      "ato": "Cobrar",
+      "titulo": "A receber",
+      "onde": "/invoices",
+      "fazer": "Abra <em>Ver vencidas</em>, depois dê baixa numa fatura pendente.",
+      "esperar": "As abas (Todas, Pagas, Pendentes, Atrasadas, Canceladas) fecham com o total. Ao dar baixa, a fatura vira <em>pago</em> e o valor aparece no Fluxo de Caixa do dia.",
+      "cuidado": "Dar baixa aqui é registro interno — <b>não</b> cobra ninguém. O que cobra é emitir no gateway, e isso está desligado."
+    },
+    {
+      "arquivo": "teste-18-cobrancas",
+      "ato": "Cobrar",
+      "titulo": "O gateway",
+      "onde": "/cobrancas",
+      "fazer": "Leia o estado do gateway. <b>Não emita nada.</b>",
+      "esperar": "Sem credencial, a tela avisa em cima: gateway escolhido, mas sem credencial — nenhuma cobrança é emitida. O quadro abaixo conta o que já foi exercitado em cada gateway (Asaas, Efí, Mercado Pago, Cora).",
+      "cuidado": "Emitir aqui gera boleto e PIX <b>de verdade</b>, no CPF de alguém. É um dos três botões do aviso do topo."
+    },
+    {
+      "arquivo": "teste-19-regua",
+      "ato": "Cobrar",
+      "titulo": "A régua de cobrança",
+      "onde": "/dunning",
+      "fazer": "Leia os oito passos da sequência e use <em>Simular</em> — nunca <em>Executar Agora</em>.",
+      "esperar": "Cada passo tem o prazo (3d antes, no vencimento, D+1, D+5…), o canal (WhatsApp, e-mail) e o texto que sai. <em>Simular</em> mostra quem seria alcançado, sem mandar nada. O cartão do canto diz, numa palavra, se ela dispara: <b>RÉGUA DESLIGADA</b> em cinza (“8 passos ativos · não dispara”) ou <b>RÉGUA LIGADA</b> em verde (“disparando”). Nesta base ela está desligada, e <em>Execuções no mês</em> tem que continuar em 0.",
+      "cuidado": "<b>O print acima é a tela ANTIGA</b>, e mostra o defeito que este roteiro encontrou: o cartão dizia “RÉGUA ATIVA” em verde ao lado de uma pastilha “(inativa)” e do botão <em>Ligar régua</em> — três lugares, dois vereditos. Corrigido em 09/10/2026 (`10f9145`), <b>esperando deploy</b>: a chave SSH da VPS parou de abrir. Quando subir, o print deste passo é refeito. Para conferir sozinho, rode <code>scripts/roteiros/conferir-estado-da-regua.mjs</code> — ele exige que os três lugares concordem entre si e com a API."
+    },
+    {
+      "arquivo": "teste-20-despesas",
+      "ato": "Cobrar",
+      "titulo": "A pagar",
+      "onde": "/expenses",
+      "fazer": "Lance uma despesa, escolha a categoria e depois dê baixa nela.",
+      "esperar": "A despesa entra como <em>pendente</em>; a baixa muda para <em>pago</em> e ela desce para o caixa. As abas somam por situação.",
+      "cuidado": ""
+    },
+    {
+      "arquivo": "teste-21-caixa",
+      "ato": "Cobrar",
+      "titulo": "O caixa do mês",
+      "onde": "/cashflow",
+      "fazer": "Confira se a fatura que você baixou no passo 26 e a despesa do passo 29 estão aqui.",
+      "esperar": "Recebido, pago e saldo, e abaixo cada movimento com data e valor. A própria tela avisa: <b>fatura em aberto não é caixa</b> — só entra o que teve baixa.",
+      "cuidado": "O saldo pode ser negativo e estar certo: esta empresa de teste paga plataforma e equipamento, e recebe pouco."
+    },
+    {
+      "arquivo": "teste-22-comissoes",
+      "ato": "Pagar quem vendeu",
+      "titulo": "O ranking do mês",
+      "onde": "/comissoes",
+      "fazer": "Veja o ranking e abra <em>Ver comissões</em> do primeiro colocado.",
+      "esperar": "Cada vendedor aparece com número de vendas, valor vendido, percentual e comissão gerada. Vendedor sem venda no mês aparece zerado, e não some da lista.",
+      "cuidado": "Ranking zerado quase sempre é o vínculo: o lead aponta para <code>users</code> e a ordem aponta para <code>sellers</code>. Sem o cadastro de vendedor ligado ao login, não há a quem creditar."
+    },
+    {
+      "arquivo": "teste-23-fechamentos",
+      "ato": "Pagar quem vendeu",
+      "titulo": "O fechamento do mês",
+      "onde": "/fechamentos/vendedores",
+      "fazer": "Use <em>Gerar / Atualizar</em> e leia o que apurou. <b>Não marque como pago.</b>",
+      "esperar": "O fechamento soma por pessoa o que há a pagar, o que já foi pago e o que está pendente, e aceita anexar comprovante e nota fiscal.",
+      "cuidado": "A comissão nasce na <b>ativação da placa</b>, não no cadastro do cliente — por isso o apurado não acompanha as vendas do funil. E o pagamento tem duas portas: aqui e o botão <em>$</em> da comissão. Usar as duas paga duas vezes."
+    },
+    {
+      "arquivo": "teste-24-mapa",
+      "ato": "Acompanhar",
+      "titulo": "A frota no mapa",
+      "onde": "/tracking",
+      "fazer": "Leia a faixa do topo antes de olhar os veículos.",
+      "esperar": "Quando a plataforma está ligada, a faixa fica verde e as posições são de minutos atrás. Nesta base ela está <b>vermelha</b>: Traccar não configurado, última posição há 7 dias — e a tela diz onde conferir (Gestão → Automações e Rastreamento → Sincronização).",
+      "cuidado": "Este é o ponto que mais engana: os cartões continuam bonitos, com velocidade e ignição, <b>com dado velho</b>. Sem ler a faixa, parece tudo funcionando."
+    },
+    {
+      "arquivo": "teste-25-relatorios",
+      "ato": "Acompanhar",
+      "titulo": "Os quatro relatórios",
+      "onde": "/reports",
+      "fazer": "Abra os quatro: Financeiro Mensal, Vendedores, Instalações e Clientes. Exporte um.",
+      "esperar": "Cada cartão abre o mês corrente com os números do período. O exportado tem que trazer as mesmas linhas da tela.",
+      "cuidado": ""
+    },
+    {
+      "arquivo": "teste-26-estrategico",
+      "ato": "Acompanhar",
+      "titulo": "Os indicadores",
+      "onde": "/strategic",
+      "fazer": "Troque a janela entre 3, 6, 12 e 24 meses e veja o alerta amarelo.",
+      "esperar": "MRR, ARR, clientes ativos, ARPU, LTV, churn e payback. O alerta conta quantas placas <b>estão no ar e não entram no MRR</b> — montadas e nunca ativadas comercialmente.",
+      "cuidado": "Esse alerta é a explicação do MRR baixo do passo 2. Ele não é um defeito: é a cobrança esperando a ativação."
+    },
+    {
+      "arquivo": "teste-27-suporte",
+      "ato": "Acompanhar",
+      "titulo": "Os chamados",
+      "onde": "/support-tickets",
+      "fazer": "Abra um chamado, responda pela <em>Conversa</em> e feche.",
+      "esperar": "As abas separam aberto, em andamento, aguardando, resolvido e fechado. A conversa guarda <b>uma linha por mensagem</b>, com autor e hora.",
+      "cuidado": "Campo único de texto para técnico e escritório apaga o recado do outro. Confira que a sua resposta não cobriu a anterior."
+    },
+    {
+      "arquivo": "teste-28-nps",
+      "ato": "Acompanhar",
+      "titulo": "A nota do cliente",
+      "onde": "/nps",
+      "fazer": "Veja o score e quantas pesquisas foram enviadas sem resposta.",
+      "esperar": "A pesquisa sai sozinha ao concluir uma OS. O score vai de −100 a +100 e não é média: é promotores menos detratores, e o neutro não conta.",
+      "cuidado": "Score 100 com uma resposta só não diz nada sobre a empresa — diz que o envio e a coleta funcionam, que é o que este passo testa."
+    },
+    {
+      "arquivo": "teste-29-whatsapp",
+      "ato": "Acompanhar",
+      "titulo": "A fila do WhatsApp",
+      "onde": "/whatsapp",
+      "fazer": "Leia o status da conexão e depois o histórico.",
+      "esperar": "Com o número pareado, o status fica conectado e a fila esvazia. Nesta base está <b>desconectado</b>, e por isso as mensagens ficam <em>na fila</em> — nenhuma sai.",
+      "cuidado": "Mensagem na fila é o sintoma honesto. O perigoso seria o contrário: o sistema dizer <em>enviada</em> sem o WhatsApp estar ligado."
+    },
+    {
+      "arquivo": "teste-43-vend-funil",
+      "ato": "Cada um vê o seu",
+      "titulo": "O funil do vendedor",
+      "onde": "/leads, com o login do vendedor",
+      "fazer": "Saia e entre com a conta de vendedor. Compare o funil com o do passo 5.",
+      "esperar": "O menu encolhe para sete itens, e os números mudam: ele vê <b>os leads dele</b>, não os da empresa inteira. Total e taxa de conversão são menores que os do administrador.",
+      "cuidado": "Desde 16/09/2026 o vendedor <b>não cria nem edita vendedores</b>. Tentar pela rota tem que dar recusa."
+    },
+    {
+      "arquivo": "teste-44-vend-comissoes",
+      "ato": "Cada um vê o seu",
+      "titulo": "Minhas Comissões",
+      "onde": "/comissoes, com o login do vendedor",
+      "fazer": "Confira vendas do mês, percentual, a receber, já recebido e a meta.",
+      "esperar": "A mesma rota do passo 31 mostra outra tela: o ranking vira <b>a conta dele</b>. Cada comissão traz a data em que nasceu, a data em que foi paga e o motivo (<em>ativacao</em>).",
+      "cuidado": "Se disser que ele não tem cadastro de vendedor, o login não está ligado a <code>sellers</code> — é o mesmo vínculo do passo 31."
+    },
+    {
+      "arquivo": "teste-45-fin-faturas",
+      "ato": "Cada um vê o seu",
+      "titulo": "A mesa do financeiro",
+      "onde": "/invoices, com o login do financeiro",
+      "fazer": "Entre como financeiro e confira o que ele alcança.",
+      "esperar": "Faturas, cobranças, despesas e caixa — com os mesmos números do administrador. O que muda é o menu: CRM, equipe e operação não aparecem.",
+      "cuidado": "Tente <code>/users</code> com esta conta: tem que recusar."
+    },
+    {
+      "arquivo": "teste-31-usuarios",
+      "ato": "Administrar",
+      "titulo": "Quem entra",
+      "onde": "/users",
+      "fazer": "Abra <em>Permissões</em> de um usuário e veja o que dá para liberar.",
+      "esperar": "Cada conta tem perfil, e-mail e um quadro de permissões por tela. Criar usuário é onde se define a senha.",
+      "cuidado": "Senha só se define na <b>criação</b> da conta. Redefinir a senha de alguém sem o pedido dele tira o acesso da pessoa sem aviso."
+    },
+    {
+      "arquivo": "teste-32-integracoes",
+      "ato": "Administrar",
+      "titulo": "O que está ligado",
+      "onde": "/integrations",
+      "fazer": "Veja o estado de WhatsApp, e-mail, SMS, cobrança e rastreamento. Use <em>Testar envio</em> no e-mail.",
+      "esperar": "Cada integração diz se está configurada e o que falta. O botão de teste é <b>o que separa 'salvo' de 'funcionando'</b> — a tela mesma avisa isso.",
+      "cuidado": "URL em <code>https</code> apontando para porta que fala HTTP puro deixa a integração inalcançável <b>em silêncio</b>: salva, não dá erro, e não funciona. Só o teste de envio acusa."
+    },
+    {
+      "arquivo": "teste-33-parametros",
+      "ato": "Administrar",
+      "titulo": "As regras da empresa",
+      "onde": "/settings",
+      "fazer": "Leia o aviso de campos faltando e percorra as seções (Identificação, Endereço, Contato, Fiscal, Sincronização).",
+      "esperar": "A tela diz quantos <b>módulos não funcionam</b> por falta de campo, e quais campos são. Nesta base são dois: nota fiscal (Inscrição Municipal, Regime Tributário) e sincronização com a plataforma.",
+      "cuidado": "O dia de vencimento daqui é a <b>empresa cobrando os clientes dela</b>. O dia em que a plataforma cobra a empresa é outro, e fica na ficha do contratante."
+    },
+    {
+      "arquivo": "teste-30-auditoria",
+      "ato": "Administrar",
+      "titulo": "Quem mexeu em quê",
+      "onde": "/auditoria",
+      "fazer": "Filtre pelo módulo que você acabou de mexer e procure as suas próprias ações.",
+      "esperar": "Tudo o que você fez neste roteiro tem que estar aqui, com usuário, hora e módulo. A tela conta quantas ações o filtro alcançou e avisa se alguma foi <b>negada</b>.",
+      "cuidado": "Este é o fecho do roteiro: se um passo seu não aparece na auditoria, ou ele não gravou, ou gravou em nome de outro."
+    }
+  ],
+  "fora": [
+    [
+      "O que escreve dinheiro de verdade",
+      "emitir cobrança no gateway, ligar a régua e pagar fechamento — os três do aviso do topo. Eles funcionam; estão desligados de propósito."
+    ],
+    [
+      "Nota fiscal de serviço",
+      "a empresa de teste não tem Inscrição Municipal nem Regime Tributário preenchidos, então a emissão não roda (e a tela de Configurações avisa isso)."
+    ],
+    [
+      "Posição ao vivo",
+      "esta base não tem plataforma de rastreamento ligada — as posições do mapa são de sete dias atrás. Para exercitar posição viva, use a empresa 63, que aponta para o Traccar de demonstração."
+    ],
+    [
+      "Geocercas",
+      "existem na API e não têm tela: a cerca é da plataforma de rastreamento, não do RASTOR."
+    ],
+    [
+      "Segundo fator",
+      "as rotas de 2FA existem, mas desde 26/09/2026 não há tela para ligar."
+    ],
+    [
+      "O aplicativo das lojas",
+      "o app React Native existe no repositório e não foi publicado. Tudo do ato 6 é o navegador do celular."
+    ]
+  ],
+  "rodape": "Prints tirados em <b>09/10/2026</b> direto de <code>painel.rastor.com.br</code>, na empresa 66 (TESTE GERAL), com o percurso <code>scripts/roteiros/percorrer-funcionalidades.mjs</code> — que é só-leitura e pode ser refeito depois de qualquer publicação, para conferir que as 45 telas continuam abrindo. O texto de cada passo mora em <code>scripts/roteiros/roteiro-funcionalidades.json</code>."
+}

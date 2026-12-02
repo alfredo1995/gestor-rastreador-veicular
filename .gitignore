@@ -1,0 +1,90 @@
+# ── Restos do Laravel ──────────────────────────────────────────────────
+# O projeto foi Laravel na v1.0 (06/03/2026), virou PHP puro na v2.0 e Node na
+# v6.0. As regras de `vendor/`, `Homestead`, `storage/pail` e `phpunit` saíram
+# em 21/08/2026: não havia mais nada que as usasse, e regra que ignora o que
+# não existe faz quem lê procurar um Laravel que não está aqui.
+
+*.log
+.DS_Store
+.env
+.env.backup
+.env.production
+# Qualquer variante de .env, e nao so as tres nomeadas acima.
+#
+# Em 30/08/2026 um `.env.bak-producao` — criado ao trocar o banco de destino da
+# suite, e contendo a senha do PostgreSQL de producao — apareceu no `git status`
+# pronto para ser commitado. As regras nomeadas uma a uma nao cobrem o nome que
+# alguem inventa na hora; o padrao cobre.
+.env.*
+!.env.example
+!.env.docker.example
+/.fleet
+/.idea
+/.nova
+/.vscode
+/.zed
+/node_modules
+Thumbs.db
+/deploy/*.zip
+
+# Claude Code workspace local
+.claude/
+
+# Arquivos de deploy com credenciais reais (gerados localmente)
+/deploy/.env.production
+/deploy/*.zip
+
+# Documentacao Traccar baixada para pesquisa (manter local, nao versionar)
+/RASTOR/
+/Documentacao-*.zip
+/api-sistema-trackmax.json
+/*Traccar*.html
+/*Traccar*_files/
+/traccar_*.html
+/traccar_*_files/
+tools/node_modules/
+
+# Prints do painel (fonte dos assets do site) + binarios de captura
+/PRINT_WEB/
+
+# Backups locais da auditoria (codigo + dump do banco) - nao versionar
+.backups/
+
+# Uploads gerados em teste local (UPLOADS_DIR do vitest.config.ts)
+backend-node/storage/
+
+# Chave e certificado — nunca versionar
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+
+# Saida completa do npm run test:resumo (scripts/testar-resumo.mjs)
+backend-node/.teste.log
+
+# O cofre de senhas fica NESTA pasta, visivel no editor, e nunca no GitHub:
+# commit com senha entra no historico do repositorio para sempre, e sai no
+# `git archive` que publica na VPS. Ver memory/senhas.md.
+memory/senhas.md
+
+# Material de trabalho do video de apresentacao (scripts/video-do-sistema).
+# Sao 139 MB gerados a cada gravacao: 107 PNGs de 1920x1010, os mesmos quadros
+# com a faixa composta, o perfil descartavel do Chrome e os .txt que entram no
+# `textfile=` do ffmpeg. Nada disso e fonte — tudo se refaz rodando os tres
+# scripts, e o MP4 entregue sai para a pasta Downloads, fora do repositorio.
+# Ficavam sem ignore: `git add -A` de qualquer sessao levava os 139 MB junto.
+scripts/video-do-sistema/quadros/
+scripts/video-do-sistema/prontos/
+scripts/video-do-sistema/txt/
+scripts/video-do-sistema/fontes/
+scripts/video-do-sistema/perfil-chrome*/
+scripts/video-do-sistema/quadros.json
+scripts/video-do-sistema/lista.txt
+scripts/video-do-sistema/.gravacao.log
+
+# O perfil descartavel do Chrome que cada roteiro abre (scripts/roteiros).
+# Sao dezenas de MB por rodada e nada ali e fonte: o programa apaga e
+# recria a pasta no comeco de cada percurso. Ficava sem ignore porque os
+# quatro primeiros roteiros nunca foram adicionados com `git add -A`.
+scripts/roteiros/perfil-*/

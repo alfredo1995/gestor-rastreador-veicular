@@ -1,0 +1,87 @@
+# Atualizacao automatica de dependencia.
+#
+# ─── Por que existe, ao lado do `npm audit` do CI ─────────────────────
+#
+# Os dois respondem perguntas diferentes, e um sozinho nao fecha o buraco:
+#
+#   npm audit no CI   "o que eu estou prestes a publicar tem falha conhecida?"
+#                     So dispara quando ALGUEM abre um pull request.
+#   Dependabot        "publicaram falha nova no que ja esta no ar?"
+#                     Dispara sozinho, sem depender de haver trabalho em curso.
+#
+# Sem o segundo, um repositorio parado por tres semanas nao fica sabendo de
+# nada — e o CI so contaria a novidade no dia em que alguem mexesse noutra
+# coisa, que e literalmente o defeito que a vistoria de 04/09/2026 descreveu:
+# "entra sem ninguem saber, e sai quando alguem atualizar por outro motivo".
+#
+# ─── As tres arvores, e por que a do app e diferente ──────────────────
+#
+# `backend-node` e `frontend` recebem TUDO: sao as duas que o CI barra, e
+# manter atualizado ali e o trabalho normal.
+#
+# `mobile` recebe SO atualizacao de seguranca, e agrupada. O motivo esta
+# medido em 08/09/2026: sao 33 avisos abertos, e as 17 altas/criticas saem
+# todas do empacotador (Expo CLI, Metro), que nao viaja para a loja. Sem
+# agrupar, o Dependabot abriria uma dezena de pull requests que nao alteram o
+# aplicativo publicado — e a fila de PRs ignorados e o mesmo mal que o CI
+# vermelho permanente: ela ensina a nao olhar.
+#
+# ─── O que este arquivo NAO faz ───────────────────────────────────────
+#
+# Ele nao decide nada sozinho: abre pull request, e o CI acima o julga. Isso e
+# de proposito — atualizacao automatica de dependencia que entra sem passar
+# por teste troca uma falha conhecida por uma quebra desconhecida.
+
+version: 2
+
+updates:
+  # O que responde na internet.
+  - package-ecosystem: npm
+    directory: /backend-node
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      # Atualizacao de patch e minor num PR so: sao dezenas por mes e quase
+      # todas sao troca de numero. Major fica de fora do grupo, com PR
+      # proprio, porque major e mudanca de comportamento e merece leitura.
+      rotina:
+        update-types: ['minor', 'patch']
+    commit-message:
+      prefix: 'chore(deps)'
+
+  # O que vai para o navegador.
+  - package-ecosystem: npm
+    directory: /frontend
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      rotina:
+        update-types: ['minor', 'patch']
+    commit-message:
+      prefix: 'chore(deps)'
+
+  # O aplicativo. So seguranca, tudo num PR — ver o cabecalho.
+  - package-ecosystem: npm
+    directory: /mobile
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 1
+    groups:
+      seguranca:
+        applies-to: security-updates
+        patterns: ['*']
+    commit-message:
+      prefix: 'chore(deps)'
+
+  # O proprio CI. `actions/checkout@v4` e `setup-node@v4` envelhecem em
+  # silencio: quando a versao sai de suporte, o passo passa a avisar de
+  # deprecacao no log e um dia simplesmente para — sem que nada no codigo
+  # tenha mudado.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: 'chore(ci)'

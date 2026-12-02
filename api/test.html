@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RASTOR API - Painel de Teste</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; background: #0f172a; color: #e2e8f0; min-height: 100vh; }
+        .header { background: #1e293b; padding: 16px 24px; border-bottom: 1px solid #334155; display: flex; justify-content: space-between; align-items: center; }
+        .header h1 { font-size: 18px; color: #38bdf8; }
+        .header .status { font-size: 13px; color: #94a3b8; }
+        .header .status.online { color: #4ade80; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 24px; display: grid; grid-template-columns: 340px 1fr; gap: 20px; }
+        .panel { background: #1e293b; border-radius: 8px; border: 1px solid #334155; }
+        .panel-title { padding: 12px 16px; border-bottom: 1px solid #334155; font-size: 14px; font-weight: 600; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.5px; }
+        .panel-body { padding: 16px; }
+        .form-group { margin-bottom: 14px; }
+        .form-group label { display: block; font-size: 12px; color: #94a3b8; margin-bottom: 4px; text-transform: uppercase; }
+        .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 8px 12px; background: #0f172a; border: 1px solid #334155; border-radius: 6px; color: #e2e8f0; font-size: 14px; }
+        .form-group input:focus, .form-group select:focus { outline: none; border-color: #38bdf8; }
+        .form-group textarea { height: 80px; resize: vertical; font-family: monospace; font-size: 12px; }
+        .btn { padding: 8px 16px; border: none; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; transition: 0.2s; }
+        .btn-primary { background: #2563eb; color: white; }
+        .btn-primary:hover { background: #1d4ed8; }
+        .btn-success { background: #16a34a; color: white; }
+        .btn-success:hover { background: #15803d; }
+        .btn-danger { background: #dc2626; color: white; }
+        .btn-danger:hover { background: #b91c1c; }
+        .btn-sm { padding: 5px 10px; font-size: 12px; }
+        .btn-group { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+        .response-box { background: #0f172a; border: 1px solid #334155; border-radius: 6px; padding: 12px; font-family: monospace; font-size: 12px; line-height: 1.5; max-height: 600px; overflow-y: auto; white-space: pre-wrap; word-break: break-all; }
+        .response-meta { display: flex; gap: 16px; margin-bottom: 10px; font-size: 12px; color: #94a3b8; }
+        .response-meta .status-ok { color: #4ade80; }
+        .response-meta .status-err { color: #f87171; }
+        .token-box { background: #0f172a; border: 1px solid #334155; border-radius: 6px; padding: 8px 12px; font-family: monospace; font-size: 11px; word-break: break-all; color: #fbbf24; margin-top: 8px; max-height: 60px; overflow-y: auto; }
+        .endpoints { list-style: none; }
+        .endpoints li { padding: 6px 0; border-bottom: 1px solid #1e293b; cursor: pointer; font-size: 13px; display: flex; align-items: center; gap: 8px; }
+        .endpoints li:hover { color: #38bdf8; }
+        .endpoints li:last-child { border: none; }
+        .method-badge { padding: 2px 6px; border-radius: 4px; font-size: 10px; font-weight: 700; min-width: 42px; text-align: center; }
+        .method-GET { background: #16a34a22; color: #4ade80; }
+        .method-POST { background: #2563eb22; color: #60a5fa; }
+        .method-PUT { background: #ca8a0422; color: #fbbf24; }
+        .method-DELETE { background: #dc262622; color: #f87171; }
+        .divider { border-top: 1px solid #334155; margin: 10px 0; }
+        #loading { display: none; color: #38bdf8; font-size: 13px; padding: 8px 0; }
+        .debug-section { margin-top: 12px; }
+        .debug-section summary { cursor: pointer; color: #94a3b8; font-size: 12px; }
+        .debug-section summary:hover { color: #38bdf8; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>RASTOR API - Painel de Teste</h1>
+        <div class="status" id="apiStatus">Verificando...</div>
+    </div>
+
+    <div class="container">
+        <!-- Left Panel -->
+        <div>
+            <!-- Login -->
+            <div class="panel" style="margin-bottom: 20px;">
+                <div class="panel-title">Autenticacao</div>
+                <div class="panel-body">
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="loginEmail" value="admin@rastor.com.br">
+                    </div>
+                    <div class="form-group">
+                        <label>Senha</label>
+                        <input type="password" id="loginSenha" value="Admin@2025">
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn btn-success" onclick="doLogin()">Login</button>
+                        <button class="btn btn-danger btn-sm" onclick="doLogout()">Logout</button>
+                    </div>
+                    <div id="tokenInfo" style="display:none;">
+                        <label style="font-size:11px; color:#94a3b8;">TOKEN ATIVO:</label>
+                        <div class="token-box" id="tokenDisplay"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Request Builder -->
+            <div class="panel" style="margin-bottom: 20px;">
+                <div class="panel-title">Request Builder</div>
+                <div class="panel-body">
+                    <div class="form-group">
+                        <label>Metodo</label>
+                        <select id="reqMethod">
+                            <option>GET</option>
+                            <option>POST</option>
+                            <option>PUT</option>
+                            <option>DELETE</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Endpoint</label>
+                        <input type="text" id="reqEndpoint" value="/dashboard" placeholder="/clients">
+                    </div>
+                    <div class="form-group">
+                        <label>Body (JSON)</label>
+                        <textarea id="reqBody" placeholder='{"nome": "Teste"}'></textarea>
+                    </div>
+                    <button class="btn btn-primary" onclick="sendRequest()" style="width:100%;">Enviar Request</button>
+                    <div id="loading">Enviando...</div>
+                </div>
+            </div>
+
+            <!-- Quick Endpoints -->
+            <div class="panel">
+                <div class="panel-title">Endpoints Rapidos</div>
+                <div class="panel-body">
+                    <ul class="endpoints">
+                        <li onclick="quickReq('GET', '/dashboard')"><span class="method-badge method-GET">GET</span> /dashboard</li>
+                        <li onclick="quickReq('GET', '/auth/me')"><span class="method-badge method-GET">GET</span> /auth/me</li>
+                        <li onclick="quickReq('GET', '/clients')"><span class="method-badge method-GET">GET</span> /clients</li>
+                        <li onclick="quickReq('GET', '/clients?search=&per_page=5')"><span class="method-badge method-GET">GET</span> /clients?per_page=5</li>
+                        <li onclick="quickReq('GET', '/vehicles')"><span class="method-badge method-GET">GET</span> /vehicles</li>
+                        <li onclick="quickReq('GET', '/devices')"><span class="method-badge method-GET">GET</span> /devices</li>
+                        <li onclick="quickReq('GET', '/service-orders')"><span class="method-badge method-GET">GET</span> /service-orders</li>
+                        <li onclick="quickReq('GET', '/invoices')"><span class="method-badge method-GET">GET</span> /invoices</li>
+                        <li onclick="quickReq('GET', '/plans')"><span class="method-badge method-GET">GET</span> /plans</li>
+                        <li onclick="quickReq('GET', '/sellers')"><span class="method-badge method-GET">GET</span> /sellers</li>
+                        <li onclick="quickReq('GET', '/installers')"><span class="method-badge method-GET">GET</span> /installers</li>
+                        <li onclick="quickReq('GET', '/users')"><span class="method-badge method-GET">GET</span> /users</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Panel - Response -->
+        <div class="panel">
+            <div class="panel-title">Response</div>
+            <div class="panel-body">
+                <div class="response-meta" id="responseMeta">
+                    <span>Aguardando request...</span>
+                </div>
+                <div class="response-box" id="responseBody">Clique em um endpoint ou faca login para comecar.</div>
+
+                <details class="debug-section" id="debugSection" style="display:none;">
+                    <summary>Debug Info (F12)</summary>
+                    <div class="response-box" id="debugBody" style="margin-top:8px; max-height:300px;"></div>
+                </details>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const BASE = window.location.pathname.replace(/\/api\/test\.html.*/, '/api');
+        let TOKEN = '';
+
+        // Check API status
+        fetch(BASE + '/').then(r => r.json()).then(d => {
+            const el = document.getElementById('apiStatus');
+            if (d.success) {
+                el.textContent = 'API Online - v' + d.version + ' - PHP ' + d.php;
+                el.className = 'status online';
+            }
+        }).catch(() => {
+            document.getElementById('apiStatus').textContent = 'API Offline';
+        });
+
+        function apiCall(method, endpoint, body) {
+            const url = BASE + endpoint;
+            const opts = {
+                method: method,
+                headers: { 'Content-Type': 'application/json' }
+            };
+
+            if (TOKEN) {
+                opts.headers['Authorization'] = 'Bearer ' + TOKEN;
+            }
+
+            if (body && method !== 'GET') {
+                opts.body = typeof body === 'string' ? body : JSON.stringify(body);
+            }
+
+            const start = performance.now();
+            document.getElementById('loading').style.display = 'block';
+
+            return fetch(url, opts)
+                .then(r => {
+                    const elapsed = Math.round(performance.now() - start);
+                    return r.json().then(data => ({ status: r.status, data, elapsed }));
+                })
+                .then(result => {
+                    document.getElementById('loading').style.display = 'none';
+                    showResponse(method, endpoint, result);
+                    return result;
+                })
+                .catch(err => {
+                    document.getElementById('loading').style.display = 'none';
+                    showResponse(method, endpoint, { status: 0, data: { error: err.message }, elapsed: 0 });
+                });
+        }
+
+        function showResponse(method, endpoint, result) {
+            const meta = document.getElementById('responseMeta');
+            const statusClass = result.status >= 200 && result.status < 300 ? 'status-ok' : 'status-err';
+            meta.innerHTML = '<span class="' + statusClass + '">' + result.status + '</span>' +
+                '<span>' + method + ' ' + endpoint + '</span>' +
+                '<span>' + result.elapsed + 'ms</span>';
+
+            // Separate debug from response
+            const data = result.data;
+            let debug = null;
+            if (data && data._debug) {
+                debug = data._debug;
+                delete data._debug;
+            }
+
+            document.getElementById('responseBody').textContent = JSON.stringify(data, null, 2);
+
+            const debugSection = document.getElementById('debugSection');
+            if (debug) {
+                debugSection.style.display = 'block';
+                document.getElementById('debugBody').textContent = JSON.stringify(debug, null, 2);
+            } else {
+                debugSection.style.display = 'none';
+            }
+        }
+
+        function doLogin() {
+            const email = document.getElementById('loginEmail').value;
+            const senha = document.getElementById('loginSenha').value;
+
+            apiCall('POST', '/auth/login', { email, senha }).then(result => {
+                if (result && result.data && result.data.success && result.data.data) {
+                    TOKEN = result.data.data.access_token;
+                    document.getElementById('tokenInfo').style.display = 'block';
+                    document.getElementById('tokenDisplay').textContent = TOKEN;
+                }
+            });
+        }
+
+        function doLogout() {
+            TOKEN = '';
+            document.getElementById('tokenInfo').style.display = 'none';
+            document.getElementById('tokenDisplay').textContent = '';
+            document.getElementById('responseBody').textContent = 'Logout realizado. Token removido.';
+            document.getElementById('responseMeta').innerHTML = '<span>Desconectado</span>';
+            document.getElementById('debugSection').style.display = 'none';
+        }
+
+        function sendRequest() {
+            const method = document.getElementById('reqMethod').value;
+            const endpoint = document.getElementById('reqEndpoint').value;
+            const bodyStr = document.getElementById('reqBody').value.trim();
+
+            let body = null;
+            if (bodyStr && method !== 'GET') {
+                try {
+                    body = JSON.parse(bodyStr);
+                } catch (e) {
+                    alert('JSON invalido no body');
+                    return;
+                }
+            }
+
+            apiCall(method, endpoint, body);
+        }
+
+        function quickReq(method, endpoint) {
+            document.getElementById('reqMethod').value = method;
+            document.getElementById('reqEndpoint').value = endpoint;
+            document.getElementById('reqBody').value = '';
+            apiCall(method, endpoint);
+        }
+
+        // Enter key on endpoint input
+        document.getElementById('reqEndpoint').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') sendRequest();
+        });
+    </script>
+</body>
+</html>

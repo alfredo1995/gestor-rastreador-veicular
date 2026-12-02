@@ -1,0 +1,95 @@
+# RASTOR — agendamentos do host.
+#
+# ─── Como instalar ────────────────────────────────────────────────────
+# NAO basta o deploy: `git archive | tar -x` so poe o arquivo em
+# /opt/rastor/scripts. O cron nao le de la. Depois de alterar este arquivo:
+#
+#   install -m 644 -o root -g root /opt/rastor/scripts/cron.d-rastor /etc/cron.d/rastor
+#
+# Esta versionado para nao se perder: ele estava so na VPS, e a unica copia de
+# uma configuracao e a que ninguem sabe que existe ate sumir.
+#
+# ─── Por que um arquivo proprio, e nao o crontab do root ──────────────
+# O crontab do root e COMPARTILHADO: a primeira linha dele e do trackmax
+# (notificacoes.php as 09:00). Mexer la e mexer no agendamento de um sistema
+# que nao e nosso.
+#
+# ─── OS HORARIOS ABAIXO SAO DE BERLIM, E NAO DE BRASILIA ──────────────
+#
+# Esta secao dizia o contrario ate 08/09/2026, e estava errada. A versao
+# anterior declarava `CRON_TZ=America/Sao_Paulo` e afirmava, no comentario,
+# que os horarios eram de Brasilia. Nao eram — e nunca foram.
+#
+# **O cron do Debian/Ubuntu nao conhece `CRON_TZ`.** O pacote e o `cron`
+# 3.0pl1 (Vixie), e `man 5 crontab` neste servidor nao menciona a variavel
+# nenhuma vez. Ela nao da erro, nao vai para log nenhum: e lida como uma
+# variavel de ambiente qualquer, exportada para o processo filho, e o
+# agendador segue usando o fuso do sistema. Uma linha que nao faz nada e nao
+# reclama e a pior forma de configuracao errada, porque ela parece resolvida.
+#
+# Como isso foi medido, em 08/09/2026 — e o metodo importa mais que o achado,
+# porque o horario escrito no log NAO denuncia o defeito:
+#
+#   /etc/cron.d/rastor diz          15 3 * * *      (backup)
+#   rastor-backup.log registrou     [2026-09-07 22:15:01]
+#   journalctl -u cron              Sep 08 03:15:01 CRON[486711] (root) CMD
+#
+# As duas ultimas linhas sao o MESMO instante. O journal mostra a hora do
+# HOST (Berlim, CEST = UTC+2); o script escreve a hora de SAO PAULO, porque
+# `backup-banco.sh` carrega o `.env`, que tem `TZ=America/Sao_Paulo`. Ou seja:
+# o cron disparou as 03:15 de BERLIM, que sao 22:15 do dia ANTERIOR em
+# Brasilia. O log parecia coerente consigo mesmo e escondia a diferenca.
+#
+# E o comentario que aqui estava contava, como cicatriz ja curada, exatamente
+# este defeito: em 21/08/2026 um relatorio agendado para "04:15" disparou
+# 04:15 CEST = 23:15 BRT do dia anterior. A cicatriz estava certa; o curativo
+# (`CRON_TZ`) e que nunca pegou. **Ninguem conferiu se a correcao funcionou** —
+# e como as tres tarefas de hoje nao dependem de bater com o relogio de nada,
+# o erro nao produziu sintoma nenhum em 18 dias.
+#
+# ─── A escolha que fica ───────────────────────────────────────────────
+# Os horarios continuam OS MESMOS. O que muda e que agora esta escrito o que
+# eles sao. Nenhuma das tres tarefas precisa de hora de Brasilia:
+#
+#   backup e prova de restauracao — precisam de hora QUIETA, e 03:15 de
+#       Berlim e 22:15/23:15 no Brasil: noite nos dois paises, nas duas
+#       metades do ano.
+#   vigia — de 5 em 5 minutos, indiferente a fuso.
+#
+# **O dia em que uma tarefa daqui precisar casar com hora de Brasilia** — por
+# exemplo conferir uma rodada que o agendador da aplicacao faz as 04:00 SP —
+# esta linha de comentario para de bastar, porque o desvio NAO e fixo: Berlim
+# tem horario de verao (+02 no verao, +01 no inverno) e o Brasil nao tem desde
+# 2019, entao a distancia oscila entre 4h e 5h duas vezes por ano. Nesse dia a
+# saida e um `systemd.timer`, que aceita `Timezone=America/Sao_Paulo` de
+# verdade — e nao outra variavel no cron.
+#
+# Ha guarda automatica em `config/agendamento-do-host.test.ts`: ela reprova
+# `CRON_TZ` neste arquivo, porque a linha volta facil (ela PARECE certa) e
+# voltaria calada.
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/sbin:/bin:/usr/sbin:/usr/bin
+
+# Backup do banco — 03:15 de Berlim (22:15 BRT no verao europeu, 23:15 no inverno).
+15 3 * * * root cd /opt/rastor && bash scripts/backup-banco.sh >> /var/log/rastor-backup.log 2>&1
+
+# Prova que o backup RESTAURA — domingo, 03:40 de Berlim, depois do backup do dia.
+#
+# Backup que nunca foi restaurado e esperanca, nao garantia: dump truncado,
+# senha errada, extensao faltando — nada disso aparece na hora de gravar,
+# so no dia em que se precisa. Restaura numa base descartavel e a apaga.
+# So avisa no Telegram quando FALHA; sucesso semanal vira ruido.
+#
+# O que importa aqui e a ORDEM (depois do backup), e nao a hora do relogio —
+# por isso a troca de fuso acima nao afeta esta linha.
+40 3 * * 0 root bash /opt/rastor/scripts/testar-restauracao.sh >> /var/log/rastor-backup.log 2>&1
+
+# Vigia da stack. O intervalo de 5 minutos nao depende de fuso, mas fica aqui
+# para o RASTOR ter um lugar so.
+#
+# O `bash` na frente nao e enfeite: todo deploy e um `git archive | tar -x`,
+# que reescreve o arquivo com o modo do repositorio, e o bit de execucao ja se
+# perdeu duas vezes — deixando o sistema sem vigia por causa de um deploy.
+# Chamando pelo interpretador, o modo do arquivo deixa de importar. Ver o
+# cabecalho de scripts/vigia.sh.
+*/5 * * * * root bash /opt/rastor/scripts/vigia.sh >> /var/log/rastor-vigia.log 2>&1

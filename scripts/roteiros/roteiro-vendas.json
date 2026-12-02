@@ -1,0 +1,157 @@
+{
+  "prefixo": "vendas-",
+  "modo": "largo",
+  "titulo": "O mesmo dia, pelo lado de quem vende",
+  "etiqueta": "Percorrido em produção &nbsp;·&nbsp; 07/10/2026 &nbsp;·&nbsp; empresa 66 (base de teste)",
+  "linha": "O terceiro dos três roteiros — e, na vida real, o <strong>primeiro</strong>: é daqui que sai o cliente que depois ganha ordem de serviço, visita e cobrança. Treze passos clicados de verdade com a conta <code>vendedor.geral@</code>, do interessado que ligou até a comissão que caiu — terminando na porta que não abre para ele.",
+  "provas": [
+    {
+      "titulo": "O funil é a casa dele",
+      "texto": "A conta abre no Funil, e não no Painel. Sete itens no menu, nenhum deles ordem de serviço, estoque ou fatura."
+    },
+    {
+      "titulo": "Só a carteira dele",
+      "texto": "Leads e clientes recortados pelo servidor: o vendedor não vê a carteira do colega."
+    },
+    {
+      "titulo": "O lead vira cadastro",
+      "texto": "“Converter em Cliente” copia os dados e deixa o cliente com ele como vendedor — sem redigitar nada."
+    },
+    {
+      "titulo": "Sem poder de admin",
+      "texto": "Creditar recompensa, pagar comissão, excluir cliente e mexer no próprio percentual: o servidor recusa, e a tela não oferece."
+    }
+  ],
+  "atos": {
+    "Onde ele começa": "A conta abre no funil, não no painel",
+    "Um interessado": "Do telefonema ao cartão no funil",
+    "Tocar a venda": "Avançar de estágio, e com o que negociar",
+    "Virou cliente": "O cadastro nasce do lead, sem redigitar",
+    "O que ele ganha": "Comissão e indicação",
+    "A porta fechada": "O que o menu não mostra, o servidor recusa"
+  },
+  "titulo_gravado": "O que esta rodada escreveu",
+  "gravado": [
+    [
+      "Lead criado",
+      "MERCADO SAO JUDAS LTDA"
+    ],
+    [
+      "Estágio final",
+      "ganho",
+      "ok"
+    ],
+    [
+      "Cliente criado",
+      "#200, vendedor 40",
+      "ok"
+    ],
+    [
+      "Veículos previstos",
+      "3 · Fiat Strada"
+    ],
+    [
+      "Valor estimado",
+      "R$ 239,70/mês"
+    ],
+    [
+      "Comissões dele hoje",
+      "4 — R$ 9,98 a receber, R$ 13,98 recebido"
+    ]
+  ],
+  "fora": [
+    [
+      "Contrato e assinatura.",
+      "O contrato sai do cadastro do cliente, e quem o emite é a gestão. O vendedor traz o cliente; o documento que o prende é outro ato, com modelo e assinatura digital."
+    ],
+    [
+      "A primeira cobrança.",
+      "Cobrança e régua estão <b>desligadas</b> nesta empresa por decisão do dono. A venda registrada aqui não emite fatura — e a comissão deste roteiro vem de placas ativadas antes."
+    ],
+    [
+      "Vendedor cadastrando vendedor.",
+      "Desde 16/09/2026 criar e editar vendedores é de admin ou supervisor: quem define quanto cada um ganha não pode ser quem ganha."
+    ]
+  ],
+  "rodape": "Mesma empresa de teste dos outros dois roteiros. O lead e o cliente criados aqui são fictícios, e os prints saem do navegador em 1366&nbsp;×&nbsp;940.",
+  "passos": [
+    {
+      "arquivo": "01-login",
+      "ato": "Onde ele começa",
+      "titulo": "A entrada do vendedor",
+      "texto": "Mesmo endereço do técnico e do escritório, outra conta. O que muda é o que ela alcança — e isso é decidido no servidor, não no menu."
+    },
+    {
+      "arquivo": "02-funil",
+      "ato": "Onde ele começa",
+      "titulo": "O funil, e não o painel",
+      "texto": "A conta do vendedor abre no <strong>Funil de Vendas</strong>: seis estágios, com o valor somado de cada coluna e os indicadores do trimestre — total, em andamento, ganhos, perdidos, <em>win rate</em> e conversão. Cada cartão mostra a idade do lead, a cidade, o valor, a origem e marca em vermelho o que está <strong>atrasado</strong>. No menu dele há sete itens, e nenhum é ordem de serviço, estoque ou fatura."
+    },
+    {
+      "arquivo": "03-lead-form",
+      "ato": "Um interessado",
+      "titulo": "Um lead novo",
+      "texto": "Quem é, como falar com ele, o que ele tem para rastrear e quanto vale. O formulário pede pouco de propósito: lead é um telefonema, e cobrar cadastro completo antes da primeira conversa é o jeito mais rápido de o atendente anotar no papel."
+    },
+    {
+      "arquivo": "04-lead-preenchido",
+      "ato": "Um interessado",
+      "titulo": "O que ele tem e quanto vale",
+      "texto": "Três Fiat Strada, plano Plus, <strong>R$ 239,70 por mês</strong> estimados — e a observação com o que ele pediu: bloqueio e aviso de ignição fora do horário. É esse texto que o vendedor relê antes de ligar de volta."
+    },
+    {
+      "arquivo": "05-lead-no-funil",
+      "ato": "Um interessado",
+      "titulo": "Entra na primeira coluna",
+      "texto": "O cartão nasce em <em>Novos</em> e o valor da coluna sobe junto. O funil não é uma lista colorida: cada coluna soma dinheiro, e é essa soma que diz onde a semana está parada."
+    },
+    {
+      "arquivo": "06-lead-aberto",
+      "ato": "Tocar a venda",
+      "titulo": "A ficha do lead",
+      "texto": "Os estágios viram botões — mover é um clique, e fica gravado quando. Na mesma ficha estão a próxima ação, a observação e o botão que encerra o assunto: <strong>Converter em Cliente</strong>."
+    },
+    {
+      "arquivo": "07-lead-qualificado",
+      "ato": "Tocar a venda",
+      "titulo": "Avançou de estágio",
+      "texto": "O cartão muda de coluna e a data do movimento fica registrada. Perder também é um estágio, com motivo — funil em que só se avança não ensina nada sobre o que não fecha."
+    },
+    {
+      "arquivo": "08-precos",
+      "ato": "Tocar a venda",
+      "titulo": "A tabela de preços",
+      "texto": "O que ele tem para oferecer: plano, valor, periodicidade e tempo de contrato. Ele <strong>lê</strong> e não edita — criar e mudar plano é de admin, porque preço é decisão da empresa, não da negociação de cada um."
+    },
+    {
+      "arquivo": "09-convertido",
+      "ato": "Virou cliente",
+      "titulo": "O lead vira cadastro",
+      "texto": "“Converter em Cliente” copia nome, documento, telefone, cidade e veículo para o cadastro de verdade. O lead fica marcado como <em>ganho</em>, e o cliente nasce com este vendedor no campo <code>vendedor_id</code> — é esse vínculo que, lá na frente, decide de quem é a comissão."
+    },
+    {
+      "arquivo": "10-clientes",
+      "ato": "Virou cliente",
+      "titulo": "A carteira dele",
+      "texto": "Clientes traz <strong>só os dele</strong>. Não é filtro de tela: o recorte é do servidor (<code>escopoDoVendedor</code>), e pedir o cliente de um colega pelo número responde 404. Ele cadastra, edita, abre a ficha e vê os veículos — <strong>a lixeira não está ali</strong>: excluir e inativar cliente são de quem responde pela cobrança."
+    },
+    {
+      "arquivo": "11-comissoes",
+      "ato": "O que ele ganha",
+      "titulo": "Minhas Comissões",
+      "texto": "Vendas no mês, valor vendido, o percentual dele, o que tem <strong>a receber</strong> e o que já recebeu — com a meta do mês em barra. Cada comissão traz as duas datas que importam: quando foi gerada e quando foi (ou será) paga. E a linha que evita a pergunta mais comum desta tela: <em>a comissão é lançada quando o rastreador é instalado e a placa é ativada, e não no cadastro do cliente</em>. É por isso que a venda do passo 09 ainda não aparece aqui — ela só vira dinheiro depois que o técnico fizer a visita dos outros dois roteiros."
+    },
+    {
+      "arquivo": "12-indicacoes",
+      "ato": "O que ele ganha",
+      "titulo": "Indicação",
+      "texto": "Cliente que traz cliente: cada indicação tem código próprio, o link para mandar no WhatsApp, o estágio em que está e o crédito que gera. Ele <strong>acompanha e qualifica</strong>; <strong>creditar a recompensa é de admin</strong> — e desde 07/10/2026 o botão nem aparece para ele, em vez de aparecer e responder 403."
+    },
+    {
+      "arquivo": "13-porta-fechada",
+      "ato": "A porta fechada",
+      "titulo": "O que não é dele",
+      "texto": "Digitando o endereço de Ordens de Serviço na barra, a resposta é <strong>“Sem acesso a esta tela”</strong>, com o caminho para pedir a liberação. O menu curto não é a proteção: a proteção é o servidor recusar — e é por isso que esta tela existe, em vez de um erro seco ou de uma página em branco."
+    }
+  ]
+}

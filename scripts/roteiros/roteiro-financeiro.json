@@ -1,0 +1,151 @@
+{
+  "prefixo": "financeiro-",
+  "modo": "largo",
+  "titulo": "O mesmo dia, pelo lado do dinheiro",
+  "etiqueta": "Percorrido em produção &nbsp;·&nbsp; 07/10/2026 &nbsp;·&nbsp; empresa 66 (base de teste)",
+  "linha": "O quarto e último roteiro, e o que fecha o círculo: o vendedor traz o cliente, o escritório marca a visita, o técnico instala e <strong>ativa a placa</strong> — e é daí que nasce a fatura que esta conta recebe. Doze passos clicados de verdade com <code>financeiro.geral@</code>, de contas a receber a contas a pagar. <strong>Dois deles não funcionavam</strong>, e é por isso que este roteiro existe.",
+  "provas": [
+    {
+      "titulo": "Dois defeitos achados clicando",
+      "texto": "A tela de Despesas não criava nenhuma despesa, e o financeiro não dava baixa em fatura. Os dois consertados hoje."
+    },
+    {
+      "titulo": "A régua fica desligada",
+      "texto": "Ela está parada desde o disparo em massa de 30/08 — e o roteiro mostra a tela, sem ligar nada."
+    },
+    {
+      "titulo": "Receber e pagar, no mesmo lugar",
+      "texto": "Faturas, cobranças, despesas, fechamentos e o caixa do mês: é a definição do perfil."
+    },
+    {
+      "titulo": "Sem poder de operação",
+      "texto": "Montar veículo, agenda e ordem de serviço não são dele — e o servidor recusa."
+    }
+  ],
+  "atos": {
+    "O dia pelo dinheiro": "O que entra, o que sai e o que está atrasado",
+    "Contas a receber": "A fatura, a baixa e a régua parada",
+    "Contas a pagar": "Despesa da empresa e o que os técnicos têm a receber",
+    "O caixa": "O mês somado",
+    "A porta fechada": "O que não é do financeiro"
+  },
+  "titulo_gravado": "O que esta rodada escreveu",
+  "gravado": [
+    [
+      "Fatura baixada",
+      "1 — pagas 52 → 53",
+      "ok"
+    ],
+    [
+      "Despesa lançada",
+      "R$ 480,00 · instalação",
+      "ok"
+    ],
+    [
+      "Régua de cobrança",
+      "continua desligada",
+      "ok"
+    ],
+    [
+      "Fechamentos",
+      "só olhados — nada pago"
+    ],
+    [
+      "Cobrança no gateway",
+      "nenhuma emitida"
+    ]
+  ],
+  "fora": [
+    [
+      "Ligar a régua.",
+      "Ela dispara mensagem a cliente de verdade e está parada por decisão do dono desde 30/08/2025, quando alcançou todo o passivo de uma vez. O roteiro mostra a tela; não mexe no interruptor."
+    ],
+    [
+      "Emitir cobrança no gateway.",
+      "A empresa de teste está em modo manual e sem gateway ligado — a tela de Cobranças aparece vazia de propósito, e é isso que o passo 05 mostra."
+    ],
+    [
+      "Pagar fechamento de técnico.",
+      "Pagar tem duas portas (Fechamentos e o botão de comissão) e já pagou duas vezes em 04/09/2025. Num roteiro de demonstração, olha-se."
+    ],
+    [
+      "Nota fiscal.",
+      "A emissão depende de certificado e integração fiscal, que a 66 não tem."
+    ]
+  ],
+  "rodape": "Mesma empresa de teste dos outros três roteiros, mesmo dia. Os prints saem do navegador em 1366&nbsp;×&nbsp;940, e os dois passos que falhavam foram refeitos depois do conserto — a página mostra o sistema como ele está agora.",
+  "passos": [
+    {
+      "arquivo": "01-login",
+      "ato": "O dia pelo dinheiro",
+      "titulo": "A entrada do financeiro",
+      "texto": "Mesma porta das outras três contas. O menu dele abre em <strong>Financeiro</strong> — Faturas, Cobranças, Régua, Reajuste, Despesas e Fluxo de Caixa — mais CRM, Equipe, Fechamentos e Métricas. Ordem de serviço, estoque e montagem não estão ali."
+    },
+    {
+      "arquivo": "02-painel",
+      "ato": "O dia pelo dinheiro",
+      "titulo": "O painel",
+      "texto": "MRR, receita do mês, lucro, despesas e <strong>cobranças em atraso</strong> — o número que manda no dia dele. Ao lado, clientes ativos e inadimplentes: a conta que separa quem paga de quem precisa ser cobrado."
+    },
+    {
+      "arquivo": "03-faturas",
+      "ato": "Contas a receber",
+      "titulo": "As faturas da empresa",
+      "texto": "110 faturas, separadas por situação: pagas, pendentes, <strong>atrasadas</strong> e canceladas. Cada cartão traz o cliente, o vencimento e o valor, com as ações do lado — editar, ver, calcular, dar baixa e excluir."
+    },
+    {
+      "arquivo": "04-baixa",
+      "ato": "Contas a receber",
+      "titulo": "A baixa manual",
+      "texto": "O cliente pagou: um toque no ✅ e a fatura vira <em>paga</em>, com data. É o ato central de quem recebe — e até hoje de manhã ele <strong>respondia “Perfil sem permissão”</strong> para o financeiro. O módulo inteiro era dele; só a rota que fecha a conta pedia admin, enquanto a conta A PAGAR ele já podia baixar. Corrigido, com teste nos dois lados: ele dá baixa, o vendedor leva 403."
+    },
+    {
+      "arquivo": "05-cobrancas",
+      "ato": "Contas a receber",
+      "titulo": "Cobranças no gateway",
+      "texto": "Vazio — e isto é informação, não falta de dado: a empresa de teste está em modo manual e sem gateway ligado, então não há boleto nem PIX emitido. Numa empresa com Asaas, Cora ou Efi configurados, é aqui que cada cobrança aparece com seu estado."
+    },
+    {
+      "arquivo": "06-regua",
+      "ato": "Contas a receber",
+      "titulo": "A régua, parada",
+      "texto": "A régua de cobrança dispara aviso, WhatsApp e suspensão conforme os dias de atraso. Ela está <strong>desligada</strong> nesta empresa desde o disparo em massa de 30/08/2025 — fatura retroativa começa em D0 e a primeira execução alcança todo o passivo de uma vez. O roteiro mostra a tela; não mexe no interruptor."
+    },
+    {
+      "arquivo": "07-despesas",
+      "ato": "Contas a pagar",
+      "titulo": "O que a empresa deve",
+      "texto": "Rastreadores, chips, plataforma, comissão, aluguel, contabilidade — com categoria, valor e data, e a baixa no mesmo lugar. Repare no chip azul da data: até hoje ele estava <strong>vazio em todas</strong>, porque a tela lia um campo que a tabela não tem."
+    },
+    {
+      "arquivo": "08-despesa-form",
+      "ato": "Contas a pagar",
+      "titulo": "Lançar uma despesa",
+      "texto": "Descrição, categoria, valor, data e fornecedor. Este formulário <strong>não conseguia salvar nada</strong>: ele mandava “vencimento”, a API exige “data”, e toda tentativa respondia “Corrija antes de salvar — data: obrigatório”, apontando um campo que não existia na tela. As 46 despesas da base entraram por script."
+    },
+    {
+      "arquivo": "09-despesa-lancada",
+      "ato": "Contas a pagar",
+      "titulo": "Entrou na fila",
+      "texto": "R$ 480,00 de chicotes e fusíveis, pendente, com a data no lugar. A primeira despesa desta empresa lançada <em>pela tela</em>."
+    },
+    {
+      "arquivo": "10-fechamentos",
+      "ato": "Contas a pagar",
+      "titulo": "O que os técnicos têm a receber",
+      "texto": "Fechamento por técnico, com o que cada ordem concluída gerou. Aqui se <strong>olha</strong>: pagar tem porta própria, e pagar duas vezes já aconteceu — em 04/09/2025, por haver duas telas capazes de dar a mesma baixa."
+    },
+    {
+      "arquivo": "11-caixa",
+      "ato": "O caixa",
+      "titulo": "Entradas e saídas do mês",
+      "texto": "O que entrou pelas faturas pagas e o que saiu pelas despesas pagas, com o saldo e a quebra por categoria. Só conta o que foi <strong>pago</strong> — somar conta a pagar junto faria o total não fechar com o período, que é a primeira coisa que alguém confere quando desconfia do número."
+    },
+    {
+      "arquivo": "12-porta-fechada",
+      "ato": "A porta fechada",
+      "titulo": "O que não é dele",
+      "texto": "Montar veículo é da gestão da operação. Digitando o endereço na barra, a resposta é <strong>“Sem acesso a esta tela”</strong>, com o caminho para pedir liberação — a mesma porta que o vendedor encontra em Ordens de Serviço. O menu curto não é a proteção; a proteção é o servidor recusar."
+    }
+  ]
+}

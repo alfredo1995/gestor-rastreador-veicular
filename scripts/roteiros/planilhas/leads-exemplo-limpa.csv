@@ -1,0 +1,13 @@
+﻿Nome;Telefone;WhatsApp;E-mail;CPF/CNPJ;Cidade;UF;Estágio;Origem;Marca do veículo;Modelo do veículo;Tipo do veículo;Cor do veículo;Ano do veículo;Qtd. de veículos;Plano;Valor estimado;Observação
+TRANSPORTADORA CAMPO LARGO LTDA;(41) 3555-0101;(41) 99555-0101;frota@campolargo.com.br;;CAMPO LARGO;PR;negociacao;indicacao;VOLVO;FH 460;caminhao;BRANCO;2021;6;Rastreamento Frota;1.079,40;Seis carretas. Quer relatorio de jornada.
+PADARIA PAO DOURADO ME;(41) 3555-0102;(41) 99555-0102;;;CURITIBA;PR;qualificado;site;FIAT;FIORINO;van;BRANCO;2022;2;Rastreamento Plus;159,80;Duas vans de entrega.
+ANDERSON LUIZ MOREIRA;;(41) 99555-0103;anderson.moreira@exemplo.com;;PINHAIS;PR;novo;whatsapp;HONDA;CG 160;moto;PRETO;2023;1;;44,90;Moto de aplicativo.
+DISTRIBUIDORA SETE RIOS LTDA;(41) 3555-0104;;compras@seterios.com.br;;SAO JOSE DOS PINHAIS;PR;proposta;google ads;MERCEDES-BENZ;SPRINTER;van;PRATA;2020;4;Rastreamento Plus;479,60;Pediu proposta por e-mail.
+MARIA HELENA BATISTA;;(41) 99555-0105;;;ARAUCARIA;PR;novo;indicacao;VOLKSWAGEN;GOL;carro;PRATA;2019;1;;79,90;Indicada pela vizinha.
+LOCADORA PONTA GROSSA VEICULOS;(41) 3555-0106;(41) 99555-0106;locacao@lpgveiculos.com.br;;PONTA GROSSA;PR;negociacao;telefone;CHEVROLET;ONIX;carro;BRANCO;2023;12;Rastreamento Frota;958,80;Doze carros de locacao. Comparando preco.
+JOSE RIBAMAR DA CONCEICAO;(41) 3555-0107;;;;COLOMBO;PR;novo;site;FIAT;STRADA;carro;VERMELHO;2021;1;;79,90;Ligou pedindo bloqueio.
+AGROPECUARIA VALE DO IGUACU;(41) 3555-0108;(41) 99555-0108;contato@valedoiguacu.com.br;;UNIAO DA VITORIA;PR;qualificado;indicacao;FORD;RANGER;carro;PRATA;2022;3;Rastreamento Plus;239,70;Tres caminhonetes da fazenda.
+EXPRESSO LITORAL CARGAS LTDA;(41) 3555-0109;;operacao@litoralcargas.com.br;;PARANAGUA;PR;proposta;site;SCANIA;R 450;caminhao;AZUL;2020;5;Rastreamento Frota;899,50;Rota do porto. Quer cerca eletronica.
+CLAUDIA REGINA DOS SANTOS;;(41) 99555-0110;claudia.santos@exemplo.com;;CURITIBA;PR;novo;whatsapp;YAMAHA;FACTOR 150;moto;AZUL;2024;1;;44,90;Moto nova, quer rastreador junto.
+CONSTRUTORA ALTO DA GLORIA LTDA;(41) 3555-0111;(41) 99555-0111;;;CURITIBA;PR;qualificado;google ads;IVECO;DAILY;van;BRANCO;2021;2;Rastreamento Plus;159,80;Vans de obra.
+MERCADO BOM JARDIM EIRELI;(41) 3555-0112;;bomjardim@exemplo.com.br;;CAMPINA GRANDE DO SUL;PR;novo;indicacao;RENAULT;MASTER;van;BRANCO;2018;1;;79,90;Entrega do mercado.

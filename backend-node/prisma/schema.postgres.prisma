@@ -1,0 +1,2525 @@
+// ATENCAO: este arquivo NASCEU de tools/schema-to-postgres.mjs, e HOJE E
+// MANTIDO A MAO, lado a lado com prisma/schema.prisma (MariaDB).
+//
+// NAO rode o gerador para "atualizar" este arquivo. Ele traduz o schema
+// MariaDB e escreve por cima, e por isso APAGA tudo que so existe aqui —
+// conferido em 27/08/2026: uma regeracao removeu, entre outros, o aviso sobre
+// `users_email_lower_key` (indice em expressao que o `prisma db push` desfaz,
+// e que e o unico registro de por que ele precisa ser reaplicado) e a nota que
+// explica por que `trilha_de_auditoria.campos` guarda NOME de campo e nunca
+// valor.
+//
+// O cabecalho anterior dizia "arquivo GERADO — nao editar a mao", e isso
+// deixou de ser verdade em algum momento sem ninguem corrigir a linha: o
+// arquivo versionado ja continha, antes desta mudanca, comentarios que o
+// gerador nao sabe produzir. Seguir a instrucao teria destruido documentacao.
+//
+// Mudanca de banco vai nos DOIS arquivos, a mao. O gerador segue util para
+// comecar um schema do zero, e so para isso.
+//
+// Convive com o schema MySQL durante a migracao: producao e o backend PHP
+// seguem em MariaDB ate o corte.
+
+// RASTOR - schema Prisma. Reflete o MariaDB existente.
+//
+// Em sessoes futuras: rodar `npm run prisma:pull` para introspectar
+// todas as ~60 tabelas. Aqui mantemos so as que ja temos modulos
+// implementados, com os campos que de fato usamos.
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../node_modules/.prisma/client-postgres"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL_POSTGRES")
+}
+
+// ============================================================
+// TENANTS
+// ============================================================
+
+model tenants {
+  id                       BigInt    @id @default(autoincrement())
+  empresa_nome             String    @db.VarChar(255)
+  nome_fantasia            String?   @db.VarChar(255)
+  cnpj                     String    @unique @db.VarChar(20)
+  email                    String    @db.VarChar(255)
+  telefone                 String?   @db.VarChar(20)
+  endereco                 String?   @db.VarChar(255)
+  bairro                   String?   @db.VarChar(255)
+  cidade                   String?   @db.VarChar(255)
+  estado                   String?   @db.VarChar(2)
+  cep                      String?   @db.VarChar(10)
+  site                     String?   @db.VarChar(255)
+  dns_rastor               String?   @db.VarChar(255)
+  logo                     String?   @db.VarChar(255)
+  plano                    String    @default("basico") @db.VarChar(255)
+  platform_plan_id         BigInt?
+  status                   tenants_status @default(ativo)
+  /// `api` (o padrao desde 01/10/2026) ou `manual`.
+  ///
+  /// Quem contrata o RASTOR ja tem plataforma de rastreamento; nascer em
+  /// `manual` fazia a empresa nova digitar a mao o que a plataforma entrega.
+  /// A porta de verdade e `tenants.service.ts` — este default so vale para
+  /// INSERT direto (seed, script, SQL), e os dois concordam de proposito.
+  modo_operacao            String?   @default("api") @db.VarChar(20)
+  /// Esta empresa pode receber dado INVENTADO por script?
+  ///
+  /// `producao` (o padrao) ou `sandbox`. Nasceu em 01/09/2026, depois de
+  /// `simular-empresa.mjs` rodar contra a empresa 2 — real, 110 clientes — e
+  /// gravar preco arbitrado por faixa de frota em 393 placas. O faturamento
+  /// cobrou 32 clientes de verdade em cima disso.
+  ///
+  /// SANDBOX E OPT-IN, e essa e a decisao. O padrao protege: empresa nova
+  /// nasce `producao` e os scripts a recusam sem ninguem precisar lembrar de
+  /// nada. O contrario — marcar as reais — deixaria a proxima empresa real
+  /// desprotegida no dia em que fosse criada, que e exatamente o modo como a
+  /// trava antiga falhou: ela era `if (TENANT === 2)`, uma lista de ids que
+  /// envelhece na primeira empresa nova.
+  ///
+  /// Nao e derivavel do dado: em 28/08 a empresa 2 tinha ZERO faturas, igual
+  /// as de teste. Qualquer heuristica de "parece vazia, entao e sandbox" teria
+  /// aprovado justamente o caso que causou o estrago.
+  ambiente                 String    @default("producao") @db.VarChar(20)
+  api_plataforma           String?   @db.VarChar(50)
+  api_url                  String?   @db.VarChar(255)
+  api_porta                String?   @db.VarChar(10)
+  /// SEGREDOS CIFRADOS: `Text`, e nao `VarChar(255)`.
+  ///
+  /// Eram 255, e a chave do Asaas (~178 chars) vira 284 depois de cifrada —
+  /// nenhuma cabia. Oito tentativas de cadastrar deram HTTP 500 com "Estamos
+  /// passando por uma instabilidade", e a vistoria lia isso como "ninguem
+  /// contratou gateway".
+  /// Ver prisma/sql/2026-08-28-segredo-cifrado-nao-cabe-em-255.sql.
+  api_email                String?   @db.Text
+  api_senha                String?   @db.Text
+  api_token                String?   @db.Text
+  api_verify_tls           Int?      @default(1) @db.SmallInt
+  ultima_sync              DateTime?
+  integ_whatsapp_url       String?   @db.VarChar(255)
+  integ_whatsapp_token     String?   @db.Text
+  integ_whatsapp_session   String?   @db.VarChar(100)
+  integ_billing_tipo       String?   @db.VarChar(30)
+  integ_billing_url        String?   @db.VarChar(255)
+  integ_billing_token      String?   @db.Text
+  integ_smtp_host          String?   @db.VarChar(255)
+  integ_smtp_porta         String?   @db.VarChar(10)
+  integ_smtp_usuario       String?   @db.VarChar(255)
+  integ_smtp_senha         String?   @db.Text
+  integ_smtp_criptografia  String?   @db.VarChar(10)
+  integ_smtp_remetente     String?   @db.VarChar(255)
+  integ_sms_provedor       String?   @db.VarChar(30)
+  integ_sms_url            String?   @db.VarChar(255)
+  integ_sms_token          String?   @db.Text
+  integ_sms_remetente      String?   @db.VarChar(50)
+  // ── Cadastro central (2026-08-21) ─────────────────────────
+  // Campos que viviam em tenant_settings.empresa_*, onde a tela gravava e
+  // ninguem lia. Ver prisma/sql/2026-08-21-cadastro-central-da-empresa.sql.
+  numero                   String?   @db.VarChar(20)
+  complemento              String?   @db.VarChar(100)
+  pais                     String?   @default("BRASIL") @db.VarChar(50)
+  responsavel              String?   @db.VarChar(255)
+  cpf_responsavel          String?   @db.VarChar(14)
+  data_abertura            DateTime? @db.Date
+  email_financeiro         String?   @db.VarChar(255)
+  whatsapp                 String?   @db.VarChar(20)
+  logo_url                 String?   @db.VarChar(500)
+  /// O icone QUADRADO da empresa — aba do navegador, atalho no celular, PWA.
+  ///
+  /// Nao e o `logo_url`: aquele e horizontal (900x219 no primeiro caso real) e
+  /// vira uma tira ilegivel quando o navegador o reduz a 32x32. Era por isso
+  /// que a aba continuava dizendo "RASTOR" mesmo com o logo da empresa dentro
+  /// do painel — a marca chegava depois do login, e nao antes.
+  ///
+  /// Um PNG quadrado grande basta para todos os tamanhos: o navegador reduz
+  /// bem, e o que ele nao faz e inventar o recorte quadrado de uma imagem
+  /// larga. Nulo = usa o icone do RASTOR, como sempre foi.
+  icone_url                String?   @db.VarChar(500)
+  inscricao_estadual       String?   @db.VarChar(30)
+  inscricao_municipal      String?   @db.VarChar(30)
+  regime_tributario        String?   @db.VarChar(30)
+  /// O dia do mes em que a PLATAFORMA fatura esta empresa.
+  ///
+  /// Nao confundir com `tenant_parametros` grupo `cobranca`
+  /// (`dia_vencimento_padrao`): aquele e o dia em que a EMPRESA cobra os
+  /// CLIENTES dela. Sao as duas pontas opostas da mesma palavra, e gravar uma
+  /// no lugar da outra muda o vencimento das faturas de quem nao pediu nada.
+  ///
+  /// Nasceu em 28/09/2026 com a ficha da DRIVE RASTREAMENTO (empresa 65), que
+  /// trazia "dia de faturamento 15" e "precisa de nota fiscal: sim" — dois
+  /// campos do contrato sem nenhuma coluna no sistema.
+  ///
+  /// Editavel so pelo super_admin, e por isso fora de `empresa.catalogo.ts`:
+  /// no catalogo, a propria empresa mudaria pela tela de Cadastro da Empresa o
+  /// dia em que ela e cobrada.
+  ///
+  /// Nulo e o normal nas empresas anteriores a esta data: ninguem declarou.
+  /// Quem for ler para faturar trata nulo como "nao combinado", nunca zero.
+  faturamento_dia          Int?      @db.SmallInt
+  /// A fatura que a PLATAFORMA emite para esta empresa sai com nota fiscal?
+  /// 1 = sim, 0 = nao, NULO = nao combinado.
+  ///
+  /// Tres estados, e nao booleano, porque "acordamos que nao emite" e "ninguem
+  /// perguntou" levam a acoes diferentes de quem fatura a mao. SMALLINT segue
+  /// `api_verify_tls`, que e como este schema ja escreve sim/nao nos dois
+  /// bancos. Ver `faturamento_dia` para o resto do porque.
+  faturamento_emite_nota   Int?      @db.SmallInt
+  cnae                     String?   @db.VarChar(20)
+  portal_api_token         String?   @db.VarChar(64)
+  portal_api_token_hash    String?   @db.Char(64)
+  created_at               DateTime?
+  updated_at               DateTime?
+
+  users          users[]
+  platform_plan  platform_plans? @relation(fields: [platform_plan_id], references: [id])
+
+  @@index([portal_api_token_hash], name: "tenants_portal_api_token_hash_idx")
+  @@map("tenants")
+}
+
+enum tenants_status {
+  ativo
+  suspenso
+  cancelado
+  inativo
+}
+
+// ============================================================
+// USERS
+// ============================================================
+
+/// ATENCAO: existe um indice que este schema NAO consegue declarar —
+/// `users_email_lower_key`, UNIQUE sobre LOWER(email). O Prisma 5 nao suporta
+/// indice em expressao, entao `prisma db push` o DESFAZ quando roda.
+///
+/// Ele existe porque no PostgreSQL o `@unique` abaixo diferencia maiusculas, e
+/// portanto deixa passar "Joao@x.com" ao lado de "joao@x.com" — o que no
+/// MariaDB (collation `_ci`) nunca foi possivel. Ver
+/// prisma/sql/repetiveis/01-email-sem-diferenciar-maiuscula.sql
+model users {
+  id                    BigInt    @id @default(autoincrement())
+  tenant_id             BigInt?
+  nome                  String    @db.VarChar(255)
+  email                 String    @unique @db.VarChar(255)
+  senha                 String    @db.VarChar(255)
+  must_change_password  Int       @default(0) @db.SmallInt
+  telefone              String?   @db.VarChar(20)
+  perfil                users_perfil @default(admin)
+  /// Permissoes POR TELA desta conta, em JSON: {"clientes":"ver","faturas":"alterar",...}.
+  /// NULO = vale o padrao do perfil (`core/permissoes.catalogo.ts`), que e o
+  /// comportamento de antes de 26/09/2026 — conta antiga nao muda nada ate
+  /// alguem abrir o cadastro dela e salvar permissoes. Preenchido, e a ultima
+  /// palavra dentro das telas do catalogo; as administrativas (Usuarios,
+  /// Configuracoes, Integracoes...) nao estao no catalogo e seguem so do admin.
+  permissoes               String?   @db.Text
+  comissao              Decimal   @default(0.00) @db.Decimal(5, 2)
+  status                users_status @default(ativo)
+  last_login            DateTime?
+  /// Sessoes emitidas ANTES deste instante nao valem mais.
+  ///
+  /// Ate 17/09/2026 nao havia como derrubar um token: `logout` so limpava o
+  /// navegador, e trocar a senha nao invalidava nada. Um token vazado (XSS,
+  /// maquina compartilhada, print) seguia renovavel por `/auth/refresh` para
+  /// sempre — cada renovacao gera um `iat` novo e a janela recomeca. So
+  /// desativar o usuario, suspender a empresa ou trocar `JWT_SECRET` (que
+  /// derruba todo mundo) resolviam.
+  ///
+  /// `requireAuth` e `/auth/refresh` comparam o `iat` do token com esta
+  /// coluna. Sair da conta e trocar a senha gravam `now()` aqui.
+  sessoes_validas_apos      DateTime?
+  created_at            DateTime?
+  updated_at            DateTime?
+
+  /// Segredo TOTP em base32, cifrado com prefixo `ENC:` (AES-256-CBC).
+  ///
+  /// `Text` e nao `VarChar(255)`: o valor cifrado passa de 100 caracteres e o
+  /// limite de 255 foi pensado para o valor EM CLARO — foi assim que a chave
+  /// do Asaas nao coube, na v6.8.31.
+  totp_segredo          String?   @db.Text
+  /// Quando o segundo fator passou a valer — e nao um booleano.
+  ///
+  /// Separa segredo GERADO de segredo CONFIRMADO: entre pedir o QR Code e
+  /// digitar o primeiro codigo, o segredo ja esta gravado e o 2FA ainda NAO
+  /// vale. Sem essa distincao, quem fechasse a tela no meio ficaria trancado
+  /// para fora com um segredo que nenhum aplicativo guardou. E responde
+  /// "desde quando?", que e o que se pergunta numa auditoria de acesso.
+  totp_ativado_em       DateTime?
+
+  tenant       tenants?  @relation(fields: [tenant_id], references: [id])
+  totp_resgates totp_codigos_de_resgate[]
+
+  @@index([tenant_id])
+  @@map("users")
+}
+
+/// Codigos de resgate do segundo fator — a saida para quem perdeu o celular.
+///
+/// ─── Por que uma tabela, e nao uma coluna com a lista ─────────────────
+/// Cada codigo tem estado PROPRIO: e de uso unico, e o dia em que foi gasto e
+/// a informacao que interessa. Numa coluna JSON, marcar um como usado seria
+/// reescrever a lista inteira — e duas sessoes gastando codigos ao mesmo tempo
+/// se sobrescreveriam, com a ultima escrita apagando o consumo da outra.
+///
+/// ─── Por que HASH, e nao o codigo ─────────────────────────────────────
+/// Eles sao equivalentes a senha: quem tiver a lista entra sem o celular.
+/// Guardados como bcrypt, o dump do banco nao os entrega — a mesma decisao de
+/// `users.senha`.
+model totp_codigos_de_resgate {
+  id          BigInt    @id @default(autoincrement())
+  user_id     BigInt
+  codigo_hash String    @db.VarChar(255)
+  /// Nulo = disponivel. A consulta e sempre "os nao usados deste usuario".
+  usado_em    DateTime?
+  created_at  DateTime
+
+  user users @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@index([user_id, usado_em])
+  @@map("totp_codigos_de_resgate")
+}
+
+enum users_perfil {
+  super_admin
+  admin
+  financeiro
+  supervisor
+  vendedor
+  instalador
+  suporte
+}
+
+enum users_status {
+  ativo
+  inativo
+}
+
+// ============================================================
+// PLATFORM PLANS
+// ============================================================
+
+model platform_plans {
+  id                BigInt    @id @default(autoincrement())
+  plataforma        platform_plans_plataforma
+  nome              String    @db.VarChar(255)
+  max_veiculos      Int
+  valor             Decimal   @db.Decimal(10, 2)
+  valor_por_veiculo Decimal   @default(0.00) @db.Decimal(10, 2)
+  /// Onde a faixa comeca. Sem ele, "51 a 100" e indistinguivel de "ate 100".
+  min_veiculos      Int       @default(0)
+  /// Piso da cobranca por placa: `max(qtd * valor_por_veiculo, valor_minimo)`.
+  /// Nulo quando a faixa tem valor fixo.
+  valor_minimo      Decimal?  @db.Decimal(10, 2)
+  /// Implantacao. Gratuita para quem usa a plataforma TrackMax. Mora no PLANO,
+  /// e nao numa constante, porque a regra e por tabela de preco.
+  setup             Decimal   @default(0.00) @db.Decimal(10, 2)
+  /// "Acima de 10.000 placas" nao tem preco de tabela. Marcar e diferente de
+  /// gravar zero: zero seria cobrar nada.
+  sob_consulta      Int       @default(0) @db.SmallInt
+  ordem             Int       @default(0)
+  /// Marca as faixas vindas da tabela oficial, para o seed atualizar o preco
+  /// sem tocar em plano criado a mao para um cliente.
+  referencia        String?   @unique @db.VarChar(60)
+  status            platform_plans_status @default(ativo)
+  created_at        DateTime?
+  updated_at        DateTime?
+
+  tenants tenants[]
+
+  @@map("platform_plans")
+}
+
+/// Preco de cada pacote de modulo — NF-e, cobranca digital, captura de notas,
+/// consulta de placa, WhatsApp. Generaliza `fiscal_packages`, que resolvia o
+/// mesmo problema para um modulo so.
+///
+/// O PRECO mora aqui, no banco, porque muda por decisao comercial e quem
+/// decide nao abre editor de codigo. Quais MODULOS existem e como se mede o
+/// uso de cada um mora em src/modules/precos/precos.catalogo.ts, porque isso
+/// exige codigo novo de qualquer forma.
+model catalogo_pacotes {
+  id              BigInt    @id @default(autoincrement())
+  modulo          String    @db.VarChar(30)
+  nome            String    @db.VarChar(120)
+  descricao       String?   @db.VarChar(255)
+  /// Unidades inclusas no mes. Zero = pacote sem franquia (so avulso).
+  franquia        Int       @default(0)
+  valor_mensal    Decimal   @default(0) @db.Decimal(10, 2)
+  /// NULO = o pacote NAO admite excedente: estourou a franquia, o modulo para
+  /// ate trocar de pacote. E a diferenca entre "cobra mais" e "nao deixa
+  /// passar", e ela precisa ser explicita.
+  valor_excedente Decimal?  @db.Decimal(10, 2)
+  /// Preco por unidade para quem nao tem pacote. Nulo = nao ha venda avulsa.
+  valor_avulso    Decimal?  @db.Decimal(10, 2)
+  ordem           Int       @default(0)
+  status          String    @default("ativo") @db.VarChar(20)
+  /// Marca o que veio da tabela oficial, para o seed atualizar o preco sem
+  /// tocar em pacote criado a mao para um cliente.
+  referencia      String?   @unique @db.VarChar(60)
+  created_at      DateTime?
+  updated_at      DateTime?
+
+  assinaturas tenant_assinaturas[]
+
+  @@index([modulo, status])
+  @@map("catalogo_pacotes")
+}
+
+/// O que CADA empresa contratou, e por quanto.
+model tenant_assinaturas {
+  id              BigInt    @id @default(autoincrement())
+  tenant_id       BigInt
+  modulo          String    @db.VarChar(30)
+  /// NULO = contratado no avulso: paga por unidade usada, sem franquia.
+  pacote_id       BigInt?
+  /// Preco combinado com ESTA empresa. Nulo = vale o do pacote. Existe porque
+  /// desconto negociado e comum, e sem um lugar para ele alguem editaria o
+  /// pacote — mudando o preco de todo mundo.
+  valor_negociado Decimal?  @db.Decimal(10, 2)
+  status          String    @default("ativo") @db.VarChar(20)
+  inicio          DateTime  @db.Date
+  /// Vigencia aberta enquanto NULO.
+  fim             DateTime? @db.Date
+  observacao      String?   @db.Text
+  created_at      DateTime?
+  updated_at      DateTime?
+
+  pacote catalogo_pacotes? @relation(fields: [pacote_id], references: [id])
+
+  @@index([tenant_id, status])
+  @@map("tenant_assinaturas")
+}
+
+/// Uso dos modulos que nao tinham registro proprio — consulta de placa,
+/// captura de notas.
+///
+/// A NF-e NAO entra aqui: `fiscal_notes` ja registra cada emissao com o
+/// `periodo` gravado, e dois registros do mesmo fato divergem — a diferenca
+/// apareceria na fatura do cliente.
+model consumo_eventos {
+  id          BigInt    @id @default(autoincrement())
+  tenant_id       BigInt
+  modulo      String    @db.VarChar(30)
+  /// YYYY-MM, gravado no momento do evento. Derivar de `created_at` na leitura
+  /// faria evento das 21h de 31/01 cair em fevereiro: a coluna e sem fuso e o
+  /// container roda em America/Sao_Paulo.
+  periodo     String    @db.VarChar(7)
+  quantidade  Int       @default(1)
+  /// Placa consultada, id do documento capturado. Permite conferir a conta com
+  /// o cliente sem depender de log.
+  referencia  String?   @db.VarChar(120)
+  /// 1 quando passou da franquia. Gravado na hora, como em `fiscal_notes`,
+  /// para nao ter de recontar o mes inteiro na hora de faturar.
+  excedente   Int       @default(0) @db.SmallInt
+  created_at  DateTime?
+
+  @@index([tenant_id, modulo, periodo])
+  @@map("consumo_eventos")
+}
+
+enum platform_plans_plataforma {
+  trackmax
+  traccar
+}
+
+enum platform_plans_status {
+  ativo
+  inativo
+}
+
+// ============================================================
+// CLIENTS / VEHICLES / SERVICE_ORDERS / INVOICES / EXPENSES /
+// SELLERS / SUPPORT_TICKETS
+// (definidos parcialmente, apenas campos usados pelo dashboard.
+//  Lotes 2-10 expandem com `prisma db pull`.)
+// ============================================================
+
+model clients {
+  id                   BigInt    @id @default(autoincrement())
+  tenant_id            BigInt
+  id_externo           Int?
+  nome                 String    @db.VarChar(255)
+  nome_fantasia        String?   @db.VarChar(255)
+  cpf_cnpj             String?   @db.VarChar(20)
+  telefone             String?   @db.VarChar(20)
+  whatsapp             String?   @db.VarChar(20)
+  telefone_fixo        String?   @db.VarChar(20)
+  contato_emergencia   String?   @db.VarChar(100)
+  telefone_emergencia  String?   @db.VarChar(20)
+  email                String?   @db.VarChar(255)
+  email_secundario     String?   @db.VarChar(255)
+  endereco             String?   @db.VarChar(255)
+  numero_endereco      String?   @db.VarChar(20)
+  complemento          String?   @db.VarChar(100)
+  bairro               String?   @db.VarChar(100)
+  cidade               String?   @db.VarChar(100)
+  estado               String?   @db.VarChar(2)
+  cep                  String?   @db.VarChar(10)
+  pais                 String?   @default("Brasil") @db.VarChar(50)
+  referencia           String?   @db.VarChar(255)
+  usuario_plataforma   String?   @db.VarChar(100)
+  referral_code        String?   @unique @db.VarChar(20)
+  // Id do cliente no gateway de cobranca (Asaas: "cus_..."). Guardado no
+  // cliente, nao na fatura, porque o mesmo cadastro serve todas as cobrancas
+  // dele — recriar a cada fatura duplicaria o cliente no gateway.
+  provider_customer_id String?   @db.VarChar(100)
+  tipo_cadastro        String    @default("completo") @db.VarChar(20)
+  forma_pagamento      String?   @db.VarChar(20)
+  periodicidade        String?   @db.VarChar(20)
+  // Dia do mes da cobranca, quando da para ler o texto livre da plataforma;
+  // `vencimento_plataforma` guarda o texto exato para o caso ilegivel nao se
+  // perder ("20 DE SETEMBRO", "3 MESES").
+  dia_vencimento       Int?      @db.SmallInt
+  vencimento_plataforma String?  @db.VarChar(50)
+  plano_plataforma     String?   @db.VarChar(50)
+  obs_financeiro       String?   @db.Text
+  valor_mensal         Decimal?  @db.Decimal(10, 2)
+  desconto             Decimal?  @db.Decimal(10, 2)
+  quant_veiculos       Int?
+  vendedor_id          BigInt?
+  modelo_contrato      String?   @db.VarChar(100)
+  status               String    @default("ativo") @db.VarChar(20)
+  created_at           DateTime?
+  updated_at           DateTime?
+
+  @@index([tenant_id])
+  @@map("clients")
+}
+
+model client_status_history {
+  id              BigInt    @id @default(autoincrement())
+  tenant_id       BigInt
+  client_id       BigInt
+  status_anterior String?   @db.VarChar(30)
+  status_novo     String    @db.VarChar(30)
+  motivo          String?   @db.Text
+  motivo_tipo     String?   @db.VarChar(50)
+  user_id         BigInt?
+  created_at      DateTime?
+
+  @@index([tenant_id, client_id])
+  @@map("client_status_history")
+}
+
+model client_leads {
+  id                  BigInt    @id @default(autoincrement())
+  tenant_id           BigInt
+  nome                String    @db.VarChar(255)
+  cpf_cnpj            String?   @db.VarChar(20)
+  telefone            String?   @db.VarChar(20)
+  whatsapp            String?   @db.VarChar(20)
+  email               String?   @db.VarChar(255)
+  email_secundario    String?   @db.VarChar(255)
+  endereco            String?   @db.VarChar(255)
+  cidade              String?   @db.VarChar(255)
+  estado              String?   @db.VarChar(2)
+  cep                 String?   @db.VarChar(10)
+  veiculo_modelo      String?   @db.VarChar(255)
+  veiculo_marca       String?   @db.VarChar(100)
+  veiculo_ano         String?   @db.VarChar(4)
+  veiculo_quantidade  Int       @default(1)
+  veiculo_placa       String?   @db.VarChar(10)
+  /// O TIPO do veiculo que o lead quer rastrear (CARRO, MOTO, CAMINHAO...).
+  ///
+  /// Existe para o icone do funil parar de desenhar um carro para tudo: ate
+  /// 07/10/2026 o cartao do lead chamava `IconeDoVeiculo` com `null`, porque
+  /// `client_leads` nao tinha tipo nem cor — e quem olhava o quadro via carro
+  /// onde havia caminhao e moto.
+  ///
+  /// Guarda o CODIGO em maiusculas, da mesma lista de `vehicles.tipo_veiculo`
+  /// (`frontend/src/utils/tipoDoVeiculo.js`): valor fora dela e tratado como
+  /// "nao declarado", nunca como tipo novo.
+  veiculo_tipo        String?   @db.VarChar(20)
+  /// A COR do veiculo, pelo nome (BRANCO, PRATA, VERMELHO...), como em
+  /// `vehicles.cor`. E a cor com que o icone do lead e pintado; sem ela o
+  /// desenho herda a cor do texto, que e o certo para "nao sei a cor" — e
+  /// diferente de "e cinza".
+  veiculo_cor         String?   @db.VarChar(30)
+  plano               String?   @db.VarChar(255)
+  vendedor_id         BigInt?
+  estagio             String    @default("novo") @db.VarChar(30)
+  origem              String?   @db.VarChar(50)
+  valor_estimado      Decimal   @default(0) @db.Decimal(10, 2)
+  status              String    @default("novo") @db.VarChar(20)
+  motivo_perda        String?   @db.VarChar(50)
+  motivo_detalhe      String?   @db.Text
+  /// Quando a vendedora combinou o proximo contato ou a visita. E a UNICA
+  /// coluna de instante que uma tela deixa DIGITAR a hora (o
+  /// `<input type="datetime-local">` do funil), e por isso a unica em que a
+  /// diferenca entre "instante" e "hora de parede" aparece para quem usa.
+  ///
+  /// `@db.Timestamptz` NAO e enfeite, e nem pode ser normalizado para o
+  /// `timestamp(3)` que o Prisma usa por padrao. Medido em 08/10/2026: como
+  /// `timestamp without time zone`, o Prisma gravava o instante convertido
+  /// pelo fuso da SESSAO do PostgreSQL e na leitura devolvia a hora de parede
+  /// carimbada com `Z` — um `Z` falso. A tela convertia esse `Z` e o
+  /// agendamento abria 3h antes do combinado, a cada vez. Com `timestamptz` o
+  /// `Z` passa a ser verdade e as tres telas que leem este campo (formulario,
+  /// ficha e cartao do funil) concordam.
+  ///
+  /// Tirar a anotacao faz o `prisma db push` do deploy reverter a coluna em
+  /// silencio e o defeito volta. A guarda e `agendamento-e-instante.test.ts`.
+  proxima_acao        DateTime? @db.Timestamptz(3)
+  observacao          String?   @db.Text
+  client_id           BigInt?
+  data_conversao      DateTime?
+  /// O parceiro (tabela `indicadores`) que trouxe este lead. Nulo = ninguem,
+  /// ou indicacao de CLIENTE, que continua em `referrals`.
+  indicador_id        BigInt?
+  /// A recompensa CONGELADA na conversao. Copia de
+  /// `indicadores.recompensa_padrao` no dia em que o lead virou ganho: sem
+  /// ela, subir o valor combinado hoje mudaria o fechamento de meses ja pagos.
+  indicador_recompensa Decimal? @db.Decimal(10, 2)
+  created_at          DateTime?
+  updated_at          DateTime?
+
+  @@index([tenant_id])
+  @@index([tenant_id, estagio])
+  @@index([tenant_id, indicador_id])
+  @@map("client_leads")
+}
+
+model client_notes {
+  id          BigInt    @id @default(autoincrement())
+  tenant_id   BigInt
+  client_id   BigInt
+  user_id     BigInt?
+  nota        String    @db.Text
+  created_at  DateTime?
+
+  @@index([tenant_id, client_id])
+  @@map("client_notes")
+}
+
+model payments {
+  id              BigInt    @id @default(autoincrement())
+  tenant_id       BigInt
+  invoice_id      BigInt?
+  valor           Decimal   @db.Decimal(10, 2)
+  metodo          String?   @db.VarChar(30)
+  status          String?   @db.VarChar(20)
+  data_pagamento  DateTime?
+  /// `gateway` (webhook ou consulta) ou `manual` (o gestor deu baixa). Sem
+  /// isto, conferir a conta com o extrato do gateway exigiria adivinhar quais
+  /// lancamentos passaram por ele.
+  origem          String    @default("gateway") @db.VarChar(20)
+  /// Quem deu a baixa. Nulo quando veio do gateway — la nao ha usuario.
+  usuario_id      BigInt?
+  observacao      String?   @db.Text
+  /// Quando foi REGISTRADO, que nao e quando foi PAGO. A diferenca e o que uma
+  /// auditoria pergunta primeiro.
+  registrado_em   DateTime?
+  // Origem do lancamento. O par (provider, provider_id) e unico porque o
+  // Asaas reenvia o mesmo webhook ate receber 200: sem essa chave, uma
+  // reentrega viraria um segundo pagamento da mesma fatura.
+  provider        String?   @db.VarChar(30)
+  provider_id     String?   @db.VarChar(100)
+  created_at      DateTime?
+
+  // `name` e so o apelido no cliente Prisma; quem batiza o indice NO BANCO e
+  // `map`. Sem ele o db push cria `payments_provider_provider_id_key`, e o
+  // indice que EXISTE em producao se chama `uniq_provider_payment` — nome que
+  // veio do seed MariaDB que o criou, e que continua sendo o nome no banco.
+  // Sem o `map`, o mesmo indice teria dois nomes conforme o servidor tenha
+  // nascido de um caminho ou do outro, e um servidor antigo ganharia um
+  // SEGUNDO indice redundante sobre as mesmas colunas.
+  //
+  // O seed foi apagado em 31/08/2026 (ficara sem chamador desde 21/08). Isto
+  // aqui e a unica declaracao do indice hoje, e e o `db push` que o cria.
+  @@unique([provider, provider_id], name: "uniq_provider_payment", map: "uniq_provider_payment")
+  @@index([tenant_id, invoice_id])
+  @@map("payments")
+}
+
+model seller_sales {
+  id          BigInt    @id @default(autoincrement())
+  tenant_id   BigInt
+  seller_id   BigInt
+  client_id   BigInt
+  valor       Decimal   @db.Decimal(10, 2)
+  data        DateTime? @db.Date
+  created_at  DateTime?
+
+  @@index([tenant_id, seller_id])
+  @@map("seller_sales")
+}
+
+model seller_commissions {
+  id             BigInt    @id @default(autoincrement())
+  tenant_id      BigInt
+  seller_id      BigInt
+  /// A comissao passa a nascer na ATIVACAO da montagem, e nao no cadastro do
+  /// cliente. Ver prisma/sql/2026-08-27-comissao-por-ativacao.sql.
+  ///
+  /// `device_assignment_id` e a UNIDADE: um indice unico PARCIAL (em
+  /// repetiveis/08, porque o Prisma nao expressa unicidade parcial) garante
+  /// uma comissao por montagem. Por montagem e nao por placa — cliente que
+  /// cancela e volta dois anos depois e venda nova, com montagem nova.
+  ///
+  /// `origem`: 'cadastro' (caminho antigo) ou 'ativacao'. Padrao 'cadastro'
+  /// porque linha gravada por codigo que nao conhece a coluna e, por
+  /// definicao, do caminho antigo.
+  invoice_id     BigInt?
+  device_assignment_id BigInt?
+  vehicle_id     BigInt?
+  origem         String?   @default("cadastro") @db.VarChar(20)
+  valor          Decimal   @db.Decimal(10, 2)
+  status         String    @default("pendente") @db.VarChar(20)
+  data_receber   DateTime? @db.Date
+  data_recebido  DateTime? @db.Date
+  created_at     DateTime?
+  updated_at     DateTime?
+
+  @@index([tenant_id, seller_id])
+  @@index([tenant_id, vehicle_id])
+  @@map("seller_commissions")
+}
+
+model vehicles {
+  id              BigInt    @id @default(autoincrement())
+  tenant_id       BigInt
+  client_id       BigInt?
+  placa           String?   @db.VarChar(10)
+  marca           String?   @db.VarChar(100)
+  modelo          String?   @db.VarChar(100)
+  cor             String?   @db.VarChar(30)
+  ano             String?   @db.VarChar(4)
+  ano_fabricacao  String?   @db.VarChar(4)
+  ano_modelo      String?   @db.VarChar(4)
+  municipio       String?   @db.VarChar(100)
+  uf              String?   @db.VarChar(2)
+  chassi          String?   @db.VarChar(50)
+  renavam         String?   @db.VarChar(20)
+  tipo            String?   @default("carro") @db.VarChar(50)
+  tipo_veiculo    String?   @db.VarChar(50)
+  combustivel     String?   @db.VarChar(50)
+  id_traccar      BigInt?
+  // Espelho fiel do device na plataforma: valor exato, sem traduzir nem
+  // separar. Os campos acima continuam derivados destes (docs/13, 4.1).
+  nome_plataforma      String?   @db.VarChar(255)
+  descricao_plataforma String?   @db.VarChar(255)
+  contato_plataforma   String?   @db.VarChar(255)
+  categoria            String?   @db.VarChar(30)
+  status          String    @default("ativo") @db.VarChar(20)
+  // Coluna GERADA pelo banco (placa IS NULL -> 0/1). Existe para a listagem
+  // ordenar "sem placa por ultimo" por INDICE em vez de filesort; o DDL de
+  // verdade esta em prisma/sql/2026-08-17-vehicles-ordem-sem-filesort.sql,
+  // que traz tambem a sintaxe do PostgreSQL. Declarada aqui so para o
+  // "prisma db push" nao remove-la — NUNCA deve ser escrita pela aplicacao.
+  sem_placa       Int?      @db.SmallInt
+  created_at      DateTime?
+  updated_at      DateTime?
+
+  @@index([tenant_id])
+  // Os dois servem a listagem de veiculos: busca por nome vindo da
+  // plataforma, e a ordenacao padrao (sem placa primeiro). Existiam so em
+  // prisma/sql/2026-08-17-vehicles-ordem-sem-filesort.sql.
+  // Uma declaracao por indice. Havia DUAS de cada — a nomeada e uma sem `map`
+  // — e o Prisma cria uma para cada linha: o banco carregava quatro indices
+  // sobre dois pares de colunas, e toda gravacao de veiculo pagava o dobro.
+  // As sobras (`vehicles_tenant_id_*_idx`) caem no delta
+  // 2026-08-21-vehicles-indices-em-duplicidade.sql.
+  @@index([tenant_id, nome_plataforma], map: "vehicles_tenant_nome_plataforma_index")
+  @@index([tenant_id, sem_placa, placa], map: "vehicles_tenant_ordem_index")
+  @@map("vehicles")
+}
+
+// ============================================================
+// DEVICES / DEVICE_MODELS / DEVICE_ASSIGNMENTS / CHIPS
+// (Lote 3 - cobertura completa)
+// ============================================================
+
+model devices {
+  id              BigInt    @id @default(autoincrement())
+  tenant_id       BigInt
+  imei            String    @db.VarChar(20)
+  identificador   String?   @db.VarChar(50)
+  device_model_id BigInt?
+  modelo          String?   @db.VarChar(50)
+  fabricante      String?   @db.VarChar(50)
+  tecnologia      String?   @db.VarChar(50)
+  // Bloco tecnico vindo das colunas nativas do fork TrackMax (docs/13, 4.1).
+  tecnico           String?   @db.VarChar(100)
+  local_instalacao  String?   @db.VarChar(255)
+  data_instalacao   DateTime? @db.Date
+  info_instalacao   String?   @db.Text
+  central           String?   @db.VarChar(100)
+  contato_central   String?   @db.VarChar(100)
+  acionar_pr        String?   @db.VarChar(255)
+  info_complementar String?   @db.Text
+  consumo_km_l      Decimal?  @db.Decimal(6, 2)
+  comodato        Int?      @default(0) @db.SmallInt
+  fornecedor      String?   @db.VarChar(100)
+  data_compra     DateTime? @db.Date
+  valor           Decimal?  @db.Decimal(10, 2)
+  com_chip        Int?      @default(0) @db.SmallInt
+  contingencia    String?   @db.VarChar(100)
+  lote            String?   @db.VarChar(50)
+  observacoes     String?   @db.Text
+  status          String    @default("estoque") @db.VarChar(30)
+  // Espelho somente-leitura do device na plataforma. `status_plataforma` diz
+  // se o rastreador comunicou agora; `status` acima diz em que ponto do
+  // processo interno o equipamento esta. Sao coisas diferentes.
+  status_plataforma    String?   @db.VarChar(20)
+  ultima_comunicacao   DateTime?
+  foto                 String?   @db.VarChar(255)
+  position_id          BigInt?
+  geofence_ids         String?   @db.VarChar(255)
+  atributos_plataforma String?   @db.Text
+  created_at      DateTime?
+  updated_at      DateTime?
+
+  @@index([tenant_id])
+  @@index([tenant_id, imei])
+  @@map("devices")
+}
+
+model device_models {
+  id              BigInt    @id @default(autoincrement())
+  tenant_id       BigInt?
+  nome            String?   @db.VarChar(255)
+  fabricante      String?   @db.VarChar(100)
+  modelo          String?   @db.VarChar(100)
+  tipo            String?   @db.VarChar(50)
+  protocolo       String?   @db.VarChar(50)
+  com_bateria     Int?      @default(1) @db.SmallInt
+  vida_util_anos  Int?
+  alimentacao     String?   @db.VarChar(100)
+  caracteristicas String?   @db.Text
+  portas          String?   @db.VarChar(50)
+  observacao      String?   @db.Text
+  status          String    @default("ativo") @db.VarChar(20)
+  created_at      DateTime?
+  updated_at      DateTime?
+
+  @@index([tenant_id])
+  @@map("device_models")
+}
+
+/// Modelos do catalogo GLOBAL que uma empresa nao quer mais ver.
+///
+/// Excluir um modelo com `tenant_id IS NULL` nao pode apagar a linha: ela e a
+/// mesma para todas as empresas. Entao a exclusao vira uma linha aqui, e o
+/// modelo some so para quem pediu. Ver prisma/sql/2026-08-19-modelos-ocultos.sql
+model device_models_ocultos {
+  id              BigInt    @id @default(autoincrement())
+  tenant_id       BigInt
+  device_model_id BigInt
+  usuario_id      BigInt?
+  created_at      DateTime?
+
+  @@unique([tenant_id, device_model_id], map: "uk_modelo_oculto")
+  @@map("device_models_ocultos")
+}
+
+model device_assignments {
+  id              BigInt    @id @default(autoincrement())
+  tenant_id       BigInt
+  /// A ordem de servico em que o tecnico montou este conjunto.
+  /// Ate 26/08/2026 a OS e a montagem nao se conheciam, e a ativacao
+  /// comercial adivinhava o vinculo pelo `vehicle_id` — o que erra em veiculo
+  /// com troca de rastreador ou com segunda OS.
+  service_order_id BigInt?
+  device_id       BigInt
+  vehicle_id      BigInt
+  chip_id         BigInt?
+  data_instalacao DateTime? @db.Date
+  data_remocao    DateTime?
+  ativado_em      DateTime?
+  status          String    @default("ativo") @db.VarChar(20)
+  created_at      DateTime?
+  updated_at      DateTime?
+
+  @@index([tenant_id, device_id])
+  @@index([tenant_id, vehicle_id])
+  @@map("device_assignments")
+}
+
+model chips {
+  id              BigInt    @id @default(autoincrement())
+  tenant_id       BigInt
+  /// Rastreador em que este chip esta. A montagem com veiculo vive em
+  /// device_assignments; isto aqui e so "o chip esta dentro deste aparelho".
+  device_id       BigInt? 
+  iccid           String?   @db.VarChar(30)
+  numero          String?   @db.VarChar(20)
+  telefone        String?   @db.VarChar(20)
+  linha           String?   @db.VarChar(20)
+  operadora       String?   @db.VarChar(50)
+  multioperadora  Int?      @default(0) @db.SmallInt
+  fornecedor      String?   @db.VarChar(100)
+  valor           Decimal?  @db.Decimal(10, 2)
+  pacote_dados    String?   @db.VarChar(50)
+  apn             String?   @db.VarChar(100)
+  status          String    @default("disponivel") @db.VarChar(20)
+  created_at      DateTime?
+  updated_at      DateTime?
+
+  @@index([tenant_id])
+  // Um chip por rastreador, garantido pelo banco. Existia so em
+  // prisma/sql/2026-08-18-chips-vinculo-rastreador.sql e o `db push` do
+  // deploy o desfazia.
+  @@unique([device_id], map: "uk_chips_device")
+  // ICCID identifica o chip fisico: repetido significa duas linhas do cadastro
+  // apontando para o mesmo SIM, e ninguem sabendo qual vale. A rota ja recusa,
+  // mas a sincronizacao grava direto pelo Prisma e escapa dela — o indice pega
+  // os dois caminhos. Conferido em 20/08/2026 antes de criar: 377 chips, zero
+  // duplicado, dentro e entre empresas.
+  //
+  // Fica AQUI, e nao so num .sql, porque o `db push` do deploy desfaz indice
+  // que o schema nao conhece — foi o que aconteceu com `uk_chips_device`.
+  @@unique([tenant_id, iccid], map: "uk_chips_tenant_iccid")
+  @@map("chips")
+}
+
+// ============================================================
+// CADASTROS DE RASTREADORES (Lote 7)
+// ============================================================
+
+model fornecedores {
+  id          BigInt    @id @default(autoincrement())
+  tenant_id   BigInt
+  nome        String    @db.VarChar(100)
+  cnpj        String?   @db.VarChar(20)
+  contato     String?   @db.VarChar(100)
+  telefone    String?   @db.VarChar(20)
+  email       String?   @db.VarChar(255)
+  site        String?   @db.VarChar(255)
+  observacao  String?   @db.Text
+  status      String    @default("ativo") @db.VarChar(20)
+  created_at  DateTime?
+  updated_at  DateTime?
+
+  @@index([tenant_id])
+  @@map("fornecedores")
+}
+
+model operadoras {
+  id            BigInt    @id @default(autoincrement())
+  tenant_id     BigInt
+  nome          String    @db.VarChar(100)
+  tipo          String    @default("movel") @db.VarChar(10)
+  fornecedor_id BigInt?
+  tecnologias   String?   @db.Text
+  contato       String?   @db.VarChar(100)
+  telefone      String?   @db.VarChar(20)
+  site          String?   @db.VarChar(255)
+  observacao    String?   @db.Text
+  status        String    @default("ativo") @db.VarChar(20)
+  created_at    DateTime?
+  updated_at    DateTime?
+
+  @@index([tenant_id])
+  @@map("operadoras")
+}
+
+model apns {
+  id            BigInt    @id @default(autoincrement())
+  tenant_id     BigInt
+  nome          String    @db.VarChar(100)
+  apn           String    @db.VarChar(100)
+  usuario       String?   @db.VarChar(100)
+  senha         String?   @db.VarChar(100)
+  operadora_id  BigInt?
+  observacao    String?   @db.Text
+  status        String    @default("ativo") @db.VarChar(20)
+  created_at    DateTime?
+  updated_at    DateTime?
+
+  @@index([tenant_id])
+  @@map("apns")
+}
+
+model pacotes_mb {
+  id             BigInt    @id @default(autoincrement())
+  tenant_id      BigInt
+  nome           String    @db.VarChar(100)
+  operadora_id   BigInt?
+  franquia_mb    Int?
+  valor          Decimal?  @db.Decimal(10, 2)
+  periodicidade  String    @default("mensal") @db.VarChar(20)
+  observacao     String?   @db.Text
+  status         String    @default("ativo") @db.VarChar(20)
+  created_at     DateTime?
+  updated_at     DateTime?
+
+  @@index([tenant_id])
+  @@map("pacotes_mb")
+}
+
+model tecnologias {
+  id          BigInt    @id @default(autoincrement())
+  tenant_id   BigInt
+  nome        String    @db.VarChar(100)
+  descricao   String?   @db.Text
+  status      String    @default("ativo") @db.VarChar(20)
+  created_at  DateTime?
+  updated_at  DateTime?
+
+  @@index([tenant_id])
+  @@map("tecnologias")
+}
+
+// `hora_agendada` nasceu num seed MariaDB (apagado em 31/08/2026), para dar
+// agenda granular a quem so tinha `data_agendada`. Hoje ela e declarada aqui e
+// criada pelo `db push`, como qualquer outra coluna.
+model service_orders {
+  id                   BigInt    @id @default(autoincrement())
+  tenant_id            BigInt
+  numero_os            String?   @db.VarChar(20)
+  tipo_servico         String?   @db.VarChar(50)
+  /// O contrato que originou esta ordem. Nulo quando a OS foi aberta a mao,
+  /// que segue sendo caso legitimo (manutencao, retirada, correcao).
+  contract_id          BigInt?
+  client_id            BigInt?
+  vehicle_id           BigInt?
+  device_id            BigInt?
+  /// Onde o servico foi prestado, e quem vendeu. Ver
+  /// prisma/sql/2026-08-27-os-ponto-e-vendedor.sql.
+  ///
+  /// O ponto ja era cadastro, e o relatorio de instalacoes o atribuia
+  /// procurando o NOME do ponto dentro de `endereco`, que e texto livre —
+  /// "CENTRO" casava com todo endereco que contivesse a palavra.
+  ///
+  /// `seller_id` aponta para `sellers` (quem RECEBE comissao), e NAO para
+  /// `users` como faz `clients.vendedor_id`: vendedor sem conta no painel
+  /// existe, e `seller_commissions`/`payouts` operam sobre `sellers.id`.
+  installation_point_id BigInt?
+  seller_id            BigInt?
+  installer_id         BigInt?
+  endereco             String?   @db.VarChar(255)
+  valor                Decimal?  @db.Decimal(10, 2)
+  /// Onde o servico foi prestado, no mapa. O par gemeo de
+  /// `installation_points.latitude/longitude`, e pelo mesmo motivo: desenhar
+  /// endereco exige coordenada, e a ordem so tinha texto.
+  ///
+  /// Preenchidas UMA vez, quando `endereco` e gravado (ver
+  /// `modules/service-orders/mapa-do-atendimento.ts`). Nulo = sem endereco,
+  /// endereco que o geocodificador nao reconheceu, ou ordem anterior a
+  /// 07/10/2026 — e a tela diz "sem mapa" em vez de cravar um pino em (0,0).
+  ///
+  /// NAO confundir com `assinatura_latitude`: aquela e onde o CLIENTE assinou,
+  /// medida pelo celular do tecnico no fim do servico; esta e o endereco do
+  /// atendimento, resolvido a partir do texto. Uma prova o que aconteceu, a
+  /// outra diz para onde ir.
+  latitude             Decimal?  @db.Decimal(10, 7)
+  longitude            Decimal?  @db.Decimal(10, 7)
+  /// Separa "nunca tentamos" de "tentamos e nao achamos" — sem ela, endereco
+  /// com referencia ("EM FRENTE AO POSTO") seria reconsultado para sempre.
+  geocodificado_em     DateTime?
+
+  /// A CONVERSA DA ORDEM FOI ENCERRADA? (07/10/2026)
+  ///
+  /// Nulo = aberta. Com data, ninguem escreve mais recado nela — nem a gestao,
+  /// nem o tecnico —, e a API recusa (`modules/service-orders/recados.ts`).
+  ///
+  /// Pedido do dono: "a parte da mensagem e para encerrar a conversa e nao
+  /// poder mais mandar mensagem". Encerrar NAO apaga nem esconde nada: a
+  /// conversa inteira continua a vista, com autor e hora. O que fecha e a porta
+  /// de escrita, e e isso que faz o combinado virar registro.
+  ///
+  /// `conversa_encerrada_nome` fica gravado ao lado do id pelo mesmo motivo de
+  /// `service_order_mensagens.autor_nome`: conta de funcionario e apagada ou
+  /// renomeada, e "quem encerrou" precisa continuar respondido depois disso.
+  conversa_encerrada_em   DateTime?
+  conversa_encerrada_por  BigInt?
+  conversa_encerrada_nome String?   @db.VarChar(150)
+
+  data_agendada        DateTime?
+  hora_agendada        String?   @db.VarChar(5)
+  data_inicio          DateTime?
+  data_conclusao       DateTime?
+  assinatura           String?   @db.VarChar(255)
+  assinatura_nome      String?   @db.VarChar(150)
+  assinatura_latitude  Decimal? @db.Decimal(10, 7)
+  assinatura_longitude Decimal? @db.Decimal(10, 7)
+  assinatura_precisao_m Int?
+  checklist_forma      String?   @db.VarChar(10)
+  /// O rastreador estava falando quando o tecnico foi embora?
+  ///
+  /// Guarda o que se SABIA no fim da instalacao, e nao o estado de agora —
+  /// medir de novo uma semana depois responde outra pergunta (o aparelho pode
+  /// ter emudecido, ou ter sido arrancado num furto). Ver
+  /// `modules/service-orders/transmissao.ts`.
+  ///
+  /// Sao tres colunas e nao um booleano porque "nao transmite" e "nao sei" nao
+  /// podem ter a mesma cara: o status diz QUAL elo faltou (`sem_montagem`,
+  /// `sem_plataforma`, `sem_vinculo`, `plataforma_indisponivel`, `sem_posicao`,
+  /// `posicao_antiga`, `transmitindo`) e o detalhe traz a frase medida, com a
+  /// idade da ultima posicao. Nulo = ninguem rodou o teste; nao se deduz
+  /// reprovacao dele.
+  transmissao_status   String?   @db.VarChar(30)
+  transmissao_detalhe  String?   @db.VarChar(255)
+  transmissao_em       DateTime?
+  /// E o rastreador CERTO? — "transmitindo" nao responde isso.
+  ///
+  /// IMEI trocado na montagem (um digito, ou o aparelho de cima da caixa)
+  /// aponta para um rastreador que esta noutro carro ou na prateleira do
+  /// escritorio. Esse aparelho ESTA ligado, entao reporta posicao, entao o
+  /// teste de transmissao fica verde e a instalacao e encerrada. A unica pista
+  /// disponivel em campo e que a posicao dele nao fica onde o tecnico esta.
+  ///
+  /// `transmissao_local_status`: confere, divergente, sem_referencia (a ordem
+  /// nao tem coordenada de foto nem de assinatura para comparar), sem_coordenada
+  /// (a posicao veio sem GPS) ou nao_medido. `transmissao_distancia_m` e a
+  /// distancia em metros ate a evidencia do atendimento.
+  ///
+  /// A coordenada vai junto porque a distancia sozinha nao reconstroi nada:
+  /// "12 km" nao diz se o aparelho estava no escritorio da empresa, e e isso
+  /// que se procura ao investigar a troca depois. Ver
+  /// `modules/service-orders/local-da-instalacao.ts`.
+  transmissao_local_status String? @db.VarChar(30)
+  transmissao_distancia_m  Int?
+  transmissao_latitude     Decimal? @db.Decimal(10, 7)
+  transmissao_longitude    Decimal? @db.Decimal(10, 7)
+  descricao_problema   String?   @db.Text
+  observacoes          String?   @db.Text
+  status               String    @db.VarChar(50)
+  created_at           DateTime?
+  updated_at           DateTime?
+
+  @@index([tenant_id])
+  @@index([tenant_id, installation_point_id])
+  @@index([tenant_id, seller_id])
+  @@map("service_orders")
+}
+
+model service_order_items {
+  id                BigInt    @id @default(autoincrement())
+  tenant_id         BigInt
+  service_order_id  BigInt
+  descricao         String    @db.VarChar(255)
+  valor             Decimal?  @db.Decimal(10, 2)
+  quantidade        Int       @default(1)
+  created_at        DateTime?
+
+  @@index([tenant_id, service_order_id])
+  @@map("service_order_items")
+}
+
+model service_order_photos {
+  id                BigInt    @id @default(autoincrement())
+  tenant_id         BigInt
+  service_order_id  BigInt
+  arquivo           String    @db.Text
+  descricao         String?   @db.VarChar(255)
+  latitude        Decimal?  @db.Decimal(10, 7)
+  longitude       Decimal?  @db.Decimal(10, 7)
+  precisao_m      Int?
+  /// 'antes', 'depois', ou NULO quando o tecnico nao classificou.
+  ///
+  /// Aceita nulo de proposito, diferente do check-list: na foto o momento e um
+  /// ROTULO. Ele fotografa o painel amassado na chegada e o rastreador
+  /// escondido na saida, mas tambem a nota fiscal e o chassi, que nao sao nem
+  /// uma coisa nem outra. Forcar um rotulo errado seria o defeito da ignicao,
+  /// que gravava zero para quem nao respondeu.
+  momento           String?   @db.VarChar(10)
+  created_at        DateTime?
+
+  @@index([tenant_id, service_order_id])
+  @@map("service_order_photos")
+}
+
+model service_order_checklists {
+  id                BigInt    @id @default(autoincrement())
+  tenant_id         BigInt
+  service_order_id  BigInt
+  item              String    @db.VarChar(255)
+  chave             String?   @db.VarChar(60)
+  status            Int       @default(0) @db.SmallInt
+  observacao        String?   @db.Text
+  /// A passagem a que esta resposta pertence: 'antes' ou 'depois'.
+  ///
+  /// ANTES  = o que ja estava quebrado quando o tecnico chegou (avaria
+  ///          preexistente). E o que o catalogo de itens sempre significou.
+  /// DEPOIS = o que continua funcionando quando ele saiu — a unica prova de
+  ///          que a instalacao nao quebrou nada.
+  ///
+  /// NOT NULL porque aqui o momento e ESTRUTURAL: uma passagem inteira e uma
+  /// ou outra, e nao existe resposta solta fora das duas.
+  momento           String    @default("antes") @db.VarChar(10)
+  created_at        DateTime?
+
+  @@index([tenant_id, service_order_id])
+  @@map("service_order_checklists")
+}
+
+model installation_points {
+  id                    BigInt    @id @default(autoincrement())
+  tenant_id             BigInt
+  nome                  String    @db.VarChar(255)
+  responsavel           String?   @db.VarChar(255)
+  endereco              String?   @db.VarChar(255)
+  cidade                String?   @db.VarChar(255)
+  estado                String?   @db.VarChar(2)
+  telefone              String?   @db.VarChar(20)
+  valor_por_instalacao  Decimal?  @db.Decimal(10, 2)
+  status                String    @default("ativo") @db.VarChar(20)
+  /// Onde o ponto fica no mapa. Preenchidas UMA vez, quando o endereco e
+  /// gravado (ver `services/geocodificacao.ts`): consultar o geocodificador a
+  /// cada abertura de tela sairia caro e deixaria o mapa na mao da rede do
+  /// navegador. Nulo = sem endereco, endereco nao reconhecido, ou cadastro
+  /// anterior a 06/10/2026 — e a tela diz "sem mapa" em vez de cravar um pino
+  /// em (0,0), que cai no meio do oceano.
+  latitude              Decimal?  @db.Decimal(10, 7)
+  longitude             Decimal?  @db.Decimal(10, 7)
+  /// Separa "nunca tentamos" de "tentamos e nao achamos" — sem ela o sistema
+  /// reconsultaria para sempre todo endereco que o geocodificador nao conhece.
+  geocodificado_em      DateTime?
+  created_at            DateTime?
+  updated_at            DateTime?
+
+  @@index([tenant_id])
+  @@map("installation_points")
+}
+
+/// Quem INDICA cliente para a empresa sem ser cliente dela: mecanico,
+/// despachante, corretor de seguro, frentista. Ate 26/09/2026 indicador so
+/// podia ser CLIENTE (`referrals.indicador_client_id`), e o parceiro que mais
+/// traz placa nao tinha onde ser cadastrado — nem para saber quanto trouxe,
+/// nem para pagar o que se combinou com ele.
+model indicadores {
+  id                BigInt    @id @default(autoincrement())
+  tenant_id         BigInt
+  nome              String    @db.VarChar(255)
+  cpf_cnpj          String?   @db.VarChar(20)
+  telefone          String?   @db.VarChar(20)
+  email             String?   @db.VarChar(255)
+  cidade            String?   @db.VarChar(100)
+  /// Para onde vai a recompensa. E dado pessoal: CPF, telefone ou e-mail.
+  chave_pix         String?   @db.VarChar(120)
+  /// Quanto se combinou pagar por cliente indicado que FECHOU. Nulo = sem
+  /// valor combinado, e nao zero: zero seria "combinamos nao pagar".
+  recompensa_padrao Decimal?  @db.Decimal(10, 2)
+  observacao        String?   @db.Text
+  status            String    @default("ativo") @db.VarChar(20)
+  created_at        DateTime?
+  updated_at        DateTime?
+
+  @@index([tenant_id, status])
+  @@map("indicadores")
+}
+
+model installers {
+  id                BigInt    @id @default(autoincrement())
+  tenant_id         BigInt
+  user_id           BigInt?
+  nome              String    @db.VarChar(255)
+  telefone          String?   @db.VarChar(20)
+  cidade            String?   @db.VarChar(100)
+  valor_instalacao  Decimal?  @db.Decimal(10, 2)
+  codigo            String?   @db.VarChar(20)
+  status            String    @default("ativo") @db.VarChar(20)
+  created_at        DateTime?
+  updated_at        DateTime?
+
+  @@index([tenant_id])
+  @@map("installers")
+}
+
+model invoices {
+  id                    BigInt    @id @default(autoincrement())
+  tenant_id             BigInt
+  client_id             BigInt?
+  valor                 Decimal   @db.Decimal(10, 2)
+  status                String    @db.VarChar(20)
+  vencimento            DateTime? @db.Date
+  provider              String?   @db.VarChar(30)
+  provider_id           String?   @db.VarChar(100)
+  provider_customer_id  String?   @db.VarChar(100)
+  notification_id       String?   @db.VarChar(100)
+  cpf_cliente           String?   @db.VarChar(20)
+  telefone_cliente      String?   @db.VarChar(20)
+  /// O PERIODO que esta fatura cobre — diferente de `vencimento`, que e
+  /// quando o dinheiro deve entrar. Os dois se confundem no caso simples e se
+  /// separam justo no que importa: quem ativou no dia 20 recebe uma fatura de
+  /// onze dias que vence no dia 10 do mes seguinte.
+  ///
+  /// Sem eles o pro rata die da clausula 12.2 nao tem denominador, e a
+  /// pergunta "esta competencia ja foi cobrada?" continuaria sendo deduzida do
+  /// vencimento — proxy que erra sempre que o dia de vencimento muda.
+  periodo_inicio        DateTime? @db.Date
+  periodo_fim           DateTime? @db.Date
+  recorrente            Int?      @default(0) @db.SmallInt
+  proximo_vencimento    DateTime? @db.Date
+  link_boleto           String?   @db.VarChar(500)
+  qr_code               String?   @db.Text
+  /// Meio escolhido: boleto, pix, cartao ou indefinido.
+  /// O que a cobranca diz ao cliente. Parcela de carne precisa dizer
+  /// "Mensalidade (3/12)" — informacao que nao da para reconstruir depois.
+  descricao             String?   @db.VarChar(255)
+  /// Quando o dinheiro entrou. Diferente de `updated_at` (muda a cada edicao)
+  /// e de `vencimento` (quando DEVERIA ter entrado).
+  data_pagamento        DateTime?
+  meio_pagamento        String?   @db.VarChar(20)
+  /// PNG do QR Code em base64. `qr_code` (acima) guarda o COPIA-E-COLA — os
+  /// dois nomes se parecem e sao coisas diferentes: um se cola, o outro se
+  /// aponta a camera.
+  pix_qrcode_imagem     String?   @db.Text
+  pix_expira_em         DateTime?
+  /// Vem de chamada SEPARADA no gateway, e por isso nunca era buscada.
+  linha_digitavel       String?   @db.VarChar(80)
+  /// Carne: o grupo. Um carne e um conjunto de faturas, nao uma entidade a
+  /// parte — tabela propria teria id, tenant e nada mais.
+  carne_id              String?   @db.VarChar(40)
+  parcela               Int?
+  total_parcelas        Int?
+  pdf                   String?   @db.VarChar(500)
+  /// O que o cliente recebe no link da regua de cobranca.
+  ///
+  /// Nao da para abrir a fatura pelo `id`: ele e sequencial, e uma pagina
+  /// publica em `/portal/fatura/12` deixaria qualquer pessoa passear pelo
+  /// financeiro de todos os clientes de todas as empresas trocando o numero.
+  /// Mesmo motivo pelo qual contrato e pesquisa de satisfacao ja usam token.
+  ///
+  /// Nasce sob demanda, na hora de montar o link — e nao na criacao da fatura.
+  /// Fatura que nunca foi cobrada nao precisa de porta publica aberta.
+  token_publico         String?   @unique @db.VarChar(64)
+  created_at            DateTime?
+  updated_at            DateTime?
+
+  @@index([tenant_id])
+  // A rota publica de webhook busca por este par a cada notificacao.
+  // Ver prisma/sql/2026-08-19-invoices-indice-do-webhook.sql.
+  @@index([provider, provider_id], map: "idx_invoices_provider")
+  @@map("invoices")
+}
+
+model expenses {
+  id          BigInt    @id @default(autoincrement())
+  tenant_id   BigInt
+  descricao   String    @db.VarChar(255)
+  categoria   String?   @db.VarChar(50)
+  valor       Decimal   @db.Decimal(10, 2)
+  data        DateTime? @db.Date
+  fornecedor  String?   @db.VarChar(255)
+  status      String    @default("pendente") @db.VarChar(20)
+  created_at  DateTime?
+  updated_at  DateTime?
+
+  @@index([tenant_id])
+  @@map("expenses")
+}
+
+model plans {
+  id                  BigInt    @id @default(autoincrement())
+  tenant_id           BigInt
+  nome                String    @db.VarChar(255)
+  descricao           String?   @db.Text
+  valor               Decimal   @db.Decimal(10, 2)
+  periodicidade       String?   @default("mensal") @db.VarChar(20)
+  tempo_contrato      Int?
+  modelo_contrato_id  BigInt?
+  carencia_dias       Int?      @default(0)
+  promocional         Int?      @default(0) @db.SmallInt
+  status              String    @default("ativo") @db.VarChar(20)
+  created_at          DateTime?
+  updated_at          DateTime?
+
+  @@index([tenant_id])
+  @@map("plans")
+}
+
+model tenant_settings {
+  id                       BigInt    @id @default(autoincrement())
+  tenant_id                BigInt
+  chave                    String?   @db.VarChar(50)
+  valor                    String?   @db.Text
+  // Financeiro
+  multa_atraso             Decimal?  @db.Decimal(5, 2)
+  juros_atraso             Decimal?  @db.Decimal(5, 2)
+  chave_pix                String?   @db.VarChar(255)
+  pix_tipo                 String?   @db.VarChar(20)
+  pix_beneficiario         String?   @db.VarChar(255)
+  // Bot
+  bot_whatsapp_ativo       Int?      @default(0) @db.SmallInt
+  texto_bot_whatsapp       String?   @db.Text
+  hora_inicio_disparo      String?   @db.VarChar(5)
+  hora_fim_disparo         String?   @db.VarChar(5)
+  // Operacional
+  timezone                 String?   @default("America/Fortaleza") @db.VarChar(255)
+  moeda                    String?   @default("BRL") @db.VarChar(5)
+  dias_bloqueio            Int?
+  dias_notificacao         Int?
+  texto_contrato           String?   @db.Text
+  texto_fatura             String?   @db.Text
+  texto_fatura_atraso      String?   @db.Text
+  // Minha Empresa
+  empresa_nome             String?   @db.VarChar(255)
+  empresa_nome_fantasia    String?   @db.VarChar(255)
+  empresa_cnpj             String?   @db.VarChar(20)
+  empresa_ie               String?   @db.VarChar(30)
+  empresa_im               String?   @db.VarChar(30)
+  empresa_cpf_responsavel  String?   @db.VarChar(14)
+  empresa_responsavel      String?   @db.VarChar(255)
+  empresa_email            String?   @db.VarChar(255)
+  empresa_email_financeiro String?   @db.VarChar(255)
+  empresa_telefone         String?   @db.VarChar(20)
+  empresa_whatsapp         String?   @db.VarChar(20)
+  empresa_site             String?   @db.VarChar(255)
+  empresa_logo_url         String?   @db.VarChar(500)
+  empresa_cep              String?   @db.VarChar(10)
+  empresa_endereco         String?   @db.VarChar(255)
+  empresa_numero           String?   @db.VarChar(20)
+  empresa_complemento      String?   @db.VarChar(100)
+  empresa_bairro           String?   @db.VarChar(100)
+  empresa_cidade           String?   @db.VarChar(100)
+  empresa_uf               String?   @db.VarChar(2)
+  empresa_pais             String?   @default("Brasil") @db.VarChar(50)
+  // Marketing
+  google_analytics_id      String?   @db.VarChar(50)
+  google_tag_manager_id    String?   @db.VarChar(50)
+  facebook_pixel_id        String?   @db.VarChar(50)
+  link_afiliado            String?   @db.VarChar(500)
+  newsletter_ativo         Int?      @default(0) @db.SmallInt
+  created_at               DateTime?
+  updated_at               DateTime?
+
+  @@index([tenant_id])
+  @@map("tenant_settings")
+}
+
+// Lote 10 - subscriptions e payment_links (usados pelo client-portal)
+model subscriptions {
+  id                  BigInt    @id @default(autoincrement())
+  tenant_id           BigInt
+  client_id           BigInt
+  valor               Decimal   @db.Decimal(10, 2)
+  periodo             String?   @db.VarChar(20)
+  status              String    @default("ativa") @db.VarChar(20)
+  proximo_vencimento  DateTime? @db.Date
+  /// O id da assinatura NO gateway. Sem ele, cancelar aqui deixaria a
+  /// assinatura viva la, cobrando o cliente todo mes.
+  provider            String?   @db.VarChar(30)
+  provider_id         String?   @db.VarChar(100)
+  meio_pagamento      String?   @db.VarChar(20)
+  descricao           String?   @db.VarChar(255)
+  created_at          DateTime?
+  updated_at          DateTime?
+
+  @@index([tenant_id, client_id])
+  @@map("subscriptions")
+}
+
+model payment_links {
+  id           BigInt    @id @default(autoincrement())
+  tenant_id    BigInt
+  invoice_id   BigInt?
+  url          String    @db.VarChar(500)
+  status       String    @default("ativo") @db.VarChar(20)
+  expires_at   DateTime?
+  created_at   DateTime?
+
+  @@index([tenant_id, invoice_id])
+  @@map("payment_links")
+}
+
+model tenant_integrations {
+  id            BigInt    @id @default(autoincrement())
+  tenant_id     BigInt
+  tipo          String    @db.VarChar(30)
+  url           String?   @db.VarChar(255)
+  api_key       String?   @db.Text
+  api_secret    String?   @db.Text
+  usuario       String?   @db.VarChar(255)
+  senha         String?   @db.Text
+  token         String?   @db.Text
+  session_id    String?   @db.VarChar(100)
+  config_extra  String?   @db.Text
+  status        String    @default("ativo") @db.VarChar(20)
+  created_at    DateTime?
+  updated_at    DateTime?
+
+  @@index([tenant_id, tipo])
+  @@map("tenant_integrations")
+}
+
+/// Parametros da empresa que nao tem coluna propria — contratos, ordens de
+/// servico, cobranca. Uma linha por grupo, o formato de cada grupo declarado e
+/// validado em src/modules/empresa/empresa.catalogo.ts.
+///
+/// O indice unico (tenant_id, grupo) NAO e decorativo: sem ele duas gravacoes
+/// concorrentes criam duas linhas do mesmo grupo e a leitura passa a devolver
+/// uma delas ao acaso — o parametro muda sozinho entre dois F5.
+model tenant_parametros {
+  id         BigInt    @id @default(autoincrement())
+  tenant_id  BigInt
+  grupo      String    @db.VarChar(40)
+  valores    Json
+  created_at DateTime?
+  updated_at DateTime?
+
+  @@unique([tenant_id, grupo], map: "tenant_parametros_tenant_grupo_key")
+  @@map("tenant_parametros")
+}
+
+/// Registro de quais deltas de `prisma/sql/` ja entraram neste banco.
+/// Quem a gerencia e `prisma/migrar.mjs`, nao o Prisma.
+///
+/// ELA PRECISA ESTAR DECLARADA AQUI, e a razao e a mesma que o migrador
+/// existe para tratar: `prisma db push` reconcilia o banco com o schema e
+/// APAGA o que nao conhece. Sem esta declaracao, o push do deploy seguinte
+/// derrubaria a tabela — e o migrador, sem registro, reaplicaria os 19 deltas
+/// do zero num banco que ja os tem.
+///
+/// Descoberto em 21/08/2026, no segundo deploy: "You are about to drop the
+/// `schema_migrations` table, which is not empty (20 rows)". So apareceu
+/// porque o deploy novo NAO usa `--accept-data-loss` — o antigo usava, e teria
+/// apagado em silencio.
+model schema_migrations {
+  nome        String   @id @db.VarChar(160)
+  soma        String   @db.VarChar(32)
+  dialeto     String   @db.VarChar(10)
+  situacao    String   @db.VarChar(20)
+  aplicado_em DateTime
+
+  @@map("schema_migrations")
+}
+
+model sellers {
+  id          BigInt    @id @default(autoincrement())
+  tenant_id   BigInt
+  user_id     BigInt?
+  nome        String    @db.VarChar(255)
+  telefone    String?   @db.VarChar(20)
+  cidade      String?   @db.VarChar(100)
+  comissao    Decimal   @default(0.00) @db.Decimal(5, 2)
+  meta_mensal Decimal?  @db.Decimal(10, 2)
+  status      String    @default("ativo") @db.VarChar(20)
+  created_at  DateTime?
+  updated_at  DateTime?
+
+  @@index([tenant_id])
+  @@map("sellers")
+}
+
+model support_tickets {
+  id          BigInt    @id @default(autoincrement())
+  tenant_id   BigInt
+  client_id   BigInt?
+  user_id     BigInt?
+  assunto     String?   @db.VarChar(255)
+  descricao   String?   @db.Text
+  prioridade  String?   @default("media") @db.VarChar(20)
+  status      String    @default("aberto") @db.VarChar(20)
+  created_at  DateTime?
+  updated_at  DateTime?
+
+  @@index([tenant_id])
+  @@map("support_tickets")
+}
+
+/// A CONVERSA da ordem de servico: um recado por linha, com autor e hora.
+///
+/// Ate 06/10/2026 o tecnico e o escritorio escreviam na MESMA coluna de texto
+/// (`service_orders.observacoes`) — quem salvasse por ultimo apagava o recado
+/// do outro, sem aviso. Ver o delta `2026-10-06-recados-da-ordem-*.sql`.
+model service_order_mensagens {
+  id               BigInt   @id @default(autoincrement())
+  tenant_id        BigInt
+  service_order_id BigInt
+  /// Nulo quando a conta foi apagada: o recado fica, o vinculo cai.
+  user_id          BigInt?
+  /// O nome GRAVADO no momento do recado: conta apagada ou renomeada nao pode
+  /// deixar a conversa sem autor.
+  autor_nome       String?  @db.VarChar(150)
+  autor_perfil     String?  @db.VarChar(30)
+  texto            String   @db.Text
+  created_at       DateTime @default(now())
+
+  @@index([tenant_id, service_order_id, id])
+  @@map("service_order_mensagens")
+}
+
+model support_messages {
+  id          BigInt    @id @default(autoincrement())
+  tenant_id   BigInt
+  ticket_id   BigInt
+  user_id     BigInt?
+  mensagem    String    @db.Text
+  arquivo     String?   @db.VarChar(255)
+  created_at  DateTime?
+
+  @@index([tenant_id, ticket_id])
+  @@map("support_messages")
+}
+
+// ============================================================
+// CONTRACTS / NOTIFICATIONS / WHATSAPP_QUEUE (Lote 8)
+// ============================================================
+
+model contract_templates {
+  id          BigInt    @id @default(autoincrement())
+  tenant_id   BigInt
+  nome        String    @db.VarChar(255)
+  referencia  String?   @db.VarChar(50)
+  conteudo    String    @db.Text
+  created_at  DateTime?
+  updated_at  DateTime?
+
+  @@index([tenant_id])
+  @@map("contract_templates")
+}
+
+model referrals {
+  id                  BigInt    @id @default(autoincrement())
+  tenant_id           BigInt
+  indicador_client_id BigInt
+  indicado_lead_id    BigInt?
+  indicado_client_id  BigInt?
+  codigo_usado        String    @db.VarChar(20)
+  status              String    @default("pendente") @db.VarChar(20)
+  recompensa_valor    Decimal   @default(0) @db.Decimal(10, 2)
+  recompensa_aplicada Int       @default(0) @db.SmallInt
+  observacao          String?   @db.Text
+  data_indicacao      DateTime?
+  data_conversao      DateTime?
+  created_at          DateTime?
+  updated_at          DateTime?
+
+  @@index([tenant_id, indicador_client_id])
+  @@index([tenant_id, status])
+  @@index([codigo_usado])
+  @@map("referrals")
+}
+
+model nps_responses {
+  id               BigInt    @id @default(autoincrement())
+  tenant_id        BigInt
+  client_id        BigInt?
+  service_order_id BigInt?
+  token            String    @unique @db.VarChar(64)
+  nota             Int?      @db.SmallInt
+  comentario       String?   @db.Text
+  whatsapp_enviado Int       @default(0) @db.SmallInt
+  respondido_em    DateTime?
+  created_at       DateTime?
+
+  @@index([tenant_id, client_id])
+  @@index([tenant_id, service_order_id])
+  @@index([tenant_id, respondido_em])
+  @@map("nps_responses")
+}
+
+model dunning_rules {
+  id          BigInt    @id @default(autoincrement())
+  tenant_id   BigInt
+  nome        String    @db.VarChar(100)
+  descricao   String?   @db.VarChar(255)
+  ativo       Int       @default(1) @db.SmallInt
+  is_default  Int       @default(0) @db.SmallInt
+  created_at  DateTime?
+  updated_at  DateTime?
+
+  @@index([tenant_id, ativo])
+  @@map("dunning_rules")
+}
+
+model dunning_steps {
+  id              BigInt    @id @default(autoincrement())
+  tenant_id       BigInt
+  dunning_rule_id BigInt
+  ordem           Int       @default(0)
+  dias_offset     Int
+  canal           String    @default("whatsapp") @db.VarChar(20)
+  acao            String    @default("notificar") @db.VarChar(30)
+  assunto         String?   @db.VarChar(255)
+  mensagem        String?   @db.Text
+  ativo           Int       @default(1) @db.SmallInt
+  created_at      DateTime?
+  updated_at      DateTime?
+
+  @@index([tenant_id, dunning_rule_id, ordem])
+  @@map("dunning_steps")
+}
+
+model dunning_executions {
+  id              BigInt    @id @default(autoincrement())
+  tenant_id       BigInt
+  invoice_id      BigInt
+  dunning_step_id BigInt
+  executado_em    DateTime
+  /// 40 e nao 20: quatro valores que o codigo grava passavam do limite
+  /// antigo — `plataforma_somente_leitura` (26), `sem_integracao_whatsapp`
+  /// (23), `sem_integracao_traccar` e `rastreamento_reativado` (22). O INSERT
+  /// falhava e derrubava a rodada INTEIRA da regua daquela empresa.
+  /// Ver prisma/sql/2026-08-26-regua-status-que-nao-cabia.sql.
+  status          String    @default("sucesso") @db.VarChar(40)
+  detalhes        String?   @db.Text
+
+  @@index([tenant_id, invoice_id, dunning_step_id])
+  @@index([tenant_id, invoice_id])
+  @@index([executado_em])
+  @@map("dunning_executions")
+}
+
+model payouts {
+  id              BigInt    @id @default(autoincrement())
+  tenant_id       BigInt
+  tipo            String    @db.VarChar(20)
+  pessoa_id       BigInt
+  pessoa_origem   String?   @db.VarChar(20)
+  pessoa_nome     String    @db.VarChar(255)
+  periodo         String    @db.VarChar(7)
+  valor_total     Decimal   @default(0) @db.Decimal(10, 2)
+  valor_pago      Decimal   @default(0) @db.Decimal(10, 2)
+  status          String    @default("pendente") @db.VarChar(20)
+  forma_pagamento String?   @db.VarChar(30)
+  ciclo           String    @default("mensal") @db.VarChar(20)
+  comprovante_url String?   @db.VarChar(500)
+  nf_url          String?   @db.VarChar(500)
+  observacao      String?   @db.Text
+  data_pagamento  DateTime?
+  created_at      DateTime?
+  updated_at      DateTime?
+
+  // `pessoa_origem` FAZ PARTE da identidade: `installers.id` e `users.id`
+  // sao sequencias independentes e colidem. Sem ela no unico, o tecnico
+  // apurado em R$ 540 era sobrescrito pela linha de `users` (que vale sempre
+  // 0) e o fechamento pagava zero a quem trabalhou. Ver o delta
+  // 2026-08-28-payout-por-origem.sql.
+  @@unique([tenant_id, tipo, pessoa_origem, pessoa_id, periodo])
+  @@index([tenant_id, periodo])
+  @@index([tenant_id, tipo])
+  @@map("payouts")
+}
+
+model contracts {
+  id              BigInt    @id @default(autoincrement())
+  tenant_id       BigInt
+  template_id     BigInt?
+  client_id       BigInt
+  conteudo        String    @db.Text
+  token           String    @unique @db.VarChar(64)
+  status          String    @default("pendente") @db.VarChar(20)
+  assinado_em     DateTime?
+  assinatura_ip   String?   @db.VarChar(45)
+  assinatura_nome String?   @db.VarChar(255)
+  assinatura_cpf  String?   @db.VarChar(20)
+  /// O TRACO DE PROPRIO PUNHO, desenhado na pagina publica de assinatura.
+  ///
+  /// Data URL `data:image/png;base64,...`, e SO isso — a rota recusa qualquer
+  /// outro tipo. A coluna vai direto para o `src` de uma `<img>` e para o PDF;
+  /// aceitar `data:text/html` aqui seria abrir XSS na via do cliente.
+  ///
+  /// E a IMAGEM achatada, nunca a sequencia de pontos do gesto: coordenada com
+  /// tempo seria dado biometrico comportamental (LGPD Art. 5o, II), que exige
+  /// base legal propria.
+  ///
+  /// Nulo em contrato assinado antes da v6.8.41 e em quem assinou sem desenhar
+  /// (a rota aceita; quem exige o traco e a tela). A prova juridica continua
+  /// sendo nome + CPF + data + IP — esta coluna acrescenta, nao substitui.
+  /// Ver prisma/sql/2026-09-24-assinatura-desenhada.sql.
+  assinatura_imagem String? @db.Text
+  expires_at      DateTime?
+  /// SHA-256 do `conteudo`, para quem tem o documento poder conferir.
+  ///
+  /// NAO e fonte de verdade: e INDICE. A conferencia publica usa esta coluna
+  /// para achar o candidato e entao RECALCULA o hash de `conteudo` antes de
+  /// confirmar — coluna adulterada nao produz confirmacao falsa, produz "nao
+  /// confere". A verdade continua sendo o texto congelado.
+  ///
+  /// Nulo em contrato gerado antes da v6.8.24. Ver
+  /// prisma/sql/2026-08-27-impressao-do-contrato.sql.
+  impressao            String?   @db.VarChar(64)
+  created_at      DateTime?
+  updated_at      DateTime?
+
+  @@index([tenant_id])
+  @@index([client_id])
+  @@index([impressao])
+  @@map("contracts")
+}
+
+model notifications {
+  id            BigInt    @id @default(autoincrement())
+  tenant_id     BigInt
+  client_id     BigInt?
+  tipo          String?   @db.VarChar(30)
+  canal         String?   @db.VarChar(30)
+  assunto       String?   @db.VarChar(255)
+  mensagem      String?   @db.Text
+  destinatario  String?   @db.VarChar(255)
+  status        String    @default("pendente") @db.VarChar(20)
+  created_at    DateTime?
+  updated_at    DateTime?
+
+  @@index([tenant_id])
+  @@map("notifications")
+}
+
+model whatsapp_queue {
+  id            BigInt    @id @default(autoincrement())
+  tenant_id     BigInt
+  numero        String    @db.VarChar(20)
+  cliente_nome  String?   @db.VarChar(255)
+  texto         String    @db.Text
+  invoice_id    BigInt?
+  status        String    @default("pendente") @db.VarChar(20)
+  // Retentativa: `tentativas` conta as falhas, `erro` guarda o motivo da
+  // ultima e `proxima_tentativa` e o backoff — nulo significa "pode ir agora".
+  // Ver prisma/sql/2026-08-19-whatsapp-queue-retentativa.sql.
+  tentativas        Int       @default(0) @db.SmallInt
+  erro              String?   @db.Text
+  proxima_tentativa DateTime?
+  enviado_em    DateTime?
+  created_at    DateTime?
+  updated_at    DateTime?
+
+  @@index([tenant_id, status])
+  @@index([tenant_id, status, proxima_tentativa], map: "idx_wq_fila")
+  @@map("whatsapp_queue")
+}
+
+model whatsapp_history {
+  id          BigInt    @id @default(autoincrement())
+  tenant_id   BigInt
+  numero      String?   @db.VarChar(20)
+  direcao     String?   @db.VarChar(20)
+  mensagem    String?   @db.Text
+  texto       String?   @db.Text
+  status      String?   @db.VarChar(20)
+  created_at  DateTime?
+
+  @@index([tenant_id])
+  @@map("whatsapp_history")
+}
+
+// Registro de todo SMS que saiu pelo gateway. Guarda o id do provedor para
+// que a consulta de entrega (DLR) possa voltar depois e atualizar a linha.
+model sms_queue {
+  id              BigInt    @id @default(autoincrement())
+  tenant_id       BigInt
+  client_id       BigInt?
+  invoice_id      BigInt?
+  numero          String    @db.VarChar(20)
+  cliente_nome    String?   @db.VarChar(255)
+  texto           String    @db.Text
+  status          String    @default("pendente") @db.VarChar(20)
+  provider_id     String?   @db.VarChar(64)
+  provider_mt_id  String?   @db.VarChar(64)
+  entrega_status  String?   @db.VarChar(30)
+  operadora       String?   @db.VarChar(60)
+  erro            String?   @db.Text
+  enviado_em      DateTime?
+  created_at      DateTime?
+  updated_at      DateTime?
+
+  @@index([tenant_id, status])
+  @@index([tenant_id, provider_id])
+  @@map("sms_queue")
+}
+
+model plate_cache {
+  id             BigInt    @id @default(autoincrement())
+  placa          String    @unique @db.VarChar(10)
+  response_json  String    @db.Text
+  created_at     DateTime?
+
+  @@map("plate_cache")
+}
+
+// ============================================================
+// TRACKING / GEOFENCES (Lote 6)
+// ============================================================
+
+model geofences {
+  id              BigInt    @id @default(autoincrement())
+  tenant_id       BigInt
+  /// Id da cerca na plataforma: e por ele que a sincronizacao sabe se
+  /// ja existe aqui, em vez de criar copia a cada rodada.
+  id_externo      Int?
+  nome            String    @db.VarChar(255)
+  descricao       String?   @db.VarChar(255)
+  tipo            String    @default("circle") @db.VarChar(20)
+  coordenadas     String?   @db.Text
+  /// Area no formato que a plataforma devolve (CIRCLE/POLYGON, WKT).
+  /// Faltava aqui e existia no MySQL: `sync.geocerca.ts` grava neste campo,
+  /// entao o corte para PostgreSQL quebrava a sincronizacao de geocercas.
+  area_plataforma String?   @db.Text
+  raio            Int?
+  cor             String    @default("#FF0000") @db.VarChar(7)
+  alerta_entrada  Int       @default(1) @db.SmallInt
+  alerta_saida    Int       @default(1) @db.SmallInt
+  velocidade_max  Int?
+  status          String    @default("ativo") @db.VarChar(20)
+  created_at      DateTime?
+  updated_at      DateTime?
+
+  @@index([tenant_id])
+  // Uma geocerca por id da plataforma. Sem este UNIQUE, cada rodada da
+  // sincronizacao criava a mesma geocerca de novo. Existia so em
+  // prisma/sql/2026-08-18-geofences-da-plataforma.sql.
+  @@unique([tenant_id, id_externo], map: "uk_geofences_externo")
+  @@map("geofences")
+}
+
+model geofence_vehicles {
+  id          BigInt    @id @default(autoincrement())
+  geofence_id BigInt
+  vehicle_id  BigInt
+  created_at  DateTime?
+
+  @@unique([geofence_id, vehicle_id], name: "geofence_vehicle_unique")
+  @@map("geofence_vehicles")
+}
+
+model last_positions {
+  id          BigInt    @id @default(autoincrement())
+  tenant_id   BigInt
+  vehicle_id  BigInt
+  latitude    Decimal   @db.Decimal(10, 7)
+  longitude   Decimal   @db.Decimal(10, 7)
+  velocidade  Int?      @default(0)
+  ignicao     Int?      @db.SmallInt
+  /// O motor esta cortado? 1 bloqueado, 0 livre, NULL quando o aparelho nao sabe responder.
+  ///
+  /// Mesma regra de tres valores da `ignicao`, e pelo mesmo motivo: gravar 0 a
+  /// partir de silencio afirmaria "este carro esta livre" sobre um aparelho que
+  /// nunca respondeu — e quem le a tela trata isso como fato apurado.
+  ///
+  /// Vem de `attributes.blocked` (ver `bloqueioDaPosicao`). Existe aqui, e nao
+  /// so na consulta por veiculo, porque a LISTA do mapa precisa dela: perguntar
+  /// a plataforma veiculo a veiculo para desenhar 400 cartoes nao e opcao.
+  bloqueio    Int?      @db.SmallInt
+  curso       Int?
+  altitude    Int?
+  endereco    String?   @db.VarChar(255)
+  data_hora   DateTime?
+  created_at  DateTime?
+  updated_at  DateTime?
+
+  // Uma posicao por veiculo, garantida pelo banco: o job de sincronizacao
+  // roda sozinho em intervalo curto e duas rodadas simultaneas criariam o
+  // mesmo veiculo duas vezes. Ver prisma/sql/2026-08-19-last-positions-uma-por-veiculo.sql.
+  @@unique([tenant_id, vehicle_id], map: "uk_last_positions_veiculo")
+  // A tela do mapa pede "as posicoes desta empresa, mais recentes
+  // primeiro" a cada 60s por aba aberta, e o indicador de frescor le a
+  // mais nova. E exatamente este par.
+  @@index([tenant_id, updated_at], map: "idx_last_positions_tenant_updated")
+  @@map("last_positions")
+}
+
+model position_history {
+  id          BigInt    @id @default(autoincrement())
+  tenant_id   BigInt
+  vehicle_id  BigInt
+  latitude    Decimal   @db.Decimal(10, 7)
+  longitude   Decimal   @db.Decimal(10, 7)
+  velocidade  Int?      @default(0)
+  ignicao     Int?      @db.SmallInt
+  curso       Int?
+  altitude    Int?
+  endereco    String?   @db.VarChar(255)
+  data_hora   DateTime
+
+  /// O UNICO de verdade nao mora aqui: ele e criado por
+  /// `prisma/sql/repetiveis/10-uma-posicao-por-momento.sql`, porque
+  /// `prisma db push` RECUSA adicionar restricao unica sem
+  /// `--accept-data-loss` — e o `deploy.sh` nao passa essa bandeira, de
+  /// proposito. Este indice comum fica para a consulta da tela de historico.
+  @@index([tenant_id, vehicle_id, data_hora])
+  @@index([data_hora])
+  @@map("position_history")
+}
+
+model tracking_events {
+  id          BigInt    @id @default(autoincrement())
+  tenant_id   BigInt
+  vehicle_id  BigInt?
+  tipo        String?   @db.VarChar(50)
+  descricao   String?   @db.Text
+  data_hora   DateTime?
+  created_at  DateTime?
+  /// O id do evento NA PLATAFORMA. E o que permite reler uma janela ja lida —
+  /// que e o que toda retentativa faz — sem gravar o mesmo alarme duas vezes.
+  ///
+  /// O indice que o garante e UNICO PARCIAL (`WHERE id_externo IS NOT NULL`) e
+  /// vive em prisma/sql/2026-08-27-fila-de-sincronizacao.sql: o Prisma 5 nao
+  /// expressa unicidade parcial, e um `@@unique` aqui proibiria mais de uma
+  /// linha SEM id externo — que e o caso de todo evento de outra origem.
+  id_externo  BigInt?
+
+  @@index([tenant_id, vehicle_id])
+  /// A tela lista por data. O indice acima comeca por vehicle_id e nao ajuda a
+  /// ordenar; sem este, `ORDER BY` numa tabela que cresce alguns milhares de
+  /// linhas por dia vira varredura completa.
+  @@index([tenant_id, data_hora], map: "idx_tracking_events_data")
+  @@map("tracking_events")
+}
+
+/// Caixa de saida (e de entrada) da conversa com a plataforma de rastreamento.
+///
+/// Existe porque essa conversa nao tinha memoria: deu errado, virava uma linha
+/// de log e acabava. Uma escrita perdida numa madrugada em que a plataforma
+/// recusa conexao — 211 vezes em 9h, medido em 27/08/2026 — nao era tentada de
+/// novo por ninguem, e a empresa ficava acreditando que tinha suspendido o
+/// servico de quem nao paga.
+///
+/// O motivo completo, inclusive por que a recusa da trava de somente leitura
+/// NAO entra aqui, esta em prisma/sql/2026-08-27-fila-de-sincronizacao.sql.
+model fila_de_sincronizacao {
+  id                BigInt    @id @default(autoincrement())
+  tenant_id         BigInt
+  /// `saida.*` o RASTOR fala; `entrada.*` o RASTOR pergunta.
+  operacao          String    @db.VarChar(40)
+  /// Id do aparelho na plataforma. `-` nas de entrada, que valem para a
+  /// empresa inteira — nunca NULL: NULL nao colide com NULL num indice unico,
+  /// e a dedupe deixaria de valer justo para as linhas que mais se repetem.
+  alvo              String    @default("-") @db.VarChar(120)
+  carga             String?   @db.Text
+  /// pendente | executando | concluido | erro
+  status            String    @default("pendente") @db.VarChar(20)
+  tentativas        Int       @default(0) @db.SmallInt
+  erro              String?   @db.Text
+  /// Nulo significa "pode ir agora".
+  proxima_tentativa DateTime?
+  origem            String?   @db.VarChar(60)
+  concluido_em      DateTime?
+  created_at        DateTime
+  updated_at        DateTime
+
+  /// ATENCAO: a dedupe — UNIQUE (tenant_id, operacao, alvo) sobre as linhas
+  /// VIVAS — NAO esta declarada aqui, e o `prisma db push` nao a cria. Ela e
+  /// parcial (`WHERE status IN ('pendente','executando')`), o Prisma 5 nao
+  /// expressa isso, e sem a clausula a unicidade passaria a significar "esta
+  /// operacao so pode acontecer uma vez na historia". Vive no delta, e
+  /// `prisma/sql/repetiveis/` e quem a reaplica depois de cada push.
+  @@index([tenant_id, status, proxima_tentativa], map: "idx_fila_sinc_fila")
+  @@index([status, proxima_tentativa], map: "idx_fila_sinc_status")
+  @@map("fila_de_sincronizacao")
+}
+
+/// Ate onde cada leitura incremental ja chegou.
+///
+/// Sem isto, "reprocessar" nao tem de onde recomecar: ou se rele uma janela
+/// fixa (e se perde o que for mais antigo que ela) ou se rele tudo — 36 mil
+/// eventos por dia na frota da APOLLOSAT, medido em 27/08/2026.
+model sync_marcas {
+  tenant_id     BigInt
+  /// 'eventos', e o que vier depois.
+  recurso       String    @db.VarChar(40)
+  ate           DateTime?
+  /// O maior id ja gravado. O tempo sozinho nao basta: dois eventos no mesmo
+  /// segundo fazem um corte `>` perder o segundo deles e um `>=` traze-lo
+  /// repetido.
+  ultimo_id     BigInt?
+  atualizado_em DateTime
+
+  @@id([tenant_id, recurso])
+  @@map("sync_marcas")
+}
+
+model tracking_commands {
+  id          BigInt    @id @default(autoincrement())
+  tenant_id   BigInt
+  vehicle_id  BigInt
+  comando     String    @db.VarChar(50)
+  parametros  String?   @db.Text
+  status      String    @db.VarChar(30)
+  created_at  DateTime?
+
+  @@index([tenant_id, vehicle_id])
+  @@map("tracking_commands")
+}
+
+model tracking_devices {
+  id                  BigInt    @id @default(autoincrement())
+  tenant_id           BigInt
+  vehicle_id          BigInt?
+  device_id           BigInt?
+  platform_device_id  String?   @db.VarChar(50)
+  created_at          DateTime?
+
+  @@index([tenant_id, vehicle_id])
+  @@map("tracking_devices")
+}
+
+model tracking_accounts {
+  id          BigInt    @id @default(autoincrement())
+  tenant_id   BigInt
+  url         String?   @db.VarChar(255)
+  auth_basic  String?   @db.Text
+  versao      String?   @default("v6") @db.VarChar(10)
+  status      String    @default("ativo") @db.VarChar(20)
+  created_at  DateTime?
+  updated_at  DateTime?
+
+  @@index([tenant_id])
+  @@map("tracking_accounts")
+}
+
+// Rate limiting do login e do portal do cliente.
+//
+// Esta tabela era criada em RUNTIME por um CREATE TABLE com sintaxe MySQL
+// (crases, AUTO_INCREMENT, ENGINE=InnoDB) executado a cada verificacao. Alem
+// de nao ser portavel, DDL no caminho quente do login e um custo desnecessario.
+// Modelada aqui, passa a ser gerenciada como qualquer outra tabela.
+model rate_limits {
+  id          BigInt   @id @default(autoincrement())
+  action      String   @db.VarChar(50)
+  identifier  String   @db.VarChar(100)
+  expires_at  DateTime
+  created_at  DateTime
+
+  @@index([action, identifier], name: "idx_rate_action_id")
+  @@index([expires_at], name: "idx_rate_expires")
+  @@map("rate_limits")
+}
+
+// ────────────────────────────────────────────────────────────────
+// Tabelas que existiam no banco mas nao estavam modeladas aqui.
+//
+// O schema Prisma cobria 56 das 78 tabelas do MariaDB. Enquanto o banco era
+// criado a mao isso passava despercebido — mas ao gerar o PostgreSQL a partir
+// do schema, tudo que nao esta modelado simplesmente NAO EXISTE no destino, e
+// o codigo que as consulta por SQL cru quebra em runtime.
+//
+// As tres abaixo sao referenciadas pelo codigo. As demais ausentes sao
+// resquicio do Laravel (cache, sessions, jobs, migrations...) e nao entram.
+// ────────────────────────────────────────────────────────────────
+
+// Vinculo veiculo <-> plano. Alimenta o card "Planos + Vendidos" do dashboard.
+model plan_vehicle {
+  id          BigInt    @id @default(autoincrement())
+  tenant_id   BigInt
+  vehicle_id  BigInt
+  plan_id     BigInt
+  client_id   BigInt
+  vendedor_id BigInt?
+  created_at  DateTime?
+  updated_at  DateTime?
+
+  /// UMA PLACA, UM PLANO. Com o preco da fatura saindo daqui (26/08/2026),
+  /// duas linhas para a mesma placa virariam cobranca em dobro — e o defeito
+  /// apareceria na fatura do cliente, que e o pior lugar para descobrir.
+  /// Por (tenant_id, vehicle_id) e nao so por vehicle_id: a restricao precisa
+  /// valer DENTRO da empresa.
+  @@unique([tenant_id, vehicle_id], map: "uq_plan_vehicle_placa")
+  @@index([tenant_id])
+  @@index([vehicle_id])
+  @@index([plan_id])
+  @@index([client_id])
+  @@map("plan_vehicle")
+}
+
+// Fluxo de caixa consolidado (receitas e despesas).
+model cashflow {
+  id          BigInt    @id @default(autoincrement())
+  tenant_id   BigInt
+  tipo        String    @db.VarChar(20)
+  descricao   String    @db.VarChar(255)
+  valor       Decimal   @db.Decimal(10, 2)
+  data        DateTime  @db.Date
+  invoice_id  BigInt?
+  expense_id  BigInt?
+  created_at  DateTime?
+  updated_at  DateTime?
+
+  @@index([tenant_id])
+  @@map("cashflow")
+}
+
+// Relatorios gerados sob demanda (exportacao assincrona).
+model reports {
+  id           BigInt    @id @default(autoincrement())
+  tenant_id    BigInt
+  user_id      BigInt
+  tipo         String    @db.VarChar(50)
+  data_inicio  DateTime  @db.Date
+  data_fim     DateTime  @db.Date
+  arquivo      String?   @db.VarChar(255)
+  formato      String    @default("pdf") @db.VarChar(10)
+  status       String    @default("gerando") @db.VarChar(20)
+  created_at   DateTime?
+  updated_at   DateTime?
+
+  @@index([tenant_id])
+  @@map("reports")
+}
+
+// ═══════════════════════════════════════════════════════════════
+// NOTA FISCAL DE SERVICO (NFS-e)
+//
+// Servico OPCIONAL: nada aqui muda o comportamento de quem nao
+// contratou. Sem contrato ativo a emissao e recusada com motivo, e o
+// resto do sistema segue igual — faturar continua sendo faturar, sem
+// documento fiscal envolvido.
+// ═══════════════════════════════════════════════════════════════
+
+/// Catalogo de pacotes, mantido pela plataforma (super_admin). O preco e a
+/// franquia vivem aqui; quem contrata aponta para uma linha desta tabela.
+model fiscal_packages {
+  id              BigInt    @id @default(autoincrement())
+  nome            String    @db.VarChar(100)
+  descricao       String?   @db.VarChar(255)
+  /// Franquia mensal de notas emitidas.
+  notas_incluidas Int       @default(0)
+  valor_mensal    Decimal   @default(0) @db.Decimal(10, 2)
+  /// Preco por nota acima da franquia. NULO = pacote NAO admite excedente:
+  /// estourou a franquia, a emissao para ate trocar de pacote. E a diferenca
+  /// entre "cobra mais" e "nao deixa passar", e ela precisa ser explicita.
+  valor_excedente Decimal?  @db.Decimal(10, 2)
+  status          String    @default("ativo") @db.VarChar(20)
+  created_at      DateTime?
+  updated_at      DateTime?
+
+  @@map("fiscal_packages")
+}
+
+/// A contratacao em si, por CNPJ. Guarda o CNPJ no proprio contrato, e nao
+/// so o vinculo com a empresa: o documento que aparece na nota e o que foi
+/// contratado, e se o cadastro da empresa mudar depois, o contrato continua
+/// dizendo sob qual CNPJ o servico foi vendido.
+model fiscal_contracts {
+  id         BigInt    @id @default(autoincrement())
+  tenant_id  BigInt
+  cnpj       String    @db.VarChar(20)
+  package_id BigInt
+  status     String    @default("ativo") @db.VarChar(20)
+  inicio     DateTime  @db.Date
+  /// Vigencia aberta enquanto NULO.
+  fim        DateTime? @db.Date
+  observacao String?   @db.Text
+  created_at DateTime?
+  updated_at DateTime?
+
+  @@index([tenant_id, status])
+  @@map("fiscal_contracts")
+}
+
+/// Dados que a prefeitura exige e que nao mudam a cada nota: servico
+/// municipal, aliquota, descricao padrao. Um por empresa.
+model fiscal_settings {
+  id                     BigInt    @id @default(autoincrement())
+  tenant_id              BigInt    @unique
+  /// Por onde a nota sai: "asaas" ou "captureservices". A franquia do pacote
+  /// e a mesma nos dois — o provedor troca o transporte, nao a regra de
+  /// quantas notas cabem no mes.
+  provider               String    @default("asaas") @db.VarChar(30)
+  /// Quando a prefeitura publica lista de servicos, manda-se o ID; quando
+  /// nao publica, o codigo. O nome vai sempre.
+  municipal_service_id   String?   @db.VarChar(60)
+  municipal_service_code String?   @db.VarChar(60)
+  municipal_service_name String?   @db.VarChar(255)
+  descricao_servico      String?   @db.Text
+  aliquota_iss           Decimal   @default(0) @db.Decimal(5, 2)
+  iss_retido             Int       @default(0) @db.SmallInt
+  deducoes               Decimal   @default(0) @db.Decimal(10, 2)
+  observacoes            String?   @db.Text
+  /// Dias entre o pedido e a data de competencia da nota (0 = hoje).
+  dias_para_emitir       Int       @default(0)
+
+  // ── Campos exigidos pelo CaptureServices ────────────────────
+  // O Asaas resolve prestador e tributos a partir da conta; o
+  // CaptureServices exige tudo em cada chamada (sIM, sTributacaoRPS, os
+  // quatro tributos federais). Ficam aqui, e nao no codigo, porque variam
+  // por prefeitura e por regime tributario do emitente.
+
+  /// Inscricao municipal do emitente (sIM).
+  inscricao_municipal    String?   @db.VarChar(30)
+  /// Codigo de tributacao do RPS (sTributacaoRPS). "T" = tributado no municipio.
+  tributacao_rps         String    @default("T") @db.VarChar(10)
+  aliquota_pis           Decimal   @default(0) @db.Decimal(5, 2)
+  aliquota_cofins        Decimal   @default(0) @db.Decimal(5, 2)
+  aliquota_csll          Decimal   @default(0) @db.Decimal(5, 2)
+  aliquota_ir            Decimal   @default(0) @db.Decimal(5, 2)
+  /// Reforma tributaria (sIBS/sCBS). So vao para o provedor no layout 2026.
+  aliquota_ibs           Decimal   @default(0) @db.Decimal(5, 2)
+  aliquota_cbs           Decimal   @default(0) @db.Decimal(5, 2)
+  /// 1 = usa a operacao eNFSe2026 (com IBS/CBS) em vez de eNFSe.
+  layout_2026            Int       @default(0) @db.SmallInt
+  /// Copia da nota emitida (sEmail). Vazio manda para o e-mail do cliente.
+  email_notificacao      String?   @db.VarChar(255)
+
+  created_at             DateTime?
+  updated_at             DateTime?
+
+  @@map("fiscal_settings")
+}
+
+/// Cada nota pedida, com o que voltou do provedor. Existe mesmo quando a
+/// emissao falha: sem esse rastro nao ha como responder "a nota daquela
+/// fatura saiu?" sem ir consultar a prefeitura uma por uma.
+model fiscal_notes {
+  id                   BigInt    @id @default(autoincrement())
+  tenant_id            BigInt
+  client_id            BigInt?
+  invoice_id           BigInt?
+  provider             String    @default("asaas") @db.VarChar(30)
+  provider_id          String?   @db.VarChar(100)
+  /// Status do provedor: SCHEDULED, SYNCHRONIZED, AUTHORIZED,
+  /// PROCESSING_CANCELLATION, CANCELED, CANCELLATION_DENIED, ERROR.
+  status               String    @default("pendente") @db.VarChar(30)
+  status_descricao     String?   @db.Text
+  numero               String?   @db.VarChar(60)
+  rps_serie            String?   @db.VarChar(20)
+  rps_numero           String?   @db.VarChar(60)
+  codigo_verificacao   String?   @db.VarChar(100)
+  valor                Decimal   @default(0) @db.Decimal(10, 2)
+  deducoes             Decimal   @default(0) @db.Decimal(10, 2)
+  descricao_servico    String?   @db.Text
+  competencia          DateTime? @db.Date
+  pdf_url              String?   @db.VarChar(500)
+  xml_url              String?   @db.VarChar(500)
+  erro                 String?   @db.Text
+  /// 1 quando a nota passou da franquia do pacote — e o que permite cobrar
+  /// o excedente depois sem recontar tudo.
+  excedente            Int       @default(0) @db.SmallInt
+  /// Competencia usada para a contagem da franquia (YYYY-MM). Fica gravada
+  /// porque o mes da contagem e o do PEDIDO, e a data de competencia pode
+  /// ser futura.
+  periodo              String    @db.VarChar(7)
+  motivo_cancelamento  String?   @db.Text
+  cancelada_em         DateTime?
+  created_at           DateTime?
+  updated_at           DateTime?
+
+  @@unique([provider, provider_id], name: "uniq_provider_nota", map: "uniq_provider_nota")
+  @@index([tenant_id, status])
+  @@index([tenant_id, periodo])
+  @@index([tenant_id, invoice_id])
+  @@map("fiscal_notes")
+}
+
+/// Por que um registro foi inativado, excluido ou reativado.
+/// O painel sempre exigiu esse motivo e ate 19/08/2026 o descartava em ~24
+/// telas. Ver middleware/motivo-da-acao.ts e
+/// prisma/sql/2026-08-19-motivo-de-acao.sql.
+model motivos_de_acao {
+  id             BigInt    @id @default(autoincrement())
+  tenant_id      BigInt?
+  usuario_id     BigInt?
+  entidade       String    @db.VarChar(60)
+  registro_id    String    @db.VarChar(40)
+  acao           String    @db.VarChar(20)
+  motivo_tipo    String?   @db.VarChar(60)
+  motivo_detalhe String?   @db.Text
+  created_at     DateTime?
+
+  @@index([tenant_id, entidade, registro_id], map: "idx_motivos_entidade")
+  @@index([tenant_id, created_at], map: "idx_motivos_data")
+  @@map("motivos_de_acao")
+}
+
+/// Quem fez o que, e quando — uma linha por acao que mudou estado.
+///
+/// `motivos_de_acao` (acima) responde SO por inativar, excluir e reativar, e
+/// so quando a tela mandou o motivo. Alterar preco, trocar credencial de
+/// gateway, dar baixa em fatura, eliminar titular pela LGPD ou disparar
+/// WhatsApp para a base inteira nao deixavam rastro nenhum no banco.
+///
+/// A decisao que define a tabela: `campos` guarda os NOMES dos campos que a
+/// requisicao trouxe, nunca o conteudo. Copiar o corpo poria credencial em
+/// texto puro numa tabela que a tela mostra, e deixaria o CPF de um titular
+/// eliminado vivo aqui depois de a empresa responder que apagou. O custo
+/// aceito e que a trilha nao diz o valor ANTERIOR.
+///
+/// Ver middleware/trilha-de-auditoria.ts.
+model trilha_de_auditoria {
+  id           BigInt   @id @default(autoincrement())
+  /// Nulo em rota publica (login, webhook, assinatura de contrato pelo link).
+  tenant_id    BigInt?
+  usuario_id   BigInt?
+  /// Congelado no momento da acao: o usuario pode ser renomeado ou desligado
+  /// depois, e a trilha tem de continuar dizendo quem era naquele dia.
+  usuario_nome String?  @db.VarChar(120)
+  perfil       String?  @db.VarChar(30)
+  metodo       String   @db.VarChar(10)
+  rota         String   @db.VarChar(200)
+  entidade     String   @db.VarChar(60)
+  registro_id  String?  @db.VarChar(40)
+  acao         String   @db.VarChar(40)
+  /// Nomes dos campos enviados, separados por virgula. NUNCA os valores.
+  campos       String?  @db.Text
+  /// Frase curta que so o modulo sabe escrever ("412 destinatarios"). Ver
+  /// `anotarNaTrilha`.
+  resumo       String?  @db.VarChar(200)
+  /// Sucesso, ou a recusa (401/403) que e evento de seguranca.
+  status_http  Int
+  ip           String?  @db.VarChar(45)
+  criado_em    DateTime
+
+  @@index([tenant_id, criado_em], map: "idx_trilha_data")
+  @@index([tenant_id, entidade, registro_id], map: "idx_trilha_registro")
+  @@index([tenant_id, usuario_id, criado_em], map: "idx_trilha_usuario")
+  @@map("trilha_de_auditoria")
+}
+
+/// Uma linha por rodada de job do agendador.
+///
+/// Existe porque o estado do agendador vivia SO na memoria do processo: depois
+/// de qualquer restart, `GET /automations/workers` dizia "nunca rodou" para os
+/// jobs diarios, e a tela de Sincronizacao mostrava isso. Em 21/08/2026 o
+/// sistema tinha sincronizado as 04:00 e a tela afirmava o contrario — a pior
+/// especie de defeito cosmetico, porque leva a concluir que o sistema parou.
+///
+/// Serve tambem para o `diaAtendido`: sem persistir, um restart entre 04:00 e
+/// 04:55 (a janela diaria) faria o job diario rodar DE NOVO. Para a
+/// `regua-cobranca` isso e a leva inteira de cobrancas saindo duas vezes.
+model job_runs {
+  id            BigInt    @id @default(autoincrement())
+  nome          String    @db.VarChar(60)
+  /// Dia civil local que esta rodada atendeu, `YYYY-MM-DD`. Nulo em job de intervalo.
+  dia_atendido  String?   @db.VarChar(10)
+  iniciado_em   DateTime
+  concluido_em  DateTime
+  ok            Boolean
+  /// Resumo do retorno, em JSON. Cortado: o que interessa e o numero, nao o dump.
+  resultado     String?   @db.Text
+  erro          String?   @db.Text
+
+  @@index([nome, concluido_em])
+  @@map("job_runs")
+}
+
+/// O QUE O SISTEMA FEZ PARA FORA, POR CONTA DA EMPRESA.
+///
+/// ─── A cegueira que isto fecha (incidente de 01/09/2026) ──────────────
+/// Entre 30/08 e 01/09 o RASTOR emitiu 32 cobrancas reais no Asaas e disparou
+/// 24 e-mails para clientes de uma empresa de verdade, sobre um preco que um
+/// script de simulacao tinha inventado. Levou TRES DIAS para alguem perceber,
+/// e quem percebeu foi a propria empresa — que, sem reconhecer o sistema,
+/// avisou a base de que a cobranca era golpe.
+///
+/// O dado nao estava escondido: estava em `logger.info({evento:
+/// 'cobrancas_emitidas'})`, que vive no log do container e some no primeiro
+/// `docker compose down -v`. Nenhuma TABELA registrava o ato.
+///
+/// A trilha de auditoria nao alcanca isto, e nao e falha dela: ela e um
+/// middleware de HTTP, e worker nao faz requisicao. Ela responde "quem alterou
+/// este cadastro"; esta tabela responde **"o que o sistema fez sozinho"**.
+///
+/// ─── A decisao que define esta tabela: aponta, nunca copia ────────────
+/// Guarda o TIPO do ato, para QUEM (por id), quanto em dinheiro, quem
+/// ordenou e se deu certo. Nunca o conteudo: nao ha texto de mensagem, nao ha
+/// e-mail de destino, nao ha telefone. Mesma regra da trilha de auditoria, e
+/// pelos mesmos dois motivos — nao virar a maior brecha do sistema, e nao
+/// sobreviver ao CPF de um titular que a LGPD mandou eliminar.
+///
+/// O custo, dito na cara: para ver o texto do que saiu, vai-se a tabela do
+/// modulo (`whatsapp_history`, `payments`, `dunning_executions`). Esta aqui da
+/// a LINHA DO TEMPO cruzada, que e o que nao existia em lugar nenhum.
+///
+/// `resumo` e frase curta e tambem nao carrega destino: diz "e-mail +
+/// whatsapp", nunca o endereco. Ver `observabilidade/atos.ts`.
+model atos_do_sistema {
+  id          BigInt   @id @default(autoincrement())
+  tenant_id   BigInt
+  /// Do catalogo fechado em `observabilidade/atos.ts`. Texto livre aqui faria
+  /// a contagem por tipo depender de quem digitou.
+  ato         String   @db.VarChar(40)
+  /// A tabela do alvo (`invoices`, `clients`, ...) e o id dentro dela.
+  entidade    String?  @db.VarChar(40)
+  registro_id String?  @db.VarChar(40)
+  /// Quem sofreu o ato. Separado de `registro_id` porque a pergunta mais cara
+  /// e "o que este sistema fez com ESTE cliente", e o alvo direto nem sempre e
+  /// ele (uma fatura, uma ordem de servico).
+  cliente_id  BigInt?
+  /// Quanto de dinheiro o ato move. Nulo quando nao move.
+  valor       Decimal? @db.Decimal(12, 2)
+  /// `worker:emissao-das-recorrentes` ou `usuario` — QUEM mandou fazer.
+  ///
+  /// E o campo que separa "uma pessoa clicou" de "a maquina decidiu sozinha",
+  /// que era exatamente a diferenca invisivel no incidente: as 32 cobrancas
+  /// sairam de uma rodada diaria, sem ninguem ter pedido naquele dia.
+  ordenante   String   @db.VarChar(60)
+  usuario_id  BigInt?
+  ok          Boolean
+  /// Frase curta, NUNCA conteudo nem destino.
+  resumo      String?  @db.VarChar(200)
+  criado_em   DateTime
+
+  @@index([tenant_id, criado_em], map: "idx_atos_data")
+  @@index([tenant_id, ato, criado_em], map: "idx_atos_tipo")
+  @@index([tenant_id, cliente_id, criado_em], map: "idx_atos_cliente")
+  @@map("atos_do_sistema")
+}
+
+// ============================================================
+// REAJUSTE ANUAL (clausula 12.3 do contrato)
+// ============================================================
+
+/// A variacao mensal de um indice economico.
+///
+/// SEM `tenant_id` de proposito: o IPCA e nacional. Uma copia por empresa
+/// permitiria que duas empresas discordassem sobre quanto o IPCA variou em
+/// marco, e o indice deixaria de ser o que o contrato promete — "indice
+/// oficial" — para virar opiniao de quem digitou.
+model indices_economicos {
+  id           BigInt    @id @default(autoincrement())
+  /// `ipca` hoje. A coluna existe porque a clausula 12.3 preve substituicao
+  /// ("ou, na sua extincao, por indice oficial que o substitua").
+  indice       String    @db.VarChar(20)
+  /// Primeiro dia do mes de competencia. Dia fixo em 1 para o mes ser chave.
+  competencia  DateTime  @db.Date
+  /// Variacao do MES, em pontos percentuais. 0.44 significa 0,44%.
+  /// Pode ser negativa: deflacao existe, e o contrato nao a exclui.
+  variacao_pct Decimal   @db.Decimal(8, 4)
+  fonte        String?   @db.VarChar(255)
+  created_at   DateTime?
+  updated_at   DateTime?
+
+  @@unique([indice, competencia], map: "uk_indice_competencia")
+  @@map("indices_economicos")
+}
+
+/// Um reajuste APLICADO a uma placa.
+///
+/// E historico, e nao configuracao: cada linha guarda de quanto para quanto, em
+/// que data, por qual fator e com base em que janela. Aumento de preco e
+/// exatamente o que o cliente contesta, e "o sistema calculou" nao e resposta —
+/// tem de dar para refazer a conta anos depois.
+///
+/// O valor VIGENTE de uma placa e o `valor_novo` do reajuste mais recente dela.
+/// Guardar o valor final, e nao so o fator, evita que a fatura dependa de
+/// remultiplicar N fatores toda vez — e de o resultado mudar por arredondamento
+/// conforme a ordem.
+model reajustes {
+  id             BigInt    @id @default(autoincrement())
+  tenant_id      BigInt
+  vehicle_id     BigInt
+  /// O aniversario que este reajuste atende — a data em que ele passou a valer.
+  vigencia       DateTime  @db.Date
+  /// Janela do indice usada, para a conta ser refazivel.
+  janela_inicio  DateTime  @db.Date
+  janela_fim     DateTime  @db.Date
+  indice         String    @db.VarChar(20)
+  /// Acumulado da janela, em pontos percentuais.
+  variacao_pct   Decimal   @db.Decimal(8, 4)
+  valor_anterior Decimal   @db.Decimal(10, 2)
+  valor_novo     Decimal   @db.Decimal(10, 2)
+  usuario_id     BigInt?
+  observacao     String?   @db.Text
+  created_at     DateTime?
+
+  /// Um reajuste por placa por aniversario. Aplicar duas vezes o mesmo
+  /// aniversario dobraria o aumento, e o cliente pagaria por um erro de clique.
+  @@unique([tenant_id, vehicle_id, vigencia], map: "uk_reajuste_placa_vigencia")
+  @@index([tenant_id, vehicle_id])
+  @@map("reajustes")
+}
+
+/// A medicao periodica do tamanho do cadastro de cada empresa.
+///
+/// Existe porque estado nao guarda o que existia ontem: em 03/09/2026 a empresa
+/// 2 passou de 403 veiculos a ZERO e as 16 verificacoes do vigia ficaram
+/// verdes, porque o estado resultante era coerente — os rastreadores voltaram
+/// ao estoque junto, entao nao havia nenhum instalado sem veiculo. A unica
+/// pista era o VOLUME, e volume exige ter medido antes.
+///
+/// Sem chave estrangeira para `tenants` de proposito: a serie e o registro de
+/// que a empresa TINHA aquele tamanho, e apagar a empresa nao pode apagar a
+/// prova de quanto ela tinha.
+model censo_de_cadastro {
+  id         BigInt   @id @default(autoincrement())
+  tenant_id  BigInt
+  /// 'vehicles', 'clients', 'devices' — o codigo decide o que vale medir.
+  entidade   String   @db.VarChar(40)
+  quantidade Int
+  medido_em  DateTime @db.Timestamp(3)
+
+  @@index([tenant_id, entidade, medido_em], map: "censo_de_cadastro_busca_idx")
+  @@map("censo_de_cadastro")
+}

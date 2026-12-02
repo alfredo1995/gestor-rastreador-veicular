@@ -1,0 +1,3691 @@
+/* ============================================
+   RASTOR - Cupertino Design System (iOS-like)
+   ============================================ */
+
+:root {
+  /* O TEMA PADRAO DO PAINEL E O CLARO, por decisao do dono em 07/10/2026 —
+   * ele NAO segue mais o sistema operacional.
+   *
+   * Antes seguia (`color-scheme: light dark` + `@media prefers-color-scheme:
+   * dark`), e o prejuizo era que a MESMA tela aparecia diferente para cada
+   * pessoa sem ninguem ter escolhido nada: quem julgava uma tela na maquina
+   * em escuro via caixa branca onde o outro via cartao cinza, print de
+   * entrega saia no tema que o SO da hora decidia, e o video do sistema
+   * gravou inteiro escuro em 07/10 por esse motivo. Tema que muda sozinho
+   * tambem esconde defeito: token esquecido no bloco escuro so aparece para
+   * quem esta no escuro.
+   *
+   * `light` (sem `dark`) e o que faz os controles desenhados pelo NAVEGADOR —
+   * a lista que abre num `select`, as barras de rolagem, os seletores de data
+   * — virem claros junto. Com `light dark` eles seguiam o SO e descolavam da
+   * pagina: a lista de "itens por pagina" vinha com fundo branco herdando a
+   * cor de texto do tema escuro, e so a linha selecionada era legivel.
+   *
+   * A paleta escura continua definida logo abaixo, atras de
+   * `[data-tema="escuro"]`: nada a liga hoje (nao existe seletor de tema na
+   * interface), e ela fica de pe para quando existir. */
+  color-scheme: light;
+
+  /* Colors - Light */
+  --color-bg: #f2f2f7;
+  --color-surface: #ffffff;
+  --color-surface-secondary: #f9f9fb;
+  --color-surface-tertiary: #efeff4;
+  --color-border: rgba(60, 60, 67, 0.12);
+  --color-border-strong: rgba(60, 60, 67, 0.2);
+  --color-separator: rgba(60, 60, 67, 0.08);
+
+  /* Text */
+  --color-text-primary: #1c1c1e;
+  --color-text-secondary: #8e8e93;
+  --color-text-tertiary: #aeaeb2;
+  --color-text-placeholder: #c7c7cc;
+
+  /* System Colors (iOS) */
+  --color-blue: #007aff;
+  --color-blue-hover: #0066d6;
+  --color-green: #34c759;
+  --color-red: #ff3b30;
+  --color-orange: #ff9500;
+  --color-yellow: #ffcc00;
+  /* O amarelo do sistema e para PREENCHER, nao para escrever: #ffcc00 sobre
+     fundo claro tem contraste de 1,7:1 e some. Toda vez que o amarelo for a
+     cor da LETRA (o chip de prioridade "alta", por exemplo), use este ambar —
+     mesma familia, legivel. No tema escuro ele volta a ser amarelo vivo, onde
+     o problema de contraste e o contrario. */
+  --color-yellow-texto: #9a7b00;
+  --color-purple: #af52de;
+  --color-teal: #5ac8fa;
+  --color-pink: #ff2d55;
+  --color-indigo: #5856d6;
+
+  /* ------------------------------------------------------------------
+     APELIDOS — nomes que as telas usam e que nunca existiram aqui.
+
+     Medido em 01/10/2026: 14 variaveis eram escritas como
+     `var(--color-bg-elevated, #fff)` em 30 arquivos e NENHUMA estava
+     definida. Isso nao da erro nenhum: o navegador pinta o fallback, que
+     e sempre a cor do tema CLARO. No tema escuro os seis indicadores de
+     Fechamentos apareciam como caixas BRANCAS sobre fundo preto, e o
+     mesmo acontecia em Dashboard, Contratos, Regua, Agenda, Leads, NPS,
+     SMS, Indicacoes e no proprio CrudPage.
+
+     Definir aqui conserta os 30 arquivos de uma vez. Como o valor e uma
+     indirecao (`var(--color-surface)`), o bloco de tema escuro abaixo
+     continua sendo o unico lugar que decide a cor — nao ha copia a
+     manter em dia. Ver memoria `configuracao-que-nao-faz-nada`.
+     ------------------------------------------------------------------ */
+  --color-bg-elevated: var(--color-surface);
+  --color-surface-primary: var(--color-surface);
+  --color-bg-secondary: var(--color-surface-secondary);
+  --color-bg-tertiary: var(--color-surface-tertiary);
+  --color-fill-secondary: var(--color-surface-secondary);
+  --color-text: var(--color-text-primary);
+  --color-gray: var(--color-text-secondary);
+  --ios-gray: var(--color-text-secondary);
+  --color-success: var(--color-green);
+  --color-danger: var(--color-red);
+  --color-cyan: #32ade6;
+  --color-green-bg: rgba(52, 199, 89, 0.14);
+  --color-red-bg: rgba(255, 59, 48, 0.12);
+  --color-red-light: rgba(255, 59, 48, 0.12);
+
+  /* Sidebar */
+  --sidebar-width: 260px;
+  /* O menu recolhido media 72px pelo FALLBACK: a variavel nunca existiu, e as
+     duas regras (largura do menu e margem do conteudo) so concordavam por
+     repetirem o mesmo numero. Mudar uma e esquecer a outra deixaria o
+     conteudo por cima do menu. */
+  --sidebar-width-compact: 72px;
+  --sidebar-bg: rgba(255, 255, 255, 0.72);
+  --sidebar-active: rgba(0, 122, 255, 0.12);
+
+  /* Topbar */
+  --topbar-height: 52px;
+  --topbar-bg: rgba(255, 255, 255, 0.72);
+
+  /* Radius */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-full: 9999px;
+
+  /* Shadows */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.06);
+  --shadow-lg: 0 4px 16px rgba(0, 0, 0, 0.08);
+  --shadow-card: 0 0.5px 0 0 rgba(0, 0, 0, 0.05), 0 1px 3px rgba(0, 0, 0, 0.06);
+
+  /* Transitions */
+  --transition-fast: 0.15s ease;
+  --transition-normal: 0.25s ease;
+  --transition-spring: 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+
+  /* Font */
+  --font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'SF Mono', 'Fira Code', 'Cascadia Code', monospace;
+}
+
+/* Tema escuro — SO com `<html data-tema="escuro">`.
+ *
+ * Nao e mais `@media (prefers-color-scheme: dark)`: o padrao do painel e o
+ * claro (ver o comentario do `color-scheme` acima). Nenhuma tela escreve este
+ * atributo hoje, entao este bloco esta dormindo de proposito — apagar a
+ * paleta custaria reconstrui-la, e manter os tokens NOS DOIS lugares e o que
+ * a guarda `npm run conferir:tokens` cobra.
+ *
+ * O seletor aqui ja E o `:root` — antes havia um `:root` aninhado dentro do
+ * `@media`, e repeti-lo agora criaria uma regra que nunca casa. */
+:root[data-tema="escuro"] {
+  color-scheme: dark;
+  --color-bg: #000000;
+  --color-surface: #1c1c1e;
+  --color-surface-secondary: #2c2c2e;
+  --color-surface-tertiary: #3a3a3c;
+  --color-border: rgba(255, 255, 255, 0.1);
+  --color-border-strong: rgba(255, 255, 255, 0.18);
+  --color-separator: rgba(255, 255, 255, 0.06);
+  --color-text-primary: #ffffff;
+  --color-text-secondary: #8e8e93;
+  --color-text-tertiary: #636366;
+  --color-text-placeholder: #48484a;
+  /* No escuro o ambar do tema claro fica ilegivel pelo outro lado: aqui o
+     amarelo de escrever e o amarelo vivo. Definido NOS DOIS lugares de
+     proposito — token que so existe num deles pinta a tela errada e o build
+     nao reclama (ver memory/var-css-inexistente-pinta-o-tema-claro). */
+  --color-yellow-texto: #ffd60a;
+  --sidebar-bg: rgba(28, 28, 30, 0.72);
+  --sidebar-active: rgba(0, 122, 255, 0.2);
+  --topbar-bg: rgba(28, 28, 30, 0.72);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.2);
+  --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.3);
+  --shadow-lg: 0 4px 16px rgba(0, 0, 0, 0.4);
+  --shadow-card: 0 0.5px 0 0 rgba(255,255,255,0.04), 0 1px 3px rgba(0,0,0,0.3);
+}
+
+/* ============================================
+   Reset & Base
+   ============================================ */
+*, *::before, *::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  font-family: var(--font-family);
+  background: var(--color-bg);
+  color: var(--color-text-primary);
+  line-height: 1.47;
+  letter-spacing: -0.01em;
+}
+
+a { color: var(--color-blue); text-decoration: none; }
+a:hover { color: var(--color-blue-hover); }
+
+/* BOTAO NASCE CENTRALIZADO (pedido do dono, 02/10/2026: "padronizar para que
+   todos os botoes do Rastor fique centralizado").
+   Antes cada botao decidia sozinho: `<button>` cru centraliza o TEXTO mas
+   alinha o emoji pelo baseline (o icone sobe meio ponto em relacao a palavra),
+   e botao com `display:flex` sem `justify-content` cola o conteudo na esquerda
+   — dois botoes de mesma largura, lado a lado, com o rotulo em posicoes
+   diferentes. Caixa flex centrada nos dois eixos resolve os dois casos de uma
+   vez, para os 411 botoes do painel e para todo botao novo.
+   E regra de ELEMENTO (especificidade 0,0,1) de proposito: qualquer botao que
+   declare o proprio alinhamento — por classe (`.app-sidebar-section-title`,
+   que mantem o titulo a esquerda e o chevron a direita) ou por estilo inline —
+   continua mandando, sem precisar de `!important` nem de excecao aqui. */
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+/* ============================================
+   iOS Typography
+   ============================================ */
+.text-large-title { font-size: 34px; font-weight: 700; letter-spacing: 0.37px; line-height: 1.2; }
+.text-title-1 { font-size: 28px; font-weight: 700; letter-spacing: 0.36px; line-height: 1.2; }
+.text-title-2 { font-size: 22px; font-weight: 700; letter-spacing: 0.35px; line-height: 1.27; }
+.text-title-3 { font-size: 20px; font-weight: 600; letter-spacing: 0.38px; line-height: 1.3; }
+.text-headline { font-size: 17px; font-weight: 600; letter-spacing: -0.41px; line-height: 1.3; }
+.text-body { font-size: 17px; font-weight: 400; letter-spacing: -0.41px; line-height: 1.47; }
+.text-callout { font-size: 16px; font-weight: 400; letter-spacing: -0.32px; line-height: 1.38; }
+.text-subhead { font-size: 15px; font-weight: 400; letter-spacing: -0.24px; line-height: 1.33; }
+.text-footnote { font-size: 13px; font-weight: 400; letter-spacing: -0.08px; line-height: 1.38; }
+.text-caption { font-size: 12px; font-weight: 400; letter-spacing: 0; line-height: 1.33; }
+.text-caption-2 { font-size: 11px; font-weight: 400; letter-spacing: 0.07px; line-height: 1.18; }
+
+/* ============================================
+   iOS Card
+   ============================================ */
+.ios-card {
+  background: var(--color-surface);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+
+.ios-card-header {
+  padding: 16px 20px 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.ios-card-header h3 {
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--color-text-secondary);
+}
+
+.ios-card-body {
+  padding: 8px 20px 16px;
+}
+
+/* ============================================
+   iOS List (Grouped TableView style)
+   ============================================ */
+.ios-list {
+  background: var(--color-surface);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+
+.ios-list-header {
+  padding: 24px 20px 6px;
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--color-text-secondary);
+}
+
+.ios-list-item {
+  display: flex;
+  align-items: center;
+  padding: 11px 20px;
+  gap: 12px;
+  cursor: pointer;
+  transition: background var(--transition-fast);
+  position: relative;
+  min-height: 44px;
+}
+
+.ios-list-item:hover {
+  background: var(--color-surface-secondary);
+}
+
+.ios-list-item:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 52px;
+  right: 0;
+  height: 0.5px;
+  background: var(--color-separator);
+}
+
+.ios-list-item-icon {
+  width: 29px;
+  height: 29px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  color: white;
+  flex-shrink: 0;
+}
+
+.ios-list-item-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.ios-list-item-title {
+  font-size: 17px;
+  font-weight: 400;
+  letter-spacing: -0.41px;
+  color: var(--color-text-primary);
+}
+
+.ios-list-item-subtitle {
+  font-size: 15px;
+  color: var(--color-text-secondary);
+  margin-top: 1px;
+}
+
+.ios-list-item-value {
+  font-size: 17px;
+  color: var(--color-text-secondary);
+  flex-shrink: 0;
+}
+
+.ios-list-item-chevron {
+  color: var(--color-text-tertiary);
+  font-size: 14px;
+  flex-shrink: 0;
+  margin-left: 4px;
+}
+
+/* ============================================
+   iOS Button
+   ============================================ */
+/* O TAMANHO DE TODO BOTAO DO SISTEMA mora nestas tres variaveis.
+ *
+ * Decisao do dono em 02/10/2026, em cima de um print de Indicacoes: "quero
+ * todos os botoes com esse tamanho". O tamanho do print e o do `AcaoBtn` — a
+ * pilula fina de 32px que nasceu no cartao de Indicacoes e que ele ja tinha
+ * aprovado no celular contra o quadrinho de 30x30 so com emoji.
+ *
+ * Antes disto o painel tinha botao de 17px de corpo e 36px de altura no CSS,
+ * de 11 a 16px em 66 botoes com estilo proprio na tela, e a pilula de 11,5px
+ * nos cartoes — tres tamanhos diferentes para a mesma coisa, e o olho via a
+ * diferenca lado a lado (um "Salvar" do modal com o dobro do corpo do
+ * "Creditar" do cartao atras dele).
+ *
+ * Esta variavel e o unico lugar para mudar: quem escrever `fontSize` ou
+ * `padding` dentro do `style=` de um botao volta a quebrar o padrao, e e por
+ * isso que a vistoria (`npm run vistoria:ui`, criterio `botao`) reprova a tela
+ * que fizer isso. */
+:root {
+  --btn-altura: 32px;
+  --btn-corpo: 11.5px;
+  --btn-raio: 9px;
+}
+
+.ios-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  /* 7px em cima e embaixo sao os do `AcaoBtn`, medidos para dar 32px com o
+   * corpo de 11,5px. Os 12px laterais NAO sao os 6px dele: la o botao e um
+   * quarto de cartao e cada pixel lateral tirava letra do rotulo
+   * ("Qualifi..."); aqui o botao e livre e com 6px o texto encosta na borda. */
+  padding: 7px 12px;
+  border: none;
+  border-radius: var(--btn-raio);
+  font-family: var(--font-family);
+  font-size: var(--btn-corpo);
+  font-weight: 600;
+  /* Os -0.41px vinham do corpo de 17px (a tabela da Apple e por tamanho). A
+   * 11,5px eles colam as letras; o `AcaoBtn` nunca teve, e e por ele que o
+   * padrao se mede. */
+  letter-spacing: normal;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  white-space: nowrap;
+  /* `min-height`, e nao `height`: ha botao de DUAS linhas (o "Inativar" com a
+   * explicacao embaixo, em Veiculos) que precisa crescer. Travar a altura
+   * cortaria a segunda linha sem erro nenhum. */
+  min-height: var(--btn-altura);
+}
+
+.ios-btn:active:not(:disabled) {
+  transform: scale(0.97);
+  opacity: 0.7;
+}
+
+/* Botao desligado precisa PARECER desligado. Sem isto o `disabled` so tirava a
+ * acao: a cor continuava cheia e o cursor virava mao, entao "Salvar 0
+ * veiculo(s)" ou "Inativar" sem motivo escolhido convidavam ao clique e nao
+ * respondiam — o que se le como sistema travado, nao como campo faltando.
+ * Vale para todo `.ios-btn` porque o problema nunca foi de uma tela so. */
+.ios-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.ios-btn-primary {
+  background: var(--color-blue);
+  color: white;
+}
+
+.ios-btn-primary:hover { background: var(--color-blue-hover); }
+
+.ios-btn-secondary {
+  background: rgba(0, 122, 255, 0.12);
+  color: var(--color-blue);
+}
+
+.ios-btn-destructive {
+  background: rgba(255, 59, 48, 0.12);
+  color: var(--color-red);
+}
+
+/* Verde de ACAO, nao de estado. A unica coisa verde que existia era o badge
+ * (`ios-badge-green`, estado "concluida") — entao "Iniciar" na Agenda saia
+ * azul, igual a "Ver" e "OS" ao lado, e o tecnico tinha tres pilulas da mesma
+ * cor para distinguir "abrir em leitura" de "comecar a visita". Mesma familia
+ * tintada de `-secondary` e `-destructive`: o que muda e so o matiz. */
+.ios-btn-success {
+  background: rgba(52, 199, 89, 0.14);
+  color: var(--color-green);
+}
+
+/* `ios-btn-danger` nao existia e era usado em Automacoes: a classe sem regra
+ * nao da erro nenhum, o botao so saia transparente com texto escuro no lugar
+ * do vermelho. Virou apelido de `destructive` em vez de ser apagado da tela
+ * porque o nome e o que a pessoa tenta escrever primeiro. */
+.ios-btn-danger {
+  background: rgba(255, 59, 48, 0.12);
+  color: var(--color-red);
+}
+
+.ios-btn-plain {
+  background: none;
+  color: var(--color-blue);
+}
+
+/* `-lg` e `-sm` NAO mudam mais o tamanho: o tamanho e um so (decisao de
+ * 02/10/2026). O que sobra de cada um e o que nunca foi tamanho — `-lg` ocupa
+ * a linha inteira (e o botao de entrar do Login), `-sm` nao faz mais nada.
+ * Ficam declarados, e nao apagados das 76 telas, porque remover a classe de
+ * cada uma e muito mais superficie de erro do que esvazia-la aqui. */
+.ios-btn-lg {
+  width: 100%;
+}
+
+.ios-btn-sm {
+  /* igual ao padrao, de proposito */
+}
+
+/* CHIP CLICAVEL — a pilula que responde ao clique.
+ *
+ * Nao e um `.ios-btn` encolhido: e a mesma pilula de `StatusPill` e dos chips
+ * de servico e placa (2px/10px, raio 999, corpo 11px), que por acaso leva a
+ * algum lugar. O caso que a criou e a data no pe do resultado de BUSCA da
+ * Agenda: clicar nela abre AQUELE dia, e ela precisa ter o tamanho dos chips
+ * ao lado, nao os 32px de um botao de acao.
+ *
+ * Existe aqui, e nao no `style=` da tela, porque `padding` e `fontSize`
+ * escritos dentro de um `<button>` sao exatamente o que a vistoria reprova
+ * (`npm run vistoria:ui`, criterio `botao`) — e com razao: foi assim que a
+ * mesma acao ganhou tres tamanhos diferentes antes de 02/10/2026. A regra do
+ * tamanho unico nao some; ela ganha um segundo tamanho DECLARADO, com nome,
+ * em vez de um tamanho avulso por tela.
+ *
+ * Cor nao vem daqui de proposito: quem usa escolhe `background`/`color` no
+ * `style=`, como os chips vizinhos ja fazem (a vistoria nao mede cor, mede
+ * tamanho).
+ *
+ * E NAO declara `line-height`: `<button>` nasce com `normal` na folha do
+ * navegador, que e o que o chip tinha no `style=` inline. Escrever 1.47 (o do
+ * `body`) aqui engordaria o chip em 3px — um "so mudei de lugar" que muda a
+ * tela. O `font-family` e o unico acerto deliberado: sem ele o botao usava a
+ * fonte do NAVEGADOR, ao lado de pilulas na fonte do painel. */
+.ios-chip-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 10px;
+  border: 1px solid var(--color-separator);
+  border-radius: 999px;
+  font-family: var(--font-family);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all var(--transition-fast);
+}
+
+.ios-chip-btn:active {
+  transform: scale(0.97);
+  opacity: 0.7;
+}
+
+/* ============================================
+   iOS Input
+   ============================================ */
+.ios-input-group {
+  margin-bottom: 0;
+}
+
+.ios-input-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 6px;
+  padding-left: 4px;
+}
+
+.ios-input {
+  width: 100%;
+  padding: 11px 16px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  font-family: var(--font-family);
+  font-size: 17px;
+  color: var(--color-text-primary);
+  transition: border-color var(--transition-fast);
+  outline: none;
+  letter-spacing: -0.41px;
+}
+
+.ios-input:focus {
+  border-color: var(--color-blue);
+  box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.12);
+}
+
+.ios-input::placeholder {
+  color: var(--color-text-placeholder);
+}
+
+/* iOS Form inside card */
+.ios-form-row {
+  display: flex;
+  align-items: center;
+  padding: 11px 20px;
+  min-height: 44px;
+  position: relative;
+}
+
+.ios-form-row:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 20px;
+  right: 0;
+  height: 0.5px;
+  background: var(--color-separator);
+}
+
+.ios-form-row label {
+  font-size: 17px;
+  color: var(--color-text-primary);
+  min-width: 100px;
+  letter-spacing: -0.41px;
+}
+
+.ios-form-row input,
+.ios-form-row select {
+  flex: 1;
+  text-align: right;
+  border: none;
+  background: none;
+  font-family: var(--font-family);
+  font-size: 17px;
+  color: var(--color-text-primary);
+  outline: none;
+  letter-spacing: -0.41px;
+  /* A MESMA armadilha do `min-width: auto` que ja mordeu o `.app-main`, aqui
+   * num lugar que ninguem tinha ligado ao outro.
+   *
+   * Item de flex nao encolhe abaixo do proprio conteudo, e o conteudo de um
+   * `<select>` e a OPCAO MAIS LONGA. Em Montar Veiculo a opcao e
+   * "ACZ7F01 - VOLKSWAGEN 24.250 CNC 6X2 2010 (DONIZETE ROGERIO PERUCHI ME)":
+   * o seletor esticava alem do modal, e a lista nativa, que acompanha a
+   * largura dele, abria FORA da caixa — parecia que era preciso clicar fora
+   * do formulario para ver os clientes.
+   *
+   * Com zero, o seletor para na largura da linha e a lista abre onde deve. */
+  min-width: 0;
+}
+
+/* O texto que sobra vira reticencias em vez de esticar a linha. Sem isto o
+ * `min-width: 0` acima faria a opcao escolhida ser CORTADA no meio da palavra,
+ * sem nenhum sinal de que ha mais texto. */
+.ios-form-row select,
+.ios-form-row input {
+  text-overflow: ellipsis;
+}
+
+.ios-form-row input::placeholder {
+  color: var(--color-text-placeholder);
+}
+
+/* O TEXTAREA dentro da linha de formulario nunca teve regra nenhuma.
+ *
+ * Sem ela ele saia no padrao CRU do navegador: fonte MONOESPACADA, borda dura
+ * de 2px e caixinha de ~200px, dentro de uma caixa cinza onde todos os outros
+ * campos sao texto solto na fonte do painel. O dono fotografou isso na
+ * "Observacao" do funil de vendas (07/10/2026), e valia para toda tela —
+ * "Descricao" em Planos, "Observacao" em Clientes, qualquer `type: 'textarea'`
+ * da CrudPage.
+ *
+ * Aqui o campo TEM moldura, ao contrario do input de uma linha: um texto de
+ * tres linhas sem borda nenhuma nao se distingue de um paragrafo da tela, e
+ * some junto com a alca de redimensionar. A moldura e discreta e usa os tokens
+ * do tema. */
+.ios-form-row textarea {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--font-family);
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--color-text-primary);
+  background: var(--color-surface);
+  border: 1px solid var(--color-separator);
+  border-radius: 8px;
+  padding: 8px 10px;
+  outline: none;
+  resize: vertical;
+}
+
+.ios-form-row textarea:focus {
+  border-color: var(--color-blue);
+}
+
+/* O PLACEHOLDER nao e dado, entao nao entra na caixa do dado.
+ *
+ * Os campos de texto do painel sao `text-transform: uppercase` (a caixa do
+ * cadastro), e o navegador aplica isso tambem ao placeholder: a dica
+ * "Ex: 30" saia "EX: 30", e no modal de correcao da importacao o rotulo
+ * repetido virava "TELEFONE" em cinza — com a mesma cara de um dado que veio
+ * da planilha, num campo que estava VAZIO. Quem confere a linha lia valor onde
+ * nao havia nenhum.
+ *
+ * A regra vale para todo input e textarea do painel, e nao so para a
+ * `.ios-form-row`: a mesma caixa alta e aplicada nos formularios da CrudPage e
+ * nos campos soltos dos modais. */
+input::placeholder,
+textarea::placeholder {
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+/* ============================================
+   iOS Search Bar
+   ============================================ */
+.ios-search {
+  position: relative;
+  margin-bottom: 12px;
+}
+
+.ios-search input {
+  width: 100%;
+  padding: 8px 12px 8px 36px;
+  background: var(--color-surface-tertiary);
+  border: none;
+  border-radius: var(--radius-md);
+  font-family: var(--font-family);
+  font-size: 17px;
+  color: var(--color-text-primary);
+  outline: none;
+  letter-spacing: -0.41px;
+}
+
+.ios-search-icon {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--color-text-tertiary);
+  font-size: 16px;
+}
+
+/* ============================================
+   iOS Segmented Control
+   ============================================ */
+.ios-segmented {
+  display: inline-flex;
+  background: var(--color-surface-tertiary);
+  border-radius: 8px;
+  padding: 2px;
+  gap: 0;
+}
+
+.ios-segmented-item {
+  padding: 6px 16px;
+  border: none;
+  background: none;
+  border-radius: 7px;
+  font-family: var(--font-family);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-text-primary);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  white-space: nowrap;
+}
+
+.ios-segmented-item.active {
+  background: var(--color-surface);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+
+/* ============================================
+   Escolha em CARTAO — a decisao que muda o formulario
+   ============================================ */
+/*
+ * Nasceu no "Local do atendimento" da ordem de servico (09/10/2026). A escolha
+ * entre levar o carro a OFICINA e mandar o tecnico ao CLIENTE decide quais
+ * campos valem dali para baixo — e, ate entao, ela nao era uma pergunta: eram
+ * dois campos soltos e uma linha de ajuda cinza dizendo "deixe em branco
+ * quando o servico for feito no cliente". Regra importante escrita como nota
+ * de rodape e regra que ninguem le.
+ *
+ * Cartao, e nao `.ios-segmented`: ali so cabe o rotulo, e o que faz a escolha
+ * ser obvia e a SEGUNDA linha ("o tecnico vai ate la"). O segmentado tambem e
+ * `white-space: nowrap` — dois rotulos desse tamanho sairiam pela borda do
+ * quadro no celular.
+ *
+ * O tamanho mora AQUI, e nao no `style=` da tela, porque estilo na tag vence a
+ * folha em silencio: e assim que o painel chegou a ter tres tamanhos de botao
+ * ao mesmo tempo, e e isso que `npm run vistoria:ui` reprova.
+ */
+.ios-escolha-grade {
+  display: grid;
+  /* `min(190px, 100%)` e o que impede a coluna de ficar MAIOR que a caixa:
+   * com `minmax(190px, 1fr)` cru, um quadro estreito no celular empurra o
+   * cartao para fora da borda em vez de empilhar as duas opcoes. */
+  grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr));
+  gap: 8px;
+}
+
+.ios-escolha-cartao {
+  /* Vence a regra de elemento que centraliza todo botao (especificidade
+   * 0,1,0 contra 0,0,1): aqui o conteudo e um titulo com explicacao embaixo,
+   * e texto de duas linhas centralizado nao se le em diagonal. */
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+  text-align: left;
+  gap: 9px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  font-family: var(--font-family);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.ios-escolha-cartao:hover { border-color: var(--color-border-strong); }
+
+/* `aria-pressed` e o estado, e nao uma classe `.ativo` paralela: o leitor de
+ * tela precisa dele de qualquer forma, e duas fontes de verdade para o mesmo
+ * fato divergem na primeira manutencao. */
+.ios-escolha-cartao[aria-pressed='true'] {
+  border-color: var(--color-blue);
+  background: rgba(0, 122, 255, 0.1);
+}
+
+.ios-escolha-icone {
+  font-size: 17px;
+  line-height: 1.25;
+  flex-shrink: 0;
+}
+
+/* `min-width: 0` para o titulo poder encolher: sem ele, o texto empurra o
+ * cartao para alem da coluna da grade em vez de quebrar linha. */
+.ios-escolha-texto {
+  display: block;
+  min-width: 0;
+}
+
+.ios-escolha-titulo {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.ios-escolha-nota {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.3;
+  color: var(--color-text-secondary);
+}
+
+/* ============================================
+   iOS Badge
+   ============================================ */
+.ios-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+}
+
+.ios-badge-blue { background: rgba(0,122,255,0.12); color: var(--color-blue); }
+.ios-badge-green { background: rgba(52,199,89,0.12); color: var(--color-green); }
+.ios-badge-red { background: rgba(255,59,48,0.12); color: var(--color-red); }
+.ios-badge-orange { background: rgba(255,149,0,0.12); color: var(--color-orange); }
+.ios-badge-purple { background: rgba(175,82,222,0.12); color: var(--color-purple); }
+/* `cyan` era citada em `STATUS_BADGE_MAP` desde que o mapa existe e NUNCA foi
+   definida aqui: o badge caia na `.ios-badge` crua, sem fundo nem cor — texto
+   solto, do tamanho de um badge, sem a pilula. Classe que nao existe nao quebra
+   o build nem avisa, do mesmo jeito que token de cor inventado (ver
+   `scripts/conferir-tokens-css.mjs`). Agora ha guarda: `conferir:badges`. */
+.ios-badge-cyan { background: rgba(90,200,250,0.14); color: var(--color-teal); }
+.ios-badge-indigo { background: rgba(88,86,214,0.12); color: var(--color-indigo); }
+/* Amarelo e cor de PREENCHER: como letra, #ffcc00 tem 1,7:1 sobre fundo claro.
+   A pilula fica amarela e a letra sai de `--color-yellow-texto` (ambar no claro,
+   amarelo vivo no escuro) — mesmo arranjo do chip de prioridade "alta". */
+.ios-badge-yellow { background: rgba(255,204,0,0.18); color: var(--color-yellow-texto); }
+.ios-badge-gray { background: var(--color-surface-tertiary); color: var(--color-text-secondary); }
+
+/* ============================================
+   iOS Alert — o aviso dentro da tela
+   ============================================
+   A CLASSE EXISTIA E NAO PINTAVA NADA.
+
+   `.ios-alert` e `.ios-alert-error` eram usadas em cinco lugares desde setembro
+   — o erro do chamado de suporte, o do quadro de permissoes, o de Minha Conta,
+   o aviso de Usuarios — e nenhuma das duas estava definida em CSS nenhum.
+   Medido em 07/10/2026 com um grep no projeto inteiro: oito usos, zero regras.
+
+   O resultado nao era erro: era um aviso de erro saindo como TEXTO SOLTO, na cor
+   do corpo da pagina, do mesmo tamanho do resto. Quem precisava justamente de
+   destaque ficava sem nenhum, e o build e o lint nada diziam — classe que nao
+   existe nao e um erro de CSS, e so uma classe sem regra. Mesmo formato da
+   memoria `configuracao-que-nao-faz-nada`: a linha existe, nao da erro e nao faz
+   efeito.
+
+   O fundo e translucido (`rgba`) de proposito: ele se assenta sobre cartao
+   branco e sobre cartao escuro sem precisar de uma segunda definicao no bloco do
+   tema escuro — e token esquecido no `prefers-color-scheme` e como se pinta
+   caixa branca no escuro (memoria `var-css-inexistente-pinta-o-tema-claro`). */
+.ios-alert {
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 13px;
+  line-height: 1.5;
+  background: var(--color-surface-secondary);
+  border: 1px solid var(--color-separator);
+  color: var(--color-text);
+}
+
+.ios-alert-error {
+  background: var(--color-red-bg);
+  border-color: rgba(255, 59, 48, 0.28);
+  color: var(--color-red);
+}
+
+.ios-alert-success {
+  background: var(--color-green-bg);
+  border-color: rgba(52, 199, 89, 0.28);
+  color: var(--color-green);
+}
+
+/* ============================================
+   iOS Table
+   ============================================ */
+.ios-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.ios-table th {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  color: var(--color-text-secondary);
+  text-align: left;
+  white-space: nowrap;
+  /* Respiro lateral enxuto: multiplicado por nove colunas, cada 4px a menos
+   * vale 72px de tabela — e e disso que depende caber num notebook de 15". */
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.ios-table td {
+  font-size: 13px;
+  padding: 8px 10px;
+  border-bottom: 0.5px solid var(--color-separator);
+  color: var(--color-text-primary);
+}
+
+.ios-table tr:hover td {
+  background: var(--color-surface-secondary);
+}
+
+/* --- Tabela que se adapta sem encolher o texto ----------------------------
+ *
+ * O painel usava `white-space: nowrap` em toda celula: a tabela nunca
+ * encolhia, a largura virava a soma de tudo e sobrava a barra de rolagem
+ * lateral desde o primeiro monitor.
+ *
+ * O oposto disso — deixar a tabela espremer ate caber sempre — e pior. A
+ * coluna afina, o texto quebra em uma ou duas palavras por linha e a leitura
+ * fica ruim numa tela que tinha espaco de sobra. O que se ganha em nao rolar
+ * se perde em nao conseguir ler.
+ *
+ * Entao a regra e: o TAMANHO DA LETRA NAO MUDA, nunca, em largura nenhuma.
+ * Quem se adapta e o layout.
+ *
+ *   1. Cada coluna tem uma largura minima legivel. Ate esse ponto a tabela
+ *      acompanha a tela.
+ *   2. Passou do ponto, entra a barra horizontal — de proposito. E mais
+ *      honesto rolar do que espremer.
+ *   3. No celular a linha vira cartao (secao mobile, no fim do arquivo), com
+ *      rotulo e valor um sob o outro. Ali nao ha o que espremer nem o que
+ *      rolar, e a fonte continua a mesma.
+ */
+/* UMA LINHA POR REGISTRO.
+ *
+ * Deixar o texto quebrar fazia a tabela caber em qualquer largura, mas o preco
+ * apareceu na base real: "ARMAZEM PRUDENTE MATERIAIS PARA CONSTRUCAO LTDA"
+ * virava cinco linhas, e a linha inteira crescia junto. Sete registros
+ * ocupavam a tela toda, e comparar um com o outro — que e o que se faz numa
+ * lista — ficou impossivel.
+ *
+ * Entao a linha volta a ter uma altura so. Valor comprido e cortado com
+ * reticencias em vez de empurrar a tabela; o texto inteiro continua a um
+ * clique, que ja copia a celula. E quando a soma das colunas passa da tela,
+ * quem resolve sao as setas da barra, nao o esmagamento do conteudo. */
+.ios-table th,
+.ios-table td {
+  white-space: nowrap;
+}
+
+.ios-table td {
+  /* Teto, nao piso: segura a coluna de nome de cliente, que sozinha levava a
+   * tabela a mais de 300px de largura. */
+  max-width: 240px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* --- Navegacao lateral por setas ------------------------------------------
+ *
+ * A barra de rolagem horizontal resolve o problema tecnico e cria um de uso:
+ * para ver a ultima coluna e preciso achar a barra la embaixo, segurar e
+ * arrastar. Na pratica ninguem faz isso, e as colunas da direita passam a nao
+ * existir. Aqui o deslocamento e um clique, e a barra sai de cena — a seta
+ * avisa que ha mais coluna melhor do que ela.
+ */
+.ios-table-scroller { position: relative; }
+
+/* Barra do topo da tabela: aviso a esquerda, setas a direita.
+ *
+ * As setas ja moraram flutuando sobre a tabela, centradas na altura visivel.
+ * Tapavam a celula embaixo delas, e a posicao precisava ser recalculada em
+ * JavaScript a cada rolagem, porque `.ios-card` tem `overflow: hidden` e
+ * ancestral com overflow diferente de visible desliga `position: sticky`.
+ * Na barra elas ficam no fluxo normal: nao cobrem nada e nao pedem conta. */
+.ios-table-barra {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface-secondary, #f5f5f7);
+}
+.ios-table-barra-titulo {
+  font-size: 12px;
+  color: var(--color-text-secondary);
+}
+.ios-table-barra-setas {
+  display: flex;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+
+.ios-table-wrapper {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  /* SEM `scroll-behavior: smooth`. Ele anima ate a atribuicao direta de
+   * `scrollLeft`, e a animacao do passo das setas e feita no componente —
+   * as duas juntas brigavam e o deslocamento nao saia do lugar. */
+  /* A barra some mas a rolagem continua: roda do mouse com shift e gesto de
+   * trackpad seguem funcionando para quem ja tem o costume. */
+  scrollbar-width: none;
+}
+.ios-table-wrapper::-webkit-scrollbar { display: none; }
+
+/* QUADRO QUE NAO E TABELA (o Funil de Vendas).
+ *
+ * O TableScroller foi feito para tabela larga, e no celular a tabela deixa de
+ * ser tabela: a media query de 1366px+toque mais abaixo troca linha por cartao,
+ * desliga a rolagem lateral (`overflow-x: visible`) e esconde a barra de setas,
+ * porque num cartao nao ha coluna para o lado.
+ *
+ * O quadro do Funil usa o mesmo componente e NAO vira cartao — continua seis
+ * colunas que se percorre de lado. Com aquelas regras valendo, o resultado no
+ * telefone era o pior dos dois mundos: a terceira coluna aparecia cortada ao
+ * meio e nao havia rolagem nem seta para alcanca-la (relatado em 02/10/2026).
+ *
+ * Estas regras tem especificidade maior (duas classes contra uma), entao vencem
+ * dentro da media query sem depender da ordem do arquivo.
+ *
+ * O `scroll-snap` resolve o CORTE em si: o fim de cada arrasto cai no comeco de
+ * uma coluna, nunca no meio dela. O alinhamento de cada coluna e declarado no
+ * JSX (`scrollSnapAlign`), junto do resto do layout do quadro. */
+.rola-sempre .ios-table-wrapper {
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+}
+.rola-sempre .ios-table-barra { display: flex; }
+
+/* No TELEFONE a coluna passa a ter a largura da tela, menos uma espiada da
+ * seguinte. Com o piso de 176px cabiam duas colunas e meia num aparelho de
+ * 360px: o nome do lead quebrava em duas linhas e ainda terminava em
+ * reticencias, o chip do veiculo idem, e a terceira coluna entrava cortada ao
+ * meio. Uma coluna por vez e legivel, e a faixa da seguinte e o que diz que ha
+ * mais para o lado — com o `scroll-snap` acima, o arrasto sempre para no
+ * comeco de uma delas.
+ *
+ * So no telefone (<=640px). Em tablet a regra de `pointer: coarse` nao entra
+ * aqui de proposito: la cabem tres ou quatro colunas inteiras. */
+@media (max-width: 640px) {
+  .rola-sempre .coluna-do-funil { min-width: 82vw; }
+}
+
+/* Botao redondo de navegacao — o MESMO para as setas laterais da tabela e para
+ * os atalhos de topo/fim da pagina.
+ *
+ * Os dois fazem a mesma coisa (levar a lista para um lado) e por isso tem que
+ * parecer a mesma coisa. Antes eram dois desenhos diferentes: a seta da tabela
+ * azul preenchida, e a de rolagem um circulo claro de contorno com a seta
+ * fininha — pareciam controles de sistemas distintos na mesma tela. */
+.ios-nav-seta {
+  /* Era 28px fixo. Passou ao tamanho do painel em 02/10/2026 — ela fica EM
+   * CIMA da tabela, a centimetros dos botoes de acao da linha, e dois tamanhos
+   * de redondo na mesma faixa de tela se enxergam. Continua redonda: o raio de
+   * 50% e o que diz "isto rola", e nao tamanho. */
+  width: var(--btn-altura);
+  height: var(--btn-altura);
+  border-radius: 50%;
+  border: none;
+  background: var(--color-blue);
+  color: #fff;
+  /* A seta e um SVG (ver Chevron.jsx), entao o que centra e o flex — nao mais
+   * `font-size` com um `padding` de acerto, que so funcionava para o glifo de
+   * uma fonte especifica e deixava a seta de baixo encostando na borda. */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  cursor: pointer;
+  transition: opacity 0.15s, transform 0.1s;
+}
+.ios-nav-seta:hover:not(:disabled) { opacity: 0.85; }
+.ios-nav-seta:active:not(:disabled) { transform: scale(0.9); }
+/* Sem para onde ir, a seta fica apagada em vez de sumir: botao que aparece e
+ * desaparece embaixo do cursor faz errar o clique. */
+.ios-nav-seta:disabled {
+  background: var(--color-surface-tertiary, #e5e5ea);
+  color: var(--color-text-secondary);
+  cursor: default;
+}
+
+/* Segunda linha da celula agrupada: "MERCEDES-BENZ" com "L 1318" embaixo.
+ * E o que permitiu 11 colunas virarem 6 sem perder um dado sequer — e o
+ * caminho certo para caber, porque encurta a tabela sem encolher a letra. */
+.ios-cell-sub {
+  font-size: 12px;
+  color: var(--color-text-secondary);
+  margin-top: 2px;
+}
+
+/* ============================================
+   iOS KPI Card
+   ============================================ */
+.ios-kpi {
+  padding: 16px 20px;
+}
+
+.ios-kpi-value {
+  font-size: 34px;
+  font-weight: 700;
+  letter-spacing: 0.37px;
+  line-height: 1.1;
+  color: var(--color-text-primary);
+}
+
+.ios-kpi-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  margin-top: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* ============================================
+   iOS Modal / Sheet
+   ============================================ */
+.ios-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 1000;
+  animation: fadeIn 0.2s ease;
+}
+
+/* Camada de cima, para o modal que nasce DE DENTRO de outro.
+ *
+ * Sem isto, quem decide o que fica na frente e a ordem no JSX: dois overlays
+ * com o mesmo `z-index` empilham na ordem em que aparecem no arquivo, e o
+ * ultimo ganha. Em Chips (21/08/2026) mudar o Status abria a confirmacao
+ * ATRAS do formulario que a abriu — a pessoa via o formulario travado, sem
+ * nada explicando por que o clique nao respondia.
+ *
+ * Funcionava em Clientes por acidente: la a confirmacao estava escrita depois
+ * do formulario. As copias da mesma tela levaram o padrao e nao levaram a
+ * ordem, porque nada dizia que a ordem era o que fazia funcionar.
+ *
+ * Regra: overlay aberto por acao de dentro de outro overlay leva
+ * `ios-modal-overlay--acima`. Ha uma guarda que reprova quem esquecer
+ * (backend-node/src/config/sobreposicao-de-modais.test.ts).
+ */
+.ios-modal-overlay--acima {
+  z-index: 1100;
+}
+
+.ios-modal {
+  background: var(--color-surface);
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  width: 100%;
+  max-width: 640px;
+  max-height: 90vh;
+  overflow-y: auto;
+  animation: slideUp 0.35s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+@media (min-width: 768px) {
+  .ios-modal-overlay {
+    align-items: center;
+  }
+  .ios-modal {
+    border-radius: var(--radius-xl);
+    max-height: 80vh;
+  }
+}
+
+.ios-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 0.5px solid var(--color-separator);
+  position: sticky;
+  top: 0;
+  background: var(--color-surface);
+  z-index: 1;
+}
+
+.ios-modal-header h2 {
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.ios-modal-body {
+  padding: 20px;
+}
+
+/* O RODAPE GRUDADO NO PE DO QUADRO.
+ *
+ * `.ios-modal-header` ja era `sticky`; o rodape nao, e e nele que fica o
+ * Salvar. Num formulario de cinco secoes — o da ordem de servico — o botao
+ * nasce abaixo da dobra: quem preenche os campos de cima ve um quadro SEM
+ * botao nenhum, e nada na tela diz que ele existe mais abaixo. E o mesmo
+ * defeito do painel de resposta no topo da pagina (07/10/2026): a acao estava
+ * la, fora do campo de visao.
+ *
+ * Funciona porque `.ios-modal` e quem rola (`overflow-y: auto`, `max-height`).
+ */
+.ios-modal-rodape {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  padding: 14px 20px;
+  background: var(--color-surface);
+  border-top: 0.5px solid var(--color-separator);
+}
+
+/* A linha abaixo do titulo do quadro: o que a pessoa precisa saber ANTES de
+ * comecar a preencher, e nao depois de o navegador recusar o Salvar. */
+.os-modal-subtitulo {
+  margin: 2px 0 0;
+  font-size: 11.5px;
+  color: var(--color-text-secondary);
+}
+
+/* O asterisco do campo obrigatorio. Vermelho, porque ele avisa de uma recusa:
+ * em cinza ele vira enfeite e nao distingue nada. */
+.ios-rotulo-obrigatorio {
+  color: var(--color-red);
+  font-weight: 700;
+}
+
+/* Botao QUADRADO de um icone so (o "fechar" do cabecalho do quadro). O
+ * tamanho continua sendo `--btn-altura`: o que muda e que, sem rotulo, o
+ * padding lateral do `.ios-btn` deixaria o glifo fora do centro. */
+.ios-btn-icone {
+  width: var(--btn-altura);
+  padding-left: 0;
+  padding-right: 0;
+  font-size: 13px;
+  flex-shrink: 0;
+}
+
+/* A SUGESTAO DE ENDERECO — "esta no cadastro, quer usar?".
+ *
+ * Na ordem de servico ela mostra o endereco que o CLIENTE cadastrou, ao lado
+ * de um botao que o copia para o campo. Nao e um aviso: e uma acao, e por
+ * isso tem fundo e botao proprios em vez de ser mais uma linha de ajuda cinza
+ * — que e justamente o que ninguem le. */
+.os-endereco-sugestao {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 9px 11px;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-tertiary);
+}
+
+/* `flex-basis: 0` e nao `auto`: com `auto` o endereco longo decide a quebra
+ * pela largura HIPOTETICA dele e manda o botao para a linha de baixo mesmo
+ * cabendo espremido. Com base 0 ele encolhe e quebra em duas linhas, que e o
+ * que se quer de um endereco. */
+.os-endereco-sugestao-texto {
+  flex: 1 1 0;
+  min-width: 0;
+  font-size: 12px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.os-endereco-sugestao-rotulo {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: var(--color-text-secondary);
+}
+
+/* Cadastro sem endereco e um FATO, e precisa ser dito: campo em branco sem
+ * explicacao se le como tela que falhou em buscar algo. */
+.os-endereco-aviso {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--color-orange);
+}
+
+/* ============================================
+   iOS Empty State
+   ============================================ */
+/* Cabecalho de pagina em linha unica: titulo de um lado, botoes do outro.
+   Sem `flex-wrap`, o botao nao desce no celular — ele SAI PELA DIREITA da tela,
+   e o dono fotografou isso em Modelos de Contrato ("+ Novo M…" cortado no meio,
+   01/10/2026). Eram OITO telas no mesmo formato (Contratos nas quatro
+   subtelas, Empresas, Notificacoes, Planos da Plataforma, Migracoes).
+
+   A regra casa o PAI do titulo, qualquer que seja ele, entao vale para as oito
+   sem editar nenhuma — e e inofensiva para as que ja quebravam. Estilo inline
+   vence a folha, mas justamente estas nao declaram `flexWrap`: e esse o
+   defeito. Telas novas devem usar o <PageHeader>, que ja quebra sozinho. */
+@media (max-width: 768px) {
+  :where(div):has(> .app-page-title) {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+}
+
+/* O seletor de mes do Chrome escreve o mes POR EXTENSO em pt-BR ("setembro de
+   2026"), bem mais largo que o "09/2026" que se imagina ao dimensionar o
+   campo. Com os 170px que cinco telas usavam, o ano saia cortado ("setembro de
+   202") — e o ano e justamente o que se confere. O minimo fica aqui para valer
+   em Relatorios, Comissoes, Fechamentos, Fluxo de Caixa e Reajuste de uma vez. */
+input[type="month"] {
+  min-width: 185px;
+}
+
+.ios-empty {
+  text-align: center;
+  padding: 48px 24px;
+}
+
+.ios-empty-icon {
+  font-size: 48px;
+  margin-bottom: 12px;
+  opacity: 0.4;
+}
+
+.ios-empty-title {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  margin-bottom: 6px;
+}
+
+.ios-empty-text {
+  font-size: 15px;
+  color: var(--color-text-secondary);
+  max-width: 300px;
+  margin: 0 auto;
+}
+
+/* ============================================
+   iOS Loading
+   ============================================ */
+.ios-spinner {
+  width: 24px;
+  height: 24px;
+  border: 2.5px solid var(--color-border);
+  border-top-color: var(--color-blue);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+.ios-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px;
+}
+
+/* ============================================
+   Animations
+   ============================================ */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideUp {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ============================================
+   Layout
+   ============================================ */
+.app-layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+.app-sidebar {
+  width: var(--sidebar-width);
+  background: var(--sidebar-bg);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-right: 0.5px solid var(--color-border);
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  transition: transform var(--transition-spring);
+}
+
+.app-sidebar-logo {
+  padding: 16px 16px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.app-sidebar-logo-img {
+  width: 100%;
+  max-width: 200px;
+  height: auto;
+  display: block;
+}
+/* No modo compact, esconde o logo da sidebar - aparece no topbar central */
+.app-sidebar.compact .app-sidebar-logo {
+  display: none;
+}
+
+.app-sidebar-logo-icon {
+  width: 36px;
+  height: 36px;
+  background: var(--color-blue);
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-weight: 700;
+  font-size: 16px;
+}
+
+.app-sidebar-logo-text {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  color: var(--color-text-primary);
+}
+
+.app-sidebar-nav {
+  flex: 1;
+  padding: 0 8px;
+}
+
+.app-sidebar-section {
+  margin-bottom: 4px;
+}
+
+/* ============================================
+   Sidebar - Pills/Capsules (iPhone Cupertino)
+   ============================================ */
+
+/* O CABECALHO DA CATEGORIA — o "pai".
+ *
+ * Ate 25/09/2026 ele era uma pilula cinza de capsula total, exatamente a
+ * mesma silhueta do item de menu logo abaixo: mesma altura, mesmo raio, mesmo
+ * peso. Nada na forma dizia quem era pai e quem era filho, e com duas ou tres
+ * categorias abertas o menu virava uma coluna de dezoito capsulas coloridas.
+ *
+ * A separacao agora vem de onde o iOS a tira: o cabecalho e TEXTO pequeno em
+ * caixa alta, discreto, sem preenchimento; o conteudo e que ganha caixa. E o
+ * mesmo contraste de "Ajustes" do iPhone, onde o titulo da secao flutua sobre
+ * a lista agrupada. */
+.app-sidebar-section-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: calc(100% - 16px);
+  margin: 12px 8px 2px;
+  padding: 7px 10px 7px 9px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.7px;
+  /* Secundaria de proposito: o titulo ORIENTA, o item e que se clica para
+     trabalhar. Preto cheio aqui competia com o nome da tela. */
+  color: var(--color-text-secondary);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+  transition: background var(--transition-fast), color var(--transition-fast);
+  user-select: none;
+  border-radius: 10px;
+}
+.app-sidebar-section-titulo {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  flex: 1;
+  min-width: 0;
+}
+.app-sidebar-section-title:hover {
+  background: rgba(120,120,128,0.12);
+  color: var(--color-text-primary);
+}
+/* Aberta: assume a cor da categoria e encosta na lista de baixo — os dois
+   cantos inferiores param de arredondar para o par ler como UMA peca. */
+.app-sidebar-section-title.open {
+  color: var(--secao-cor, var(--color-blue));
+  background: color-mix(in srgb, var(--secao-cor, #007AFF) 12%, transparent);
+  border-radius: 10px 10px 3px 3px;
+}
+.app-sidebar-section-title:focus-visible {
+  outline: 2px solid var(--color-blue);
+  outline-offset: 2px;
+}
+.app-sidebar-section-chevron {
+  display: inline-block;
+  font-size: 14px;
+  line-height: 1;
+  font-weight: 700;
+  transform: rotate(0deg);
+  transition: transform var(--transition-fast);
+  opacity: 0.45;
+}
+.app-sidebar-section-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  color: var(--secao-cor, var(--color-blue));
+}
+.app-sidebar-section-title.open .app-sidebar-section-chevron {
+  transform: rotate(90deg);
+  opacity: 0.9;
+}
+/* O ponto da categoria que contem a tela aberta, visivel so quando ela esta
+   RECOLHIDA. Com acordeao exclusivo, abrir outra categoria esconde o item
+   ativo; sem esta marca a pessoa perde a referencia de onde esta. */
+.app-sidebar-section-marca {
+  width: 6px;
+  height: 6px;
+  border-radius: 3px;
+  flex-shrink: 0;
+  background: transparent;
+}
+.app-sidebar-section-title.com-ativa.collapsed .app-sidebar-section-marca {
+  background: var(--secao-cor, var(--color-blue));
+}
+
+/* A LISTA AGRUPADA DOS FILHOS — o "submenu".
+ *
+ * Tres sinais somados, e nenhum deles e cor de fundo por item:
+ *   1. RECUO a esquerda, que e o sinal universal de subordinacao;
+ *   2. uma CAIXA propria, que diz onde a categoria comeca e onde termina;
+ *   3. um TRILHO na cor da categoria, ligando os filhos ao pai.
+ * Era a cor por item que fazia o menu parecer confuso: quatro pasteis
+ * diferentes empilhados tem o mesmo peso visual, entao nenhum se destaca e a
+ * lista inteira vira ruido. */
+.app-sidebar-section-items {
+  display: flex;
+  flex-direction: column;
+}
+.app-sidebar-section-items.aninhado {
+  margin: 0 8px 6px 22px;
+  padding: 4px;
+  background: rgba(120,120,128,0.08);
+  border-left: 2px solid color-mix(in srgb, var(--secao-cor, #007AFF) 50%, transparent);
+  border-radius: 4px 12px 12px 4px;
+}
+
+/* ============================================
+   Sidebar - modo COMPACT (recolhida em desktop)
+   ============================================ */
+.app-sidebar.compact {
+  width: var(--sidebar-width-compact, 72px);
+}
+.app-main.sidebar-compact {
+  margin-left: var(--sidebar-width-compact, 72px);
+}
+.app-sidebar.compact .app-sidebar-logo {
+  justify-content: center;
+  padding: 20px 8px 16px;
+}
+.app-sidebar.compact .app-sidebar-logo-text {
+  display: none;
+}
+.app-sidebar.compact .app-sidebar-nav {
+  padding: 0 8px;
+}
+/* No modo compact, escondemos o titulo da categoria e mostramos
+   uma linha divisoria sutil entre secoes. */
+.app-sidebar.compact .app-sidebar-section-title {
+  display: none;
+}
+.app-sidebar-section-divider {
+  display: none;
+}
+.app-sidebar.compact .app-sidebar-section-divider {
+  display: block;
+  height: 1px;
+  margin: 8px 12px;
+  background: var(--color-separator, rgba(0,0,0,0.08));
+}
+/* Sem titulo de categoria na barra estreita, nao ha pai visivel — entao a
+   caixa recuada dos filhos nao teria a que se referir, e so comeria os 72px
+   de largura. A separacao ali e feita pelo divisor. */
+.app-sidebar.compact .app-sidebar-section-items.aninhado {
+  margin: 0;
+  padding: 0;
+  background: none;
+  border-left: 0;
+  border-radius: 0;
+}
+/* Items: so o icone, centralizado. Label oculta (tooltip cobre via title). */
+.app-sidebar.compact .app-sidebar-item {
+  justify-content: center;
+  padding: 10px 0;
+  gap: 0;
+}
+.app-sidebar.compact .app-sidebar-item-label {
+  display: none;
+}
+.app-sidebar.compact .app-sidebar-user {
+  display: none;
+}
+.app-sidebar.compact .app-sidebar-footer {
+  padding: 8px 0;
+}
+/* Em mobile o modo compact nao se aplica: drawer cobre tela toda */
+@media (max-width: 768px) {
+  .app-sidebar.compact {
+    width: var(--sidebar-width);
+  }
+  .app-main.sidebar-compact {
+    margin-left: 0;
+  }
+  .app-sidebar.compact .app-sidebar-logo-text,
+  .app-sidebar.compact .app-sidebar-section-title,
+  .app-sidebar.compact .app-sidebar-item-label,
+  .app-sidebar.compact .app-sidebar-user {
+    display: revert;
+  }
+  .app-sidebar.compact .app-sidebar-section-divider {
+    display: none;
+  }
+  /* Aqui o titulo da categoria VOLTA a aparecer (regra acima), entao a caixa
+     dos filhos tem de voltar junto: pai visivel sem a caixa deixaria o
+     submenu solto de novo, que e o defeito que ela existe para evitar. */
+  .app-sidebar.compact .app-sidebar-section-items.aninhado {
+    margin: 0 8px 6px 22px;
+    padding: 4px;
+    background: rgba(120,120,128,0.08);
+    border-left: 2px solid color-mix(in srgb, var(--secao-cor, #007AFF) 50%, transparent);
+    border-radius: 4px 12px 12px 4px;
+  }
+  .app-sidebar.compact .app-sidebar-item {
+    justify-content: flex-start;
+    padding: 8px 12px;
+    gap: 10px;
+  }
+}
+.app-main {
+  transition: margin-left var(--transition-spring, 0.25s ease);
+}
+.app-sidebar {
+  transition: width var(--transition-spring, 0.25s ease), transform var(--transition-spring, 0.25s ease);
+}
+
+.app-sidebar-item {
+  /* Linha de menu. O FUNDO E TRANSPARENTE em repouso, de proposito.
+     Ate 25/09/2026 cada item vinha tingido com 10% da propria cor — e como
+     toda linha estava tingida, nenhuma se destacava: o "selecionado" perdia
+     para o conjunto, e quatro pasteis seguidos liam como confusao. Hoje a
+     cor mora no icone (um objeto pequeno, que identifica) e o fundo fica
+     reservado para dizer UMA coisa: onde voce esta.
+
+     O texto acompanha o tema do sistema. Preto fixo funcionava no claro e
+     desaparecia no escuro — o menu inteiro ficava so de icones coloridos,
+     com o item ativo (branco sobre azul) como unico legivel. */
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 12px 7px 7px;
+  border-radius: 8px;
+  color: var(--color-text-primary);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -0.2px;
+  cursor: pointer;
+  transition: background var(--transition-fast), color var(--transition-fast);
+  text-decoration: none;
+  margin: 1px 8px;
+  background: transparent;
+}
+/* Dentro da lista agrupada o item ja esta recuado pela caixa: margem lateral
+   zera, e o texto encolhe meio ponto para o filho nunca pesar mais que o pai. */
+.app-sidebar-section-items.aninhado .app-sidebar-item {
+  margin: 1px 0;
+  font-size: 13.5px;
+}
+
+.app-sidebar-item:hover {
+  background: color-mix(in srgb, var(--item-color, #007AFF) 14%, transparent);
+}
+
+.app-sidebar-item.active {
+  /* Capsula cheia: e a UNICA linha preenchida da barra inteira. */
+  background: var(--color-blue);
+  color: white;
+  font-weight: 600;
+  border-radius: 9999px;
+}
+
+.app-sidebar-item.active .app-sidebar-item-icon {
+  /* Ativo: icone perde cor pra ficar branco sobre azul, mantendo o pill limpo. */
+  background: rgba(255,255,255,0.22);
+  color: white;
+  box-shadow: none;
+}
+
+.app-sidebar-item-icon {
+  /* Quadrado arredondado (squircle), como o icone de app do iOS — silhueta
+     diferente do circulo, que aqui ficou reservado para outra coisa. */
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: var(--item-color, var(--color-blue));
+  color: #fff;
+  font-weight: 700;
+  line-height: 1;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.20);
+}
+
+.app-sidebar-footer {
+  padding: 12px 8px;
+  border-top: 0.5px solid var(--color-separator);
+}
+
+.app-main {
+  flex: 1;
+  margin-left: var(--sidebar-width);
+  min-height: 100vh;
+  /* Item de flex nasce com `min-width: auto`, que o proibe de encolher abaixo
+   * do proprio conteudo. Uma tabela larga inflava este `main` alem da janela e
+   * quem passava a rolar de lado era a PAGINA INTEIRA — o cabecalho, o menu e
+   * os filtros saiam de cena junto. A tabela nunca transbordava o proprio
+   * quadro, entao a barra de setas tambem nunca aparecia: ela so surge quando
+   * ha transbordo, e nao havia.
+   *
+   * Com zero, o `main` para na largura disponivel, o transbordo volta para
+   * dentro do quadro da tabela, e as setas aparecem. */
+  min-width: 0;
+}
+
+.app-topbar {
+  height: var(--topbar-height);
+  background: var(--topbar-bg);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 0.5px solid var(--color-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+
+.app-topbar-title {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.41px;
+}
+
+.app-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Logo central no topbar (aparece quando sidebar esta compact) */
+.app-topbar-logo-center {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.app-topbar-logo-center img {
+  height: 52px;
+  max-width: 320px;
+  width: auto;
+  display: block;
+}
+@media (max-width: 768px) {
+  .app-topbar-logo-center { display: none; }
+}
+
+/* Botao recolher/expandir sidebar - estilo iOS */
+.topbar-compact-btn {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  width: var(--btn-altura);
+  height: var(--btn-altura);
+  padding: 0 !important;
+  /* 16px, o mesmo do icone sem rotulo no resto do painel: sem palavra ao lado
+   * e o icone quem precisa ser lido. Eram 18px num quadrado de 36. */
+  font-size: 16px;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  border-radius: 8px;
+  background: transparent;
+  border: 0;
+  transition: background var(--transition-fast);
+}
+.topbar-compact-btn:hover { background: rgba(0,0,0,0.05); }
+
+/* ============================================
+   Sino de avisos (barra superior)
+   --------------------------------------------
+   Ver `components/SinoDeAvisos.jsx`: o aviso de contrato assinado era gravado
+   e so aparecia numa pagina que ninguem abre.
+   ============================================ */
+.topbar-sino-wrap { position: relative; }
+
+.topbar-sino-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  transition: background var(--transition-fast), color var(--transition-fast);
+}
+.topbar-sino-btn:hover { background: rgba(120,120,128,0.16); color: var(--color-text-primary); }
+
+/* O cracha fica FORA do fluxo e com `pointer-events: none`: dentro do botao
+   ele empurrava o sino para a esquerda quando o numero crescia, e o alvo de
+   clique mudava de lugar entre uma recontagem e outra. */
+.topbar-sino-cracha {
+  position: absolute;
+  top: 2px;
+  right: 0;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 9px;
+  background: var(--color-red);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 17px;
+  text-align: center;
+  pointer-events: none;
+  box-shadow: 0 0 0 2px var(--color-surface, #fff);
+}
+
+.topbar-sino-painel {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 340px;
+  max-width: calc(100vw - 24px);
+  background: var(--color-surface, white);
+  border-radius: 14px;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.12), 0 1px 3px rgba(0,0,0,0.08);
+  padding: 6px;
+  z-index: 60;
+  animation: profilePop 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.topbar-sino-cabecalho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-text-primary);
+}
+.topbar-sino-contagem {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--color-red);
+}
+
+.topbar-sino-vazio {
+  padding: 18px 10px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--color-text-tertiary);
+}
+
+.topbar-sino-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--transition-fast);
+}
+.topbar-sino-item:hover { background: var(--color-surface-secondary); }
+
+/* O ponto na cor do CANAL responde "por onde isso saiu?" — mesma leitura da
+   borda colorida na pagina de Notificacoes. Invisivel no aviso ja lido: a
+   cor ali so competiria com o que ainda precisa de atencao. */
+.topbar-sino-ponto {
+  width: 7px;
+  height: 7px;
+  margin-top: 5px;
+  border-radius: 50%;
+  background: transparent;
+  flex-shrink: 0;
+}
+.topbar-sino-item.nao-lido .topbar-sino-ponto { background: var(--cor-do-aviso, var(--color-blue)); }
+
+/* `min-width: 0` e o que deixa o `ellipsis` funcionar dentro do flex: sem
+   ele a coluna cresce com o texto e empurra a hora para fora do painel. */
+.topbar-sino-texto {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1 1 0;
+}
+.topbar-sino-assunto {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.topbar-sino-item.nao-lido .topbar-sino-assunto { font-weight: 700; }
+
+/* Duas linhas e corta: a mensagem inteira e a pagina de Notificacoes. */
+.topbar-sino-mensagem {
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--color-text-secondary);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+.topbar-sino-quando {
+  font-size: 11px;
+  color: var(--color-text-tertiary);
+  white-space: nowrap;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.topbar-sino-rodape {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  padding: 10px;
+  border: 0;
+  border-top: 1px solid var(--color-separator);
+  border-radius: 0 0 10px 10px;
+  background: transparent;
+  color: var(--color-blue);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+}
+.topbar-sino-rodape:hover { background: var(--color-surface-secondary); }
+
+/* ============================================
+   Botao Perfil + Dropdown Menu
+   ============================================ */
+.topbar-profile-wrap {
+  position: relative;
+}
+.topbar-profile-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 14px 6px 6px;
+  background: var(--color-surface-tertiary, rgba(120,120,128,0.12));
+  border: 0;
+  border-radius: var(--radius-full, 9999px);
+  cursor: pointer;
+  transition: background var(--transition-fast);
+  min-height: 40px;
+}
+.topbar-profile-btn:hover { background: rgba(120,120,128,0.20); }
+
+.topbar-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--color-blue);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.topbar-avatar-lg { width: 48px; height: 48px; font-size: 18px; }
+
+.topbar-user-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.15;
+}
+.topbar-user-info .user-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+.topbar-user-info .user-perfil {
+  font-size: 11px;
+  color: var(--color-text-tertiary);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.topbar-chevron {
+  font-size: 11px;
+  color: var(--color-text-tertiary);
+  margin-left: 2px;
+}
+
+.topbar-profile-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 280px;
+  background: var(--color-surface, white);
+  border-radius: 14px;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.12), 0 1px 3px rgba(0,0,0,0.08);
+  padding: 8px;
+  z-index: 60;
+  animation: profilePop 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes profilePop {
+  from { transform: translateY(-4px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+.topbar-profile-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+}
+.topbar-profile-name {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.topbar-profile-email {
+  font-size: 13px;
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.topbar-profile-rows {
+  padding: 0 4px;
+}
+.topbar-profile-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 12px;
+  font-size: 13px;
+}
+.topbar-profile-row > span:first-child {
+  color: var(--color-text-secondary);
+}
+.topbar-profile-badge {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+  padding: 3px 10px;
+  border-radius: 9999px;
+  background: rgba(0,122,255,0.12);
+  color: var(--color-blue);
+}
+
+.topbar-profile-divider {
+  height: 0.5px;
+  background: var(--color-separator);
+  margin: 6px 0;
+}
+
+.topbar-profile-action {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 12px;
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  color: var(--color-text-primary);
+  font-family: inherit;
+  text-align: left;
+}
+.topbar-profile-action:hover { background: rgba(120,120,128,0.10); }
+.topbar-profile-action.danger { color: var(--color-red); font-weight: 500; }
+.topbar-profile-action.danger:hover { background: rgba(255,59,48,0.10); }
+
+@media (max-width: 420px) {
+  .topbar-user-info { display: none; }
+  .topbar-chevron { display: none; }
+  .topbar-profile-btn { padding: 4px; gap: 0; }
+}
+
+.app-content {
+  padding: 24px;
+}
+
+.app-page-title {
+  font-size: 34px;
+  font-weight: 700;
+  letter-spacing: 0.37px;
+  margin-bottom: 20px;
+}
+
+/* ============================================
+   Grid
+   ============================================ */
+.grid { display: grid; gap: 16px; }
+.grid-2 { grid-template-columns: repeat(2, 1fr); }
+.grid-3 { grid-template-columns: repeat(3, 1fr); }
+.grid-4 { grid-template-columns: repeat(4, 1fr); }
+
+@media (max-width: 1024px) {
+  .grid-4 { grid-template-columns: repeat(2, 1fr); }
+  .grid-3 { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 768px) {
+  .app-sidebar { transform: translateX(-100%); }
+  .app-sidebar.open { transform: translateX(0); }
+  .app-main { margin-left: 0; }
+  .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+}
+
+/* ============================================
+   Login Page
+   ============================================ */
+.login-page {
+  min-height: 100vh;
+  /* `100dvh` respeita a barra do navegador no celular; o `100vh` acima é o
+     fallback para quem não suporta `dvh`. Sem isto, a tela de abertura nascia
+     com uma faixa cortada embaixo no mobile. */
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* Toque da marca no fundo da abertura: um brilho azul suave no topo sobre o
+     fundo do app, em vez do cinza chapado. Discreto de propósito — a marca de
+     verdade é o logo no cartão. */
+  background:
+    radial-gradient(120% 60% at 50% -10%, rgba(0,122,255,0.10), transparent 60%),
+    var(--color-bg);
+  padding: 24px 20px calc(24px + env(safe-area-inset-bottom));
+}
+
+.login-card {
+  width: 100%;
+  max-width: 380px;
+}
+
+.login-logo {
+  text-align: center;
+  margin-bottom: 28px;
+}
+
+.login-logo-icon {
+  width: 64px;
+  height: 64px;
+  background: var(--color-blue);
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 28px;
+  font-weight: 700;
+  margin: 0 auto 12px;
+}
+.login-logo-img {
+  /* Antes 200px: com o logo vertical do RASTOR (empilhado) ficava grande
+     demais e dominava a abertura. 168px equilibra logo e formulário, e o
+     `max-width` protege o logo do tenant (white-label), que pode ser largo. */
+  width: 168px;
+  max-width: 72%;
+  height: auto;
+  display: block;
+  margin: 0 auto 14px;
+}
+
+.login-logo h1 {
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--color-text-primary);
+}
+
+.login-logo p {
+  font-size: 15px;
+  color: var(--color-text-secondary);
+  margin-top: 4px;
+}
+
+.login-form {
+  background: var(--color-surface);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+}
+
+.login-error {
+  margin: 16px 20px 0;
+  padding: 10px 14px;
+  background: rgba(255, 59, 48, 0.08);
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  color: var(--color-red);
+}
+
+.login-actions {
+  padding: 16px 20px 20px;
+}
+
+/* ============================================
+   Pagination
+   ============================================ */
+.ios-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 0;
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}
+
+.ios-pagination-buttons {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* --- Ir ao topo / ao fim da lista ----------------------------------------
+ *
+ * Flutuam no canto inferior direito, sobre o conteudo. Com 500 ou 1000
+ * registros por pagina, voltar ao topo arrastando e trabalho de verdade.
+ *
+ * O canto direito e nao o esquerdo porque a esquerda ja tem o menu, e o
+ * inferior porque e para la que a mao vai depois de rolar. `position: fixed`
+ * ancorado na janela: o botao acompanha a leitura sem calculo nenhum. */
+.ios-scroll-edge {
+  position: fixed;
+  right: 20px;
+  bottom: 24px;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  /* Respeita a faixa de gestos do iPhone, que fica colada na borda de baixo. */
+  padding-bottom: env(safe-area-inset-bottom, 0);
+}
+
+/* A faixa que impede a sobreposicao.
+ *
+ * Flutuando sobre o conteudo, no canto inferior direito, os botoes caiam
+ * exatamente sobre a coluna de ACOES: o de descer cobria o "X" de excluir das
+ * ultimas linhas e roubava o clique.
+ *
+ * O espaco e reservado quando a PAGINA rola, nao quando o botao aparece. A
+ * primeira condicao nao muda enquanto se rola; a segunda muda o tempo todo, e
+ * amarrar a faixa a ela faria o conteudo se mexer no meio da rolagem — pior
+ * que a sobreposicao que se quer resolver.
+ *
+ * 60px = os 28 do botao, mais os 20 da margem, mais folga para o clique nao
+ * encostar na borda do que esta ao lado. */
+body.tem-atalho-rolagem .app-content {
+  padding-right: 60px;
+}
+
+/* A aparencia vem de `.ios-nav-seta`, compartilhada com as setas da tabela.
+ * Aqui so a sombra, que estes precisam por flutuarem sobre o conteudo — os da
+ * tabela ficam numa barra de fundo proprio e nao precisam se destacar dela. */
+.ios-scroll-edge .ios-nav-seta {
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+}
+
+/* No celular o alvo precisa caber no dedo (44pt) e nao pode tapar a barra de
+ * acoes que algumas telas ancoram embaixo. */
+@media (max-width: 768px) {
+  .ios-scroll-edge { right: 14px; bottom: 16px; }
+  /* Mesmos 28px do desktop e da seta da tabela — um tamanho so em todo lugar.
+   * Havia aqui um aumento para 44px, o minimo de toque acessivel; foi retirado
+   * a pedido, em favor da consistencia. */
+  /* No celular a faixa lateral descentralizava os cartoes: 12px de um lado e
+   * 50px do outro, numa tela de 375px, parecia erro de layout (reclamado em
+   * 22/09/2026 com print da tela de OS). A folga passa para BAIXO: os botoes
+   * flutuam sobre o conteudo durante a rolagem, e no fim da pagina o ultimo
+   * cartao sobe acima deles, entao as acoes dele continuam clicaveis. */
+  body.tem-atalho-rolagem .app-content { padding-right: 12px; padding-bottom: 96px; }
+}
+
+/* Quantos registros por pagina. Fica junto de Anterior/Proximo porque e a
+ * mesma pergunta — quanto se ve de cada vez — e separar os dois faria procurar
+ * em dois cantos da tela. */
+.ios-page-size {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+  margin-right: 4px;
+}
+
+.ios-page-size select {
+  padding: 5px 26px 5px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  /* A seta propria do sistema fica desalinhada com o resto do painel; esta e
+   * desenhada para acompanhar a altura reduzida do controle. */
+  appearance: none;
+  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath fill='%238e8e93' d='M0 0h10L5 6z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 9px center;
+}
+
+.ios-page-size select:hover { border-color: var(--color-blue); }
+.ios-page-size select:focus-visible {
+  outline: 2px solid var(--color-blue);
+  outline-offset: 1px;
+}
+
+/* No celular o rotulo por extenso rouba a linha inteira da barra. O numero e o
+ * que importa; "Exibir 20 por pagina" vira so o seletor. */
+@media (max-width: 600px) {
+  .ios-page-size span { display: none; }
+}
+
+.ios-pagination-btn {
+  /* "Anterior" e "Proximo" saiam com 14px num botao de 33px — tres pixels e
+   * dois pontos e meio de corpo a mais que o resto da tela, numa barra que
+   * fica logo abaixo da lista inteira de botoes de 32px. */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--btn-altura);
+  padding: 7px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--btn-raio);
+  background: var(--color-surface);
+  font-family: var(--font-family);
+  font-size: var(--btn-corpo);
+  color: var(--color-blue);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.ios-pagination-btn:hover {
+  background: var(--color-surface-secondary);
+}
+
+.ios-pagination-btn:disabled {
+  color: var(--color-text-placeholder);
+  cursor: default;
+}
+
+.ios-pagination-btn.active {
+  background: var(--color-blue);
+  color: white;
+  border-color: var(--color-blue);
+}
+
+/* ============================================
+   iOS Toast/Alert
+   ============================================ */
+.ios-toast {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  padding: 12px 20px;
+  background: var(--color-surface);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  font-size: 15px;
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  animation: slideIn 0.35s cubic-bezier(0.25, 1, 0.5, 1);
+  max-width: 400px;
+}
+
+@keyframes slideIn {
+  from { transform: translateX(100%); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+/* ============================================
+   Dashboard - layout do briefing (cards compactos coloridos)
+   ============================================ */
+.dashboard { padding-bottom: 32px; }
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  margin-bottom: 8px;
+}
+@media (max-width: 640px)  { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+
+.kpi-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 14px 14px 16px;
+  border-radius: 14px;
+  cursor: default;
+  transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.18s;
+  position: relative;
+  overflow: hidden;
+}
+.kpi-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+}
+.kpi-icon {
+  width: 36px; height: 36px;
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 10px;
+}
+.kpi-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  margin-bottom: 4px;
+  opacity: 0.85;
+}
+.kpi-value {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.4px;
+  line-height: 1.1;
+}
+
+/* Plano de uso */
+.dashboard-plan-card {
+  margin-bottom: 24px;
+  padding: 18px 22px;
+}
+.dashboard-plan-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+.dashboard-plan-icon {
+  width: 44px; height: 44px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--color-blue) 0%, #0066CC 100%);
+  display: flex; align-items: center; justify-content: center;
+  color: #fff; font-weight: 700; font-size: 14px; flex-shrink: 0;
+}
+.dashboard-plan-title { font-size: 16px; font-weight: 600; }
+.dashboard-plan-sub { font-size: 13px; color: var(--color-text-secondary); }
+.dashboard-plan-num { font-size: 22px; font-weight: 700; line-height: 1; }
+.dashboard-plan-num-sep { font-size: 14px; font-weight: 400; color: var(--color-text-secondary); }
+.dashboard-plan-pct { font-size: 12px; color: var(--color-text-secondary); margin-top: 2px; }
+.dashboard-plan-bar {
+  height: 6px;
+  background: var(--color-separator);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.dashboard-plan-bar-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Mini cards financeiros (3 lado a lado) */
+.dashboard-mini-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+@media (max-width: 768px) { .dashboard-mini-grid { grid-template-columns: 1fr; } }
+
+.dashboard-mini {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 20px;
+}
+.dashboard-mini-label {
+  font-size: 13px;
+  color: var(--color-text-secondary);
+  margin-bottom: 4px;
+}
+.dashboard-mini-value {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+  color: var(--color-text-primary);
+  line-height: 1.1;
+}
+.dashboard-mini-icon {
+  width: 48px; height: 48px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+
+/* Titulos de secao do dashboard */
+.dashboard-section-title {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: var(--color-text-tertiary);
+  margin: 28px 0 12px;
+  padding: 0 4px;
+}
+.dashboard-section-title:first-of-type { margin-top: 8px; }
+
+/* Cards financeiros (Receita / Despesas / Lucro - linha grande) */
+.finance-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 8px;
+}
+@media (max-width: 768px) { .finance-grid { grid-template-columns: 1fr; } }
+
+.finance-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 22px 24px;
+}
+.finance-label {
+  font-size: 13px;
+  color: var(--color-text-secondary);
+  margin-bottom: 6px;
+  font-weight: 500;
+}
+.finance-value {
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  line-height: 1.05;
+}
+.finance-sub {
+  font-size: 12px;
+  color: var(--color-text-tertiary);
+  margin-top: 4px;
+}
+.finance-icon {
+  width: 56px; height: 56px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+
+/* ============================================
+   Dashboard - layout CentralMax adaptado (.cm-*)
+   ============================================ */
+
+/* Variaveis derivadas para o tema */
+.dashboard.cm {
+  --cm-primary: #007AFF;        --cm-primary-light: rgba(0,122,255,0.10);
+  --cm-success: #34C759;        --cm-success-light: rgba(52,199,89,0.10);
+  --cm-warning: #FF9500;        --cm-warning-light: rgba(255,149,0,0.10);
+  --cm-danger:  #FF3B30;        --cm-danger-light:  rgba(255,59,48,0.10);
+  --cm-secondary: #30B0C7;      --cm-secondary-light: rgba(48,176,199,0.10);
+  --cm-info:    #5AC8FA;        --cm-info-light:    rgba(90,200,250,0.10);
+  --cm-text-primary: var(--color-text-primary);
+  --cm-text-secondary: var(--color-text-secondary);
+  --cm-text-muted: var(--color-text-tertiary);
+  --cm-border: var(--color-separator);
+  --cm-bg-card: var(--color-surface, #fff);
+  --cm-shadow-md: 0 1px 3px rgba(0,0,0,0.06), 0 2px 8px rgba(0,0,0,0.04);
+  --cm-shadow-sm: 0 1px 3px rgba(0,0,0,0.05);
+  --cm-radius-sm: 10px;
+  --cm-radius-md: 12px;
+  --cm-radius-lg: 14px;
+}
+
+/* CARROSSEL TOP STATS (10 cards coloridos) */
+.cm-stat-carousel {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 12px;
+  margin-bottom: 20px;
+}
+@media (max-width: 1100px) { .cm-stat-carousel { grid-template-columns: repeat(4, 1fr); } }
+@media (max-width: 880px)  { .cm-stat-carousel { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 600px)  { .cm-stat-carousel { grid-template-columns: repeat(2, 1fr); } }
+
+.cm-stat-item {
+  border-radius: var(--cm-radius-md);
+  padding: 14px 12px;
+  text-align: center;
+  cursor: default;
+  transition: transform 0.18s cubic-bezier(0.16,1,0.3,1), box-shadow 0.18s;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.cm-stat-item:hover { transform: translateY(-2px); box-shadow: var(--cm-shadow-sm); }
+.cm-stat-icon {
+  width: 36px; height: 36px;
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+}
+.cm-stat-title {
+  font-size: 11px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.4px;
+  margin: 0; line-height: 1.2;
+}
+.cm-stat-number {
+  font-size: 22px; font-weight: 700; margin: 0;
+  line-height: 1; letter-spacing: -0.4px;
+}
+
+/* Variantes de cor (familia) */
+.cm-bg-primary    { background: var(--cm-primary-light); }
+.cm-bg-primary    .cm-stat-icon { background: rgba(0,122,255,0.18); color: var(--cm-primary); }
+.cm-bg-primary    .cm-stat-title, .cm-bg-primary    .cm-stat-number { color: var(--cm-primary); }
+.cm-bg-success    { background: var(--cm-success-light); }
+.cm-bg-success    .cm-stat-icon { background: rgba(52,199,89,0.18); color: var(--cm-success); }
+.cm-bg-success    .cm-stat-title, .cm-bg-success    .cm-stat-number { color: var(--cm-success); }
+.cm-bg-warning    { background: var(--cm-warning-light); }
+.cm-bg-warning    .cm-stat-icon { background: rgba(255,149,0,0.18); color: var(--cm-warning); }
+.cm-bg-warning    .cm-stat-title, .cm-bg-warning    .cm-stat-number { color: #b97a15; }
+.cm-bg-danger     { background: var(--cm-danger-light); }
+.cm-bg-danger     .cm-stat-icon { background: rgba(255,59,48,0.18); color: var(--cm-danger); }
+.cm-bg-danger     .cm-stat-title, .cm-bg-danger     .cm-stat-number { color: var(--cm-danger); }
+.cm-bg-secondary  { background: var(--cm-secondary-light); }
+.cm-bg-secondary  .cm-stat-icon { background: rgba(48,176,199,0.18); color: var(--cm-secondary); }
+.cm-bg-secondary  .cm-stat-title, .cm-bg-secondary  .cm-stat-number { color: var(--cm-secondary); }
+.cm-bg-info       { background: var(--cm-info-light); }
+.cm-bg-info       .cm-stat-icon { background: rgba(90,200,250,0.20); color: #0a84ff; }
+.cm-bg-info       .cm-stat-title, .cm-bg-info       .cm-stat-number { color: #0a84ff; }
+
+/* "Icon-only" backgrounds usados em secoes secundarias */
+.cm-bg-primary-icon   { background: rgba(0,122,255,0.12);  color: var(--cm-primary); }
+.cm-bg-success-icon   { background: rgba(52,199,89,0.12);  color: var(--cm-success); }
+.cm-bg-warning-icon   { background: rgba(255,149,0,0.12);  color: #b97a15; }
+.cm-bg-danger-icon    { background: rgba(255,59,48,0.12);  color: var(--cm-danger); }
+.cm-bg-secondary-icon { background: rgba(48,176,199,0.12); color: var(--cm-secondary); }
+.cm-bg-info-icon      { background: rgba(90,200,250,0.16); color: #0a84ff; }
+
+/* GRID 12 (8+4 ou 4+4+4) */
+.cm-row { display: flex; flex-wrap: wrap; margin: 0 -12px; }
+.cm-col-8 { flex: 0 0 66.666%; max-width: 66.666%; padding: 0 12px; display: flex; }
+.cm-col-4 { flex: 0 0 33.333%; max-width: 33.333%; padding: 0 12px; display: flex; }
+.cm-col-4.cm-flex-column { flex-direction: column; }
+.cm-col-12 { flex: 0 0 100% !important; max-width: 100% !important; padding: 0 12px; display: flex; }
+@media (max-width: 991px) {
+  .cm-col-8, .cm-col-4 { flex: 0 0 100%; max-width: 100%; }
+}
+
+/* CARDS BASE */
+.cm-card {
+  background: var(--cm-bg-card);
+  border-radius: var(--cm-radius-lg);
+  box-shadow: var(--cm-shadow-md);
+  margin-bottom: 24px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+.cm-card-body { padding: 30px; flex: 1; }
+@media (max-width: 768px) { .cm-card-body { padding: 20px; } }
+.cm-card-title    { font-size: 18px; font-weight: 600; color: var(--cm-text-primary); margin: 0 0 4px; }
+.cm-card-subtitle { font-size: 14px; color: var(--cm-text-secondary); margin: 0; }
+
+/* OVERVIEW (chart + stats lateral) */
+.cm-overview-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; }
+.cm-overview-content { display: flex; gap: 24px; }
+@media (max-width: 880px) { .cm-overview-content { flex-direction: column; } }
+.cm-overview-chart-wrap { flex: 1; min-width: 0; }
+.cm-overview-chart-area {
+  background: linear-gradient(180deg, rgba(0,122,255,0.08) 0%, rgba(0,122,255,0) 100%);
+  border-radius: var(--cm-radius-md);
+  height: 240px;
+  display: flex;
+  align-items: flex-end;
+  padding: 16px 8px 0;
+  gap: 8px;
+}
+@media (max-width: 880px) { .cm-overview-chart-area { height: 200px; } }
+.cm-chart-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.cm-chart-bar-wrap { width: 100%; display: flex; gap: 2px; justify-content: center; align-items: flex-end; height: 130px; }
+.cm-chart-bar {
+  flex: 1; max-width: 22px;
+  background: var(--cm-primary);
+  opacity: 0.85;
+  border-radius: 4px 4px 0 0;
+  transition: height 0.6s cubic-bezier(0.16,1,0.3,1);
+}
+.cm-chart-label { font-size: 11px; color: var(--cm-text-muted); }
+.cm-chart-value { font-size: 11px; font-weight: 700; color: var(--cm-text-primary); }
+.cm-overview-stats {
+  display: flex; flex-direction: column;
+  gap: 16px;
+  min-width: 200px;
+  padding-left: 24px;
+  border-left: 1px solid var(--cm-border);
+}
+@media (max-width: 880px) { .cm-overview-stats { padding-left: 0; border-left: 0; padding-top: 8px; min-width: 0; } }
+.cm-overview-stat-item { display: flex; align-items: center; gap: 12px; }
+.cm-overview-stat-icon {
+  width: 44px; height: 44px;
+  border-radius: var(--cm-radius-md);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.cm-overview-stat-value { font-size: 22px; font-weight: 700; color: var(--cm-text-primary); margin: 0; letter-spacing: -0.3px; }
+.cm-overview-stat-label { font-size: 13px; color: var(--cm-text-secondary); margin: 0; }
+.cm-overview-list { display: flex; flex-direction: column; gap: 12px; }
+.cm-overview-list-item { display: flex; align-items: center; gap: 10px; }
+.cm-overview-list-item h6 { margin: 0; font-size: 14px; font-weight: 600; color: var(--cm-text-primary); }
+.cm-overview-list-label { font-size: 13px; color: var(--cm-text-secondary); margin: 0 0 2px; }
+.cm-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.cm-dot-success { background: var(--cm-success); }
+.cm-dot-warning { background: var(--cm-warning); }
+.cm-dot-danger  { background: var(--cm-danger); }
+.cm-dot-primary { background: var(--cm-primary); }
+
+/* MINI STAT CARDS (col-4 lateral) */
+.cm-mini-stat-card {
+  background: var(--cm-bg-card);
+  border-radius: var(--cm-radius-lg);
+  box-shadow: var(--cm-shadow-md);
+  margin-bottom: 24px;
+  padding: 24px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex: 1;
+}
+.cm-mini-stat-card.cm-mini-center {
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 4px;
+}
+.cm-mini-stat-card.cm-mini-center h4 { margin: 4px 0; }
+.cm-mini-stat-content h4 {
+  font-size: 22px; font-weight: 700; color: var(--cm-text-primary);
+  margin: 0 0 6px; letter-spacing: -0.3px;
+}
+.cm-mini-stat-content p { margin: 0; }
+.cm-mini-stat-label { font-size: 13px; color: var(--cm-text-secondary); margin-bottom: 8px !important; }
+.cm-trend { display: inline-flex; gap: 6px; font-size: 13px; }
+.cm-mini-bold { color: var(--cm-text-primary); font-weight: 600; }
+.cm-mini-soft { color: var(--cm-text-muted); font-size: 12px; }
+.cm-mini-stat-icon {
+  width: 48px; height: 48px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+
+/* RESUMO DA SEMANA (stats list) */
+.cm-stats-list { display: flex; flex-direction: column; gap: 20px; }
+.cm-stats-list-item { display: flex; align-items: center; justify-content: space-between; }
+.cm-stats-list-left { display: flex; align-items: center; gap: 12px; }
+.cm-stats-list-icon {
+  width: 40px; height: 40px;
+  border-radius: var(--cm-radius-md);
+  display: flex; align-items: center; justify-content: center;
+}
+.cm-stats-list-title { margin: 0 0 2px; font-size: 14px; font-weight: 600; color: var(--cm-text-primary); }
+.cm-stats-list-subtitle { margin: 0; font-size: 13px; color: var(--cm-text-secondary); }
+.cm-stats-list-badge {
+  padding: 5px 10px;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* ACCENT CARD (Servicos Populares) */
+.cm-accent-card {
+  background: var(--cm-primary);
+  border-radius: var(--cm-radius-lg);
+  box-shadow: var(--cm-shadow-md);
+  margin-bottom: 24px;
+  overflow: hidden;
+  width: 100%;
+}
+.cm-accent-card-header { padding: 24px 30px 0; color: #fff; }
+.cm-accent-card-header h4 { font-weight: 600; color: #fff; margin: 0 0 4px; font-size: 18px; }
+.cm-accent-card-header p { color: rgba(255,255,255,0.7); font-size: 13px; margin: 0; }
+.cm-accent-card-inner {
+  background: var(--cm-bg-card);
+  border-radius: var(--cm-radius-lg);
+  margin: 16px 8px 8px;
+  padding: 24px;
+  box-shadow: var(--cm-shadow-sm);
+}
+.cm-progress-item { margin-bottom: 18px; }
+.cm-progress-item:last-child { margin-bottom: 0; }
+.cm-progress-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.cm-progress-header h6 { margin: 0; font-size: 14px; font-weight: 600; color: var(--cm-text-primary); }
+.cm-progress-badge {
+  padding: 4px 10px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.cm-progress-track { height: 4px; border-radius: 4px; overflow: hidden; }
+.cm-track-primary   { background: rgba(0,122,255,0.12); }
+.cm-track-secondary { background: rgba(48,176,199,0.12); }
+.cm-track-success   { background: rgba(52,199,89,0.12); }
+.cm-track-warning   { background: rgba(255,149,0,0.12); }
+.cm-track-danger    { background: rgba(255,59,48,0.12); }
+.cm-progress-fill { height: 100%; border-radius: 4px; transition: width 0.6s cubic-bezier(0.16,1,0.3,1); }
+.cm-fill-primary   { background: var(--cm-primary); }
+.cm-fill-secondary { background: var(--cm-secondary); }
+.cm-fill-success   { background: var(--cm-success); }
+.cm-fill-warning   { background: var(--cm-warning); }
+.cm-fill-danger    { background: var(--cm-danger); }
+
+/* TABELA */
+.cm-table-card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+.cm-table-container { overflow-x: auto; }
+.cm-table { width: 100%; border-collapse: collapse; }
+.cm-table th {
+  padding: 12px 16px 12px 0;
+  font-size: 12px; font-weight: 700;
+  color: var(--cm-text-muted);
+  border-bottom: 1px solid var(--cm-border);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  text-align: left;
+}
+.cm-table td {
+  padding: 16px 16px 16px 0;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--cm-border);
+}
+.cm-table tr:last-child td { border-bottom: 0; }
+.cm-table tr:hover td { background: rgba(0,122,255,0.04); }
+.cm-table-user { display: flex; align-items: center; gap: 12px; }
+.cm-table-avatar {
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  background: rgba(0,122,255,0.12);
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 12px; color: var(--cm-primary);
+  flex-shrink: 0;
+}
+.cm-table-user-name { margin: 0 0 2px; font-weight: 600; color: var(--cm-text-primary); font-size: 14px; }
+.cm-table-user-role { margin: 0; font-size: 12px; color: var(--cm-text-muted); }
+.cm-badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 7px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  min-width: 80px;
+  text-align: center;
+}
+.cm-empty {
+  text-align: center;
+  color: var(--cm-text-muted);
+  padding: 40px 16px;
+  font-size: 14px;
+}
+
+/* WELCOME CARD (col-4 direita da linha 3) */
+.cm-welcome-card { text-align: center; }
+.cm-welcome-card .cm-card-body { padding: 36px 24px; }
+.cm-welcome-icon {
+  width: 64px; height: 64px;
+  border-radius: 50%;
+  background: var(--cm-primary-light);
+  color: var(--cm-primary);
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto;
+}
+.cm-welcome-desc { font-size: 13px; color: var(--cm-text-muted); margin-top: 12px; line-height: 1.5; }
+.cm-welcome-plan {
+  margin-top: 24px; padding-top: 20px;
+  border-top: 1px solid var(--cm-border);
+}
+.cm-welcome-plan-label { font-size: 11px; color: var(--cm-text-muted); text-transform: uppercase; letter-spacing: 0.4px; font-weight: 700; margin: 0 0 4px; }
+.cm-welcome-plan-name  { font-size: 16px; font-weight: 600; color: var(--cm-text-primary); margin: 0; }
+.cm-welcome-plan-sub   { font-size: 12px; color: var(--cm-text-secondary); margin: 2px 0 0; }
+
+/* iOS-style toggle */
+.ios-toggle {
+  position: relative;
+  display: inline-block;
+  width: 50px;
+  height: 30px;
+  flex-shrink: 0;
+}
+.ios-toggle input {
+  position: absolute;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  cursor: pointer;
+  z-index: 2;
+}
+.ios-toggle-slider {
+  position: absolute;
+  inset: 0;
+  background: rgba(120,120,128,0.32);
+  border-radius: 9999px;
+  transition: background 0.2s ease;
+}
+.ios-toggle-slider::before {
+  content: '';
+  position: absolute;
+  width: 26px; height: 26px;
+  left: 2px; top: 2px;
+  background: white;
+  border-radius: 50%;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.2);
+}
+.ios-toggle.on .ios-toggle-slider { background: #34C759; }
+.ios-toggle.on .ios-toggle-slider::before { transform: translateX(20px); }
+
+/* Linha de widget config no Settings */
+.dashboard-widget-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--color-surface-secondary, #f5f5f7);
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+.dashboard-widget-row:hover { background: rgba(120,120,128,0.10); }
+
+.dashboard-widget-block {
+  background: var(--color-surface-secondary, #f5f5f7);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.dashboard-widget-block .dashboard-widget-row { background: transparent !important; }
+
+.dashboard-widget-kpis {
+  padding: 10px 14px 14px 14px;
+  border-top: 0.5px solid var(--color-separator);
+  background: rgba(255,255,255,0.5);
+}
+.dashboard-kpi-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+.dashboard-kpi-row:hover { background: rgba(120,120,128,0.08); }
+
+/* iOS toggle - tamanho pequeno (para os KPIs filhos) */
+.ios-toggle.ios-toggle-sm {
+  width: 38px;
+  height: 22px;
+}
+.ios-toggle-sm .ios-toggle-slider::before {
+  width: 18px; height: 18px;
+}
+.ios-toggle-sm.on .ios-toggle-slider::before {
+  transform: translateX(16px);
+}
+
+/* Card de meta de vendas */
+.dashboard-meta-card { padding: 18px 22px; margin-bottom: 16px; }
+.dashboard-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+.dashboard-meta-label {
+  font-size: 12px;
+  color: var(--color-text-tertiary);
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+.dashboard-meta-value {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.4px;
+  color: var(--color-text-primary);
+}
+.dashboard-meta-of {
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--color-text-secondary);
+}
+.dashboard-meta-pct {
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -0.8px;
+}
+
+/* ============================================
+   Status Filter Cards - cards de contador por status
+   ============================================ */
+.status-filter-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.status-filter-card {
+  background: var(--color-surface, #fff);
+  border: 1.5px solid var(--color-separator, rgba(0,0,0,0.08));
+  border-radius: 12px;
+  padding: 12px 14px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  /* Centralizado como todo botao do painel (02/10/2026). Estes cartoes de
+     contagem apareciam alinhados a esquerda em Clientes e centralizados em
+     Indicacoes — a mesma peca com dois desenhos, lado a lado no mesmo sistema. */
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+  font-family: inherit;
+}
+.status-filter-card:hover {
+  border-color: var(--card-color);
+  transform: translateY(-1px);
+}
+.status-filter-card.active {
+  border-color: var(--card-color);
+  /* `var(--color-surface)` e NAO `white` literal (02/10/2026).
+     No tema claro o token E #ffffff, entao nada muda. No ESCURO, a cor crua
+     pintava o cartao selecionado de quase branco ao lado dos irmaos em
+     #1c1c1e — e a contagem, que herda `--color-text-primary`, ficava BRANCO
+     SOBRE BRANCO: o numero que o filtro existe para mostrar sumia. Vale para
+     toda tela com filtro de status, nao so a que acusou. */
+  background: color-mix(in srgb, var(--card-color) 9%, var(--color-surface));
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--card-color) 18%, transparent);
+}
+.status-filter-card-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--card-color);
+  margin-bottom: 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+.status-filter-card-count {
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  color: var(--color-text-primary);
+  line-height: 1;
+}
+.status-filter-card.active .status-filter-card-count {
+  color: var(--card-color);
+}
+
+/* Page header com icone colorido (item 3) */
+.app-page-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+.app-page-header-icon {
+  width: 44px; height: 44px;
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.app-page-header-icon-letter {
+  font-size: 16px;
+  font-weight: 700;
+  color: white;
+  letter-spacing: -0.3px;
+}
+.app-page-header-text { min-width: 0; flex: 1; }
+.app-page-header-title {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  color: var(--color-text-primary);
+  line-height: 1.2;
+}
+.app-page-header-sub {
+  font-size: 13px;
+  color: var(--color-text-secondary);
+  margin-top: 2px;
+}
+/* As acoes nao encolhem, e ate 22/09/2026 tambem nao quebravam linha: no
+ * celular, "Cadastro Ficticio" + "+ Novo" em Clientes passavam POR CIMA do
+ * titulo. Com `flex-wrap`, o bloco desce para a linha de baixo so quando nao
+ * cabe — um botao sozinho (o "+ Novo Lead" do Funil) continua ao lado. */
+.app-page-header { flex-wrap: wrap; }
+.app-page-header-text { flex: 1 1 140px; }
+.app-page-header-acoes { flex-shrink: 0; margin-left: auto; }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--color-border-strong); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--color-text-tertiary); }
+
+/* ============================================
+   Mobile (smartphone) - PWA optimizations
+   - Drawer overlay com blur (HIG: dim background quando drawer aberto)
+   - Touch targets >=44pt (HIG mandatory)
+   - Tabelas: scroll horizontal com 1a coluna sticky
+   - Modais: sheet fullscreen slide-up
+   - Topbar adapta iPhone SE (375px)
+   - Safe area insets para iPhone com notch
+   ============================================ */
+
+/* Overlay do drawer (so ativa em mobile) */
+.sidebar-overlay { display: none; }
+
+/* ============================================
+   Tabela-cartao — tablet e celular, nunca PC
+   ============================================
+ *
+ * A condicao NAO e so largura. Uma janela encolhida no PC tem a largura de um
+ * tablet e nada mais em comum com ele: ha mouse, ha teclado, e ha a tela
+ * inteira do lado esperando ser usada. Virar cartao ali joga espaco fora e
+ * some com a tabela que a pessoa quer ver.
+ *
+ * Duas condicoes, unidas por virgula — vale qualquer uma:
+ *
+ *   1. Ate 1366px E ponteiro grosso (dedo). O teto e 1366 e nao 1024 porque
+ *      iPad em PAISAGEM chega a 1180 e o iPad Pro a 1366 — com 1024 o tablet
+ *      deitado caia na tabela, que e justamente o caso que se quer evitar.
+ *      Nao pega PC nenhum: `pointer` e o ponteiro PRIMARIO, e no notebook com
+ *      tela sensivel ao toque o primario continua sendo o trackpad, fino.
+ *   2. Ate 600px em qualquer aparelho. Abaixo disso a tabela nao serve nem
+ *      com seta, e o cartao e a unica saida.
+ *
+ * No PC, em qualquer largura, a tabela continua tabela, e quem navega de lado
+ * sao as setas da barra.
+ */
+@media (max-width: 1366px) and (pointer: coarse), (max-width: 600px) {
+  /* Tabela vira cartao: uma linha por registro, rotulo a esquerda e valor a
+   * direita. Antes daqui havia scroll horizontal com a primeira coluna fixa —
+   * funcionava, mas obrigava a arrastar de lado para ler qualquer coisa que
+   * nao fosse a placa, e no celular ninguem faz isso.
+   *
+   * Vertical e o eixo que sobra no telefone. Por isso TODA coluna reaparece,
+   * inclusive as que as faixas de largura tinham escondido. */
+  .ios-table-wrapper, .table-responsive {
+    overflow-x: visible;
+    margin: 0;
+    padding: 0;
+  }
+  /* No cartao nao ha coluna para o lado, entao nao ha para onde a seta levar. */
+  .ios-table-barra { display: none; }
+  .ios-table { min-width: 0; width: 100%; display: block; }
+  .ios-table thead { display: none; }
+  .ios-table tbody { display: block; }
+
+  .ios-table tr {
+    display: block;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md, 12px);
+    background: var(--color-surface);
+  }
+  .ios-table tr:hover td { background: transparent; }
+
+  .ios-table td {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 6px 0;
+    border-bottom: none;
+    /* Mesma fonte da tabela. O cartao existe para NAO precisar diminuir
+     * letra nenhuma no telefone. */
+    font-size: 14px;
+    text-align: right;
+    /* No cartao o valor tem a linha inteira: nada de cortar com reticencias
+     * nem de segurar tudo numa linha so — aqui o espaco vertical e de graca e
+     * o nome do cliente cabe por extenso. */
+    min-width: 0;
+    max-width: none;
+    overflow: visible;
+    text-overflow: clip;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .ios-table th { min-width: 0; }
+  /* O rotulo que o cabecalho deixou de mostrar. Sem ele o cartao vira uma
+   * pilha de valores soltos sem dizer o que cada um e. */
+  .ios-table td::before {
+    content: attr(data-label);
+    flex: 0 0 auto;
+    max-width: 45%;
+    /* Mesmo tamanho do cabecalho da tabela: o rotulo do cartao E o cabecalho,
+     * so que repetido em cada linha. */
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    color: var(--color-text-secondary);
+    text-align: left;
+    padding-top: 2px;
+  }
+  /* Celula sem rotulo (as acoes) ocupa a linha inteira. */
+  .ios-table td[data-label=""]::before { content: none; }
+  .ios-table td[data-label=""] { justify-content: flex-end; padding-top: 10px; }
+  /* Valor vazio nao merece uma linha no cartao. */
+  .ios-table td[data-vazio="1"] { display: none !important; }
+
+  .ios-table td:first-child {
+    font-size: 16px;
+    font-weight: 600;
+    padding-bottom: 8px;
+    margin-bottom: 4px;
+    border-bottom: 0.5px solid var(--color-separator);
+  }
+  .ios-cell-sub { text-align: right; }
+}
+
+/* Badge de status do cartao (CrudPage): no DESKTOP fica na linha do titulo;
+   no CELULAR desce para a linha dos chips, junto de J16/TRACKMAX/4G (ver a
+   media query de 768px). Dois lugares no JSX, um escondido em cada largura. */
+.badge-no-titulo { display: inline-flex; }
+.badge-nos-atributos { display: none; }
+
+/* Acoes do cartao: LINHA PROPRIA e CENTRALIZADAS, em qualquer largura
+   (pedido do dono em 02/10/2026: "botao centralizado, nao a esquerda e nem a
+   direita", e "pra nao ficar aquele vao branco entre as informacoes e botao").
+   Ate aqui isto valia so no celular. No desktop a mesma linha de botoes
+   aparecia colada a esquerda nas telas que a poem EMBAIXO do cartao (Modelos
+   de Contrato, Planos da Plataforma, Empresas, Notificacoes, Automacoes) e
+   encostada na borda direita nas que a poem ao LADO do conteudo — e ali, num
+   cartao largo, sobrava uma faixa branca de meia tela entre o que se le e o
+   que se clica. Uma linha so, no meio, resolve os dois casos. */
+.acoes-cartao { flex-basis: 100%; justify-content: center; margin-top: 8px; }
+
+@media (max-width: 768px) {
+  .sidebar-overlay {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.4);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    z-index: 99;
+    animation: fadeIn 0.18s ease-out;
+  }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+  /* Touch targets: pills da sidebar mais altas */
+  .app-sidebar-item {
+    padding: 11px 16px 11px 8px;
+    font-size: 15px;
+    min-height: 44px;
+  }
+  /* O item aninhado e mais discreto no desktop (13.5px), e essa regra vence
+     a de cima por especificidade. No celular isso deixaria o SUBMENU — que e
+     quase tudo que o tecnico toca — abaixo do tamanho de leitura confortavel,
+     entao aqui ele volta ao mesmo corpo do item de raiz. */
+  .app-sidebar-section-items.aninhado .app-sidebar-item {
+    font-size: 15px;
+  }
+  .app-sidebar-section-title {
+    padding: 12px 14px 12px 12px;
+    min-height: 44px;
+    font-size: 12px;
+  }
+
+  /* O botao NAO cresce no celular (02/10/2026).
+   *
+   * Aqui ele virava 44px de altura com 18px de folga lateral, pela regra de
+   * alvo de toque de 44pt. So que o tamanho que o dono escolheu — a pilula de
+   * 32px — foi escolhido OLHANDO O CELULAR, comparando as duas telas lado a
+   * lado, e o `AcaoBtn` dos cartoes ja desenhava 32px no telefone havia um dia
+   * sem reclamacao nenhuma. Deixar este bloco faria o painel ter dois tamanhos
+   * de botao de novo, so que agora separados por largura de janela: o mesmo
+   * "Salvar" com 44px no telefone e 32px no computador.
+   *
+   * O que se perde e real e esta anotado de proposito: 32px fica abaixo dos
+   * 44pt da Apple. A contrapartida e que a pilula e LARGA (tem rotulo escrito,
+   * nao um emoji de 30x30), entao a area de toque continua grande no eixo que
+   * erra mais — o horizontal. Se algum dia alguem errar o toque na vertical,
+   * o conserto e crescer `--btn-altura`, num lugar so, e nao ressuscitar o
+   * tamanho duplo. */
+
+  /* Topbar adapta iPhone */
+  .app-topbar { padding: 8px 12px; min-height: 52px; }
+  .app-topbar-actions { gap: 6px; }
+  .app-topbar-actions span { font-size: 13px; }
+
+  /* Inputs maiores no mobile evita zoom automatico do Safari */
+  .ios-input, input[type="text"], input[type="email"], input[type="tel"],
+  input[type="password"], input[type="number"], input[type="search"],
+  textarea, select {
+    font-size: 16px !important;
+    min-height: 44px;
+  }
+  textarea { min-height: 88px; }
+
+  /* A tabela-cartao saiu daqui: ela nao depende so de largura, e sim de o
+   * aparelho ser de toque. Ver o @media proprio, logo antes deste bloco. */
+
+  /* Modais viram sheet fullscreen com slide-up. */
+  .ios-modal-overlay {
+    align-items: flex-end !important;
+    padding: 0 !important;
+  }
+  .ios-modal {
+    width: 100% !important;
+    max-width: 100% !important;
+    max-height: 92vh !important;
+    height: 92vh !important;
+    border-radius: 14px 14px 0 0 !important;
+    margin: 0 !important;
+    animation: sheetUp 0.32s cubic-bezier(0.25, 1, 0.5, 1);
+  }
+  @keyframes sheetUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+
+  /* Header do modal sticky com area de toque suficiente */
+  .ios-modal-header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: var(--color-surface);
+    border-bottom: 0.5px solid var(--color-separator);
+  }
+
+  /* Conteudo da pagina respira no mobile */
+  .app-content { padding: 12px; }
+
+  /* Os 44x44 sairam daqui pelo mesmo motivo do `.ios-btn` acima: tamanho de
+   * botao e um so, e nao um no telefone e outro no computador. */
+
+  /* Acoes do cabecalho (Sincronizar/Exportar/+ Novo) descem para a linha
+     inteira no celular e quebram entre si — antes o bloco tinha flex-shrink:0
+     e varava a tela pela direita (Modelos de Rastreador, 30/09). */
+  .app-page-header-acoes { flex-basis: 100%; margin-left: 0; }
+  .app-page-header-acoes > * { flex-wrap: wrap; }
+
+  /* No celular o badge de status sai da linha do titulo e acompanha os chips
+     na linha de baixo (pedido do dono 30/09): "INSTALADO" ao lado de "J16 4G",
+     "TRACKMAX", "4G". */
+  .badge-no-titulo { display: none; }
+  .badge-nos-atributos { display: inline-flex; }
+
+  /* Grade de campos de formulario colapsa para 1 coluna no mobile */
+  .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr !important; }
+
+  /* Form row: label acima do input em telas estreitas (Settings + modais).
+   * No mobile o rotulo e o valor empilham; sem distincao de tamanho/cor os dois
+   * pareciam o mesmo texto ("CPF/CNPJ" igual ao numero digitado). O rotulo vira
+   * menor e apagado (nome do campo), o valor continua grande e forte. */
+  .ios-form-row { flex-direction: column; align-items: stretch; }
+  .ios-form-row label {
+    min-width: 0;
+    margin-bottom: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--color-text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+  .ios-form-row input, .ios-form-row select { text-align: left; font-size: 15px; }
+
+  /* Paineis lado-a-lado que devem empilhar no mobile */
+  .stack-on-mobile { flex-direction: column !important; }
+  .stack-on-mobile > * { width: 100% !important; max-width: 100% !important; }
+}
+
+/* Agenda: linha de OS empilha status e acao abaixo em telas estreitas */
+@media (max-width: 600px) {
+  .agenda-os-row { grid-template-columns: 48px 1fr !important; row-gap: 6px; }
+  .agenda-os-row > :nth-child(3),
+  .agenda-os-row > :nth-child(4) { grid-column: 2; justify-self: start; }
+}
+
+/* iPhone SE / pequenos (375px) - top bar mais compacta */
+@media (max-width: 420px) {
+  .app-topbar-actions span.user-name { display: none; }
+  .app-topbar { padding: 6px 8px; }
+  .app-topbar-actions > div:first-child { padding: 2px 8px; }
+}
+
+/* Safe area insets - iPhone com notch (iOS 11+ standalone PWA) */
+@supports (padding: env(safe-area-inset-top)) {
+  .app-topbar {
+    padding-top: max(8px, env(safe-area-inset-top));
+    padding-left: max(12px, env(safe-area-inset-left));
+    padding-right: max(12px, env(safe-area-inset-right));
+  }
+  .app-sidebar {
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .app-content {
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
+  }
+}
+
+/* Hamburger SVG - tamanho touch-friendly */
+.hamburger-btn {
+  display: none;
+  width: 44px;
+  height: 44px;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  border-radius: 8px;
+  transition: background var(--transition-fast);
+}
+.hamburger-btn:hover { background: rgba(0,0,0,0.05); }
+.hamburger-btn:active { background: rgba(0,0,0,0.1); }
+@media (max-width: 768px) {
+  .hamburger-btn { display: inline-flex; }
+}
+
+/* Linha de filtros de uma lista (busca + selects) em tamanho reduzido.
+ * Com o `.ios-input` de formulario (17px, 44px de altura) tres filtros no
+ * celular ocupavam um terco da tela antes do primeiro registro. */
+.ios-filtros-compactos {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 0 0 16px;
+}
+.ios-filtros-compactos .ios-input {
+  width: auto;
+  padding: 7px 12px;
+  font-size: 14px;
+  letter-spacing: 0;
+  border-radius: 10px;
+}
+.ios-filtros-compactos input.ios-input { flex: 0 1 260px; }
+.ios-filtros-compactos select.ios-input { flex: 0 1 170px; }
+@media (max-width: 600px) {
+  /* Busca na linha inteira, os dois selects dividindo a de baixo. */
+  .ios-filtros-compactos input.ios-input { flex: 1 1 100%; }
+  .ios-filtros-compactos select.ios-input { flex: 1 1 0; min-width: 0; }
+}
+/* O bloco de celular abaixo impoe 16px + 44px de altura a todo campo. Os 16px
+ * ficam (abaixo disso o Safari da zoom ao tocar no campo); a altura cai para
+ * 36px, que e o que de fato encolhe a linha de filtros. */
+@media (max-width: 768px) {
+  .ios-filtros-compactos .ios-input { min-height: 36px; padding: 6px 12px; }
+}
+
+/* ============================================
+   Filtros por valor de campo (fabricante, modelo...)
+   ============================================
+   Ficam sob a busca porque sao a mesma acao — reduzir a lista — e separa-los
+   faria procurar em dois cantos da tela. Lista suspensa, e nao cartoes como
+   os de status, porque o conjunto de valores vem do banco e pode ter dezenas
+   de itens. */
+.ios-facet-filters {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.ios-facet-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+}
+
+.ios-facet-filter select {
+  padding: 5px 26px 5px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  /* Limite para o nome longo nao empurrar o seletor seguinte para fora da
+     linha; o texto inteiro continua visivel na lista aberta. */
+  max-width: 260px;
+  appearance: none;
+  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath fill='%238e8e93' d='M0 0h10L5 6z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 9px center;
+}
+
+.ios-facet-filter select:hover { border-color: var(--color-blue); }
+.ios-facet-filter select:focus-visible {
+  outline: 2px solid var(--color-blue);
+  outline-offset: 1px;
+}
+/* Filtro aplicado fica azul: de relance se ve que a lista NAO esta inteira —
+   sem isso, uma tabela filtrada e uma tabela vazia tem a mesma aparencia. */
+.ios-facet-filter select.ativo {
+  border-color: var(--color-blue);
+  color: var(--color-blue);
+}
+
+.ios-facet-clear {
+  border: 0;
+  background: none;
+  padding: 5px 4px;
+  font-family: var(--font-family);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-blue);
+  cursor: pointer;
+}
+.ios-facet-clear:hover { text-decoration: underline; }
+
+/* No celular o rotulo por extenso rouba a linha; o seletor ja diz o que e. */
+@media (max-width: 600px) {
+  .ios-facet-filters { gap: 8px; }
+  .ios-facet-filter { flex: 1 1 45%; }
+  .ios-facet-filter select { width: 100%; max-width: none; }
+}
+
+/* ============================================
+   Cadastro da Empresa
+   ============================================
+
+   Classe propria em vez de reaproveitar `.ios-form-row`.
+
+   Aquela linha e desenhada para o formato de Ajustes do iOS — rotulo a
+   esquerda, valor a DIREITA, tudo numa linha so — e por isso alinha o input a
+   direita e desenha um separador absoluto na base. Usada numa grade de duas
+   colunas com rotulo em cima, o resultado foi um formulario com todos os
+   valores encostados na borda direita, longe do rotulo a que pertencem, e
+   riscos de separador atravessando as celulas.
+
+   Aqui o campo e um bloco: rotulo em cima, controle embaixo, com moldura
+   propria. */
+
+.cadastro-campo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+}
+
+.cadastro-campo > label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  letter-spacing: 0;
+  min-width: 0;
+}
+
+.cadastro-campo input,
+.cadastro-campo select,
+.cadastro-campo textarea {
+  width: 100%;
+  min-width: 0;
+  text-align: left;
+  padding: 9px 12px;
+  border: 1px solid var(--color-separator);
+  border-radius: 8px;
+  background: var(--color-surface-secondary, transparent);
+  font-family: var(--font-family);
+  font-size: 15px;
+  color: var(--color-text-primary);
+  outline: none;
+  letter-spacing: -0.2px;
+}
+
+.cadastro-campo input:focus,
+.cadastro-campo select:focus,
+.cadastro-campo textarea:focus {
+  border-color: var(--color-blue);
+}
+
+.cadastro-campo input:disabled,
+.cadastro-campo select:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.cadastro-campo .cadastro-ajuda {
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--color-text-tertiary);
+}
+
+/* ===========================================================================
+   FUNIL - CONVERSAO POR ORIGEM: todos os canais na MESMA linha
+   ===========================================================================
+   A grade era `repeat(auto-fit, minmax(180px, 1fr))`, e com isso o numero de
+   colunas dependia da largura da janela: com seis origens cadastradas a sexta
+   caia sozinha para uma segunda linha assim que a tela encolhia um pouco (foi
+   o print do dono em 02/10 - "acomode esses cards para caber tudo na mesma
+   linha"), deixando um canal orfao embaixo e um vazio enorme ao lado dele.
+
+   Aqui as colunas sao QUANTAS forem as origens (`--origens`, injetado pela
+   tela), e o minimo e 0 - sem o `minmax(0, ...)` o conteudo define um minimo
+   implicito de `auto` e a grade estoura a largura do cartao em vez de
+   encolher. No celular isso espremeria seis caixas em 360px, entao abaixo de
+   760px volta a grade que quebra em varias linhas. */
+.funil-origens {
+  display: grid;
+  grid-template-columns: repeat(var(--origens, 3), minmax(0, 1fr));
+  gap: 8px;
+}
+
+.funil-origens > * {
+  min-width: 0; /* deixa o filho encolher; sem isso o texto longo nao trunca */
+}
+
+@media (max-width: 760px) {
+  .funil-origens {
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  }
+}

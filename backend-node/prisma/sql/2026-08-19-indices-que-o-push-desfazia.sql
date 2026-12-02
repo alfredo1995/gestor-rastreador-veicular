@@ -1,0 +1,49 @@
+-- dialeto: mysql
+--
+-- Escrito quando o MariaDB era producao (ate 19/08/2026). Todo o conteudo
+-- deste arquivo esta declarado nos DOIS schemas Prisma, entao uma instalacao
+-- nova sobre PostgreSQL recebe a mesma estrutura pelo `prisma db push` — este
+-- delta existe so para o banco MariaDB que ja estava de pe. Conferido em
+-- 21/08/2026, coluna a coluna, contra schema.postgres.prisma.
+
+-- Recria o indice de leitura do mapa, e fecha a porta de onde ele sumiu
+--
+-- MOTIVO
+-- Seis indices existiam APENAS nos arquivos desta pasta, sem contraparte no
+-- `schema.prisma`. Como o deploy de instalacao aplica o schema com
+-- `prisma db push`, e o push reconcilia o banco com o schema, tudo que ele nao
+-- conhece e DESFEITO. Quatro deles ainda estao de pe em producao so porque o
+-- deploy de rotina nao roda o push — o estrago apareceria no proximo servidor
+-- recem-instalado, e em silencio.
+--
+-- Os quatro que sobreviveram passaram a ser declarados no `schema.prisma`
+-- (uk_chips_device, uk_geofences_externo e os dois de `vehicles`). Dois deles
+-- sao UNIQUE e nao sao detalhe de desempenho: sem `uk_chips_device`, dois
+-- chips podem apontar para o mesmo rastreador; sem `uk_geofences_externo`,
+-- cada rodada da sincronizacao duplica as geocercas.
+--
+-- Dois nao sobreviveram, e este arquivo trata deles:
+--
+--   idx_last_positions_tenant_updated  RECRIADO. A tela do mapa pede "as
+--       posicoes desta empresa, mais recentes primeiro" a cada 60 segundos por
+--       aba aberta, e o indicador de frescor le a mais nova. E exatamente este
+--       par de colunas.
+--
+--   idx_last_positions_vehicle_tenant  NAO recriado, de proposito. Nenhuma
+--       consulta do sistema filtra `last_positions` por veiculo sem o tenant
+--       junto — o upsert do worker usa (tenant_id, vehicle_id), que o UNIQUE
+--       ja cobre. Um indice a mais custa escrita em toda atualizacao de
+--       posicao, que hoje sao 400 linhas a cada 2 minutos, para nao servir a
+--       consulta nenhuma. Se um dia aparecer essa consulta, ele volta.
+--
+-- O QUE NAO FOI FEITO
+-- `statusCounts` roda um GROUP BY por status em 15 tabelas e nenhuma tem
+-- (tenant_id, status). Nao foi criado agora: as maiores dessas tabelas tem
+-- centenas de linhas (402 veiculos, 402 rastreadores, 376 chips), e 15 indices
+-- novos custariam escrita em todo cadastro para ganhar tempo que ninguem
+-- percebe. Vale criar quando alguma passar de algumas dezenas de milhares.
+--
+-- Aditivo e reaplicavel.
+
+ALTER TABLE last_positions
+  ADD INDEX IF NOT EXISTS idx_last_positions_tenant_updated (tenant_id, updated_at);

@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RASTOR — Mapa de Arquitetura</title>
+<style>
+  :root{
+    --blue:#007aff; --green:#34c759; --orange:#ff9500; --red:#ff3b30;
+    --purple:#af52de; --indigo:#5856d6; --teal:#30b0c7; --yellow:#ffcc00;
+    --bg:#f2f2f7; --card:#fff; --ink:#1c1c1e; --ink2:#3c3c43; --muted:#8e8e93;
+    --sep:rgba(60,60,67,0.12);
+    --shadow:0 1px 3px rgba(0,0,0,.06),0 2px 8px rgba(0,0,0,.04);
+    --shadow-lg:0 4px 12px rgba(0,0,0,.08),0 8px 24px rgba(0,0,0,.06);
+  }
+  @media (prefers-color-scheme:dark){
+    :root{--bg:#000;--card:#1c1c1e;--ink:#f2f2f7;--ink2:#ebebf5;--muted:#8e8e93;--sep:rgba(84,84,88,.65);
+      --shadow:0 1px 3px rgba(0,0,0,.5);--shadow-lg:0 8px 24px rgba(0,0,0,.6);}
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,"SF Pro Display","SF Pro Text",Inter,"Segoe UI",Roboto,sans-serif;
+    background:var(--bg);color:var(--ink);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased;}
+  code,.mono{font-family:"SF Mono","Fira Code","JetBrains Mono",Menlo,monospace;font-size:.86em;}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 24px 80px;}
+  header.hero{padding:56px 24px 40px;max-width:1180px;margin:0 auto;}
+  h1{font-size:32px;font-weight:700;letter-spacing:-.022em;}
+  .sub{color:var(--muted);font-size:16px;margin-top:8px;max-width:760px;}
+  .hero .meta{margin-top:18px;display:flex;flex-wrap:wrap;gap:8px;}
+  .pill{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;
+    padding:6px 12px;border-radius:20px;background:rgba(0,122,255,.10);color:var(--blue);}
+  .pill.g{background:rgba(52,199,89,.12);color:var(--green)}
+  .pill.o{background:rgba(255,149,0,.12);color:var(--orange)}
+  .pill.r{background:rgba(255,59,48,.12);color:var(--red)}
+  .pill.p{background:rgba(175,82,222,.12);color:var(--purple)}
+  .pill.gray{background:rgba(142,142,147,.16);color:var(--muted)}
+
+  nav.toc{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 82%,transparent);
+    backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);
+    border-bottom:1px solid var(--sep);padding:12px 24px;}
+  nav.toc .inner{max-width:1180px;margin:0 auto;display:flex;flex-wrap:wrap;gap:6px;}
+  nav.toc a{font-size:13px;font-weight:600;color:var(--ink2);text-decoration:none;
+    padding:6px 12px;border-radius:10px;transition:.15s cubic-bezier(.16,1,.3,1);}
+  nav.toc a:hover{background:rgba(0,122,255,.08);color:var(--blue)}
+
+  section{margin-top:38px;scroll-margin-top:70px;}
+  h2{font-size:22px;font-weight:700;letter-spacing:-.02em;display:flex;align-items:center;gap:10px;margin-bottom:4px;}
+  h2 .dot{width:10px;height:10px;border-radius:3px;background:var(--blue)}
+  .sec-sub{color:var(--muted);font-size:14px;margin-bottom:16px;}
+  h3{font-size:17px;font-weight:600;margin:20px 0 10px;}
+
+  .card{background:var(--card);border-radius:14px;box-shadow:var(--shadow);padding:24px;margin-bottom:16px;}
+  .grid{display:grid;gap:16px}
+  .g2{grid-template-columns:repeat(2,1fr)}
+  .g3{grid-template-columns:repeat(3,1fr)}
+  .g4{grid-template-columns:repeat(4,1fr)}
+  @media(max-width:900px){.g2,.g3,.g4{grid-template-columns:1fr}}
+
+  .kpi{background:var(--card);border-radius:12px;padding:16px;box-shadow:var(--shadow);border-left:4px solid var(--blue);}
+  .kpi .n{font-size:26px;font-weight:700;letter-spacing:-.02em;line-height:1}
+  .kpi .l{font-size:11.5px;text-transform:uppercase;letter-spacing:.3px;font-weight:600;color:var(--muted);margin-top:6px}
+  .kpi.g{border-color:var(--green)} .kpi.o{border-color:var(--orange)}
+  .kpi.r{border-color:var(--red)} .kpi.p{border-color:var(--purple)} .kpi.t{border-color:var(--teal)}
+
+  table{width:100%;border-collapse:collapse;font-size:13.5px;}
+  th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--sep);vertical-align:top}
+  th{font-size:11.5px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);font-weight:600}
+  tr:last-child td{border-bottom:none}
+  td .mono{background:rgba(142,142,147,.12);padding:1px 6px;border-radius:6px}
+
+  .badge{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px;text-transform:uppercase;letter-spacing:.3px}
+  .b-ok{background:rgba(52,199,89,.14);color:var(--green)}
+  .b-div{background:rgba(255,59,48,.14);color:var(--red)}
+  .b-warn{background:rgba(255,149,0,.14);color:var(--orange)}
+  .b-leg{background:rgba(142,142,147,.18);color:var(--muted)}
+
+  .taglist{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+  .tag{font-size:12px;font-weight:600;padding:4px 10px;border-radius:8px;background:rgba(0,122,255,.08);color:var(--blue)}
+  .tag.gray{background:rgba(142,142,147,.14);color:var(--ink2)}
+
+  .flow{background:var(--card);border-radius:14px;padding:22px;box-shadow:var(--shadow);font-size:13.5px;line-height:2}
+  .flow .step{display:inline-block;padding:3px 10px;border-radius:8px;background:rgba(0,122,255,.10);color:var(--blue);font-weight:600;margin:2px}
+  .flow .arw{color:var(--muted);margin:0 4px}
+  .flow .ext{background:rgba(255,149,0,.12);color:var(--orange)}
+  .flow .db{background:rgba(52,199,89,.12);color:var(--green)}
+
+  .callout{border-radius:14px;padding:18px 20px;margin-bottom:16px;font-size:14px}
+  .callout.warn{background:rgba(255,149,0,.10);border:1px solid rgba(255,149,0,.25)}
+  .callout.danger{background:rgba(255,59,48,.10);border:1px solid rgba(255,59,48,.25)}
+  .callout b{font-weight:700}
+  ul.clean{list-style:none;margin-top:6px}
+  ul.clean li{padding:6px 0 6px 22px;position:relative;border-bottom:1px solid var(--sep);font-size:13.5px}
+  ul.clean li:last-child{border-bottom:none}
+  ul.clean li::before{content:"";position:absolute;left:4px;top:13px;width:7px;height:7px;border-radius:50%;background:var(--blue)}
+  ul.clean li.r::before{background:var(--red)} ul.clean li.o::before{background:var(--orange)}
+  footer{margin-top:50px;color:var(--muted);font-size:12.5px;text-align:center;padding-top:24px;border-top:1px solid var(--sep)}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:10px}
+  .legend span{display:inline-flex;align-items:center;gap:5px}
+  .sq{width:12px;height:12px;border-radius:3px;display:inline-block}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <h1>RASTOR — Mapa de Arquitetura</h1>
+  <p class="sub">ERP SaaS multi-tenant para empresas de rastreamento veicular. Documento consolidado a partir da <b>leitura direta do código-fonte</b> (não da documentação, que foi auditada e estava desatualizada).</p>
+  <div class="meta">
+    <span class="pill">Gerado em 2026-08-05</span>
+    <span class="pill g">Estado funcional real: v6.3.0</span>
+    <span class="pill o">TMAX TELECOM · CNPJ 60.505.378/0001-79</span>
+    <span class="pill gray">Fonte: 439 arquivos versionados</span>
+  </div>
+</header>
+
+<nav class="toc"><div class="inner">
+  <a href="#visao">Visão geral</a>
+  <a href="#componentes">Componentes</a>
+  <a href="#backend-node">Backend Node</a>
+  <a href="#backend-php">Backend PHP</a>
+  <a href="#frontend">Frontend</a>
+  <a href="#mobile">Mobile</a>
+  <a href="#site">Site + Tools</a>
+  <a href="#banco">Banco de dados</a>
+  <a href="#integracoes">Integrações</a>
+  <a href="#infra">Infra / Deploy</a>
+  <a href="#fluxos">Fluxos</a>
+  <a href="#deps">Dependências</a>
+  <a href="#divergencias">Divergências</a>
+  <a href="#pendencias">Pendências</a>
+</div></nav>
+
+<div class="wrap">
+
+  <!-- VISAO GERAL -->
+  <section id="visao">
+    <h2><span class="dot"></span>Visão geral</h2>
+    <p class="sec-sub">Números reais extraídos do código em cada camada.</p>
+    <div class="grid g4">
+      <div class="kpi"><div class="n">48</div><div class="l">Módulos Node</div></div>
+      <div class="kpi g"><div class="n">229</div><div class="l">Rotas Node</div></div>
+      <div class="kpi o"><div class="n">56</div><div class="l">Models Prisma</div></div>
+      <div class="kpi p"><div class="n">48</div><div class="l">Páginas web</div></div>
+      <div class="kpi t"><div class="n">41</div><div class="l">Controllers PHP</div></div>
+      <div class="kpi r"><div class="n">174</div><div class="l">Rotas PHP</div></div>
+      <div class="kpi"><div class="n">~41</div><div class="l">Telas mobile</div></div>
+      <div class="kpi g"><div class="n">9</div><div class="l">Integrações externas</div></div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      RASTOR entrega o negócio de rastreamento em quatro frentes de código: um <b>backend Node</b> (produção na VPS), um <b>backend PHP legado</b> (cPanel, mantido vivo), um <b>painel web React (PWA)</b>, um <b>app React Native</b> com stack dedicado para o técnico instalador, além de uma <b>landing de marketing</b> estática e um <b>pipeline de imagens</b>. Tudo sobre um único banco MariaDB multi-tenant.
+    </div>
+  </section>
+
+  <!-- COMPONENTES -->
+  <section id="componentes">
+    <h2><span class="dot" style="background:var(--purple)"></span>Componentes do sistema</h2>
+    <p class="sec-sub">Papel, status e stack de cada peça.</p>
+    <table>
+      <thead><tr><th>Componente</th><th>Papel</th><th>Stack</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td><b>Backend Node</b><br><span class="mono">backend-node/</span></td><td>Backend HTTP principal em produção (VPS)</td><td>Node 22 · TS 5.7 · Express 5 · Prisma 5</td><td><span class="badge b-ok">Ativo</span></td></tr>
+        <tr><td><b>Backend PHP</b><br><span class="mono">api/</span></td><td>Backend legado no cPanel/LiteSpeed</td><td>PHP 8.1.33 · framework próprio</td><td><span class="badge b-leg">Legado vivo</span></td></tr>
+        <tr><td><b>Frontend Web</b><br><span class="mono">frontend/</span></td><td>Painel React PWA (SPA)</td><td>React 19.2 · Vite 7.3 · Router 7</td><td><span class="badge b-ok">Ativo</span></td></tr>
+        <tr><td><b>Mobile App</b><br><span class="mono">mobile/</span></td><td>App iOS/Android + stack do instalador</td><td>Expo 54 · RN 0.81 · Navigation 7</td><td><span class="badge b-warn">Ativo · não empacotado</span></td></tr>
+        <tr><td><b>Site marketing</b><br><span class="mono">site/</span></td><td>Landing institucional single-page</td><td>HTML/CSS/JS vanilla · sem build</td><td><span class="badge b-ok">Ativo (v1.0.x)</span></td></tr>
+        <tr><td><b>Tools</b><br><span class="mono">tools/</span></td><td>Conversão de prints/logos p/ WebP</td><td>Node ESM · sharp 0.34</td><td><span class="badge b-ok">Ativo</span></td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- BACKEND NODE -->
+  <section id="backend-node">
+    <h2><span class="dot"></span>Backend Node <span class="pill" style="margin-left:8px">produção</span></h2>
+    <p class="sec-sub">Versão reportada em <span class="mono">/health</span>: <b>6.0.0-node</b>. Tudo montado sob <span class="mono">/api</span>. Node ≥22, ESM.</p>
+    <div class="grid g2">
+      <div class="card">
+        <h3>Estrutura</h3>
+        <ul class="clean">
+          <li><b>48 módulos</b> de rota · <b>229 endpoints</b> reais</li>
+          <li>Entry: <span class="mono">server.ts → app.ts (createApp)</span>, shutdown gracioso via SIGTERM/SIGINT</li>
+          <li>Auth: <b>JWT HS256 via <span class="mono">jose</span></b> (não jsonwebtoken) · bcrypt cost 12 · AES-256-CBC (<span class="mono">node:crypto</span>)</li>
+          <li>Ordem de routers importa: públicos antes dos autenticados</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Middlewares globais</h3>
+        <div class="taglist">
+          <span class="tag">helmet</span><span class="tag">cors (allowlist)</span>
+          <span class="tag">express.json 10mb</span><span class="tag">urlencoded</span>
+          <span class="tag">pino-http</span><span class="tag gray">trust proxy</span>
+        </div>
+        <h3>Rotas públicas (sem JWT)</h3>
+        <div class="taglist">
+          <span class="tag gray">/health</span><span class="tag gray">/auth/login</span>
+          <span class="tag gray">/webhooks/payments</span><span class="tag gray">/portal/auth</span>
+          <span class="tag gray">/portal/nps/:token</span><span class="tag gray">/portal/indique/:code</span>
+          <span class="tag gray">/contracts/sign/:token</span><span class="tag gray">/bot/webhook</span>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Módulos (48) — os 7 em destaque não constam no CLAUDE.md</h3>
+      <div class="taglist">
+        <span class="tag gray">auth</span><span class="tag gray">health</span><span class="tag gray">tenants</span><span class="tag gray">users</span><span class="tag gray">platform-plans</span><span class="tag gray">dashboard</span><span class="tag gray">clients</span><span class="tag gray">vehicles</span><span class="tag gray">devices</span><span class="tag gray">device-models</span><span class="tag gray">vehicle-assembly</span><span class="tag gray">chips</span><span class="tag gray">fornecedores</span><span class="tag gray">apns</span><span class="tag gray">operadoras</span><span class="tag gray">pacotes-mb</span><span class="tag gray">tecnologias</span><span class="tag gray">service-orders</span><span class="tag gray">installation-points</span><span class="tag gray">installers</span><span class="tag gray">sellers</span><span class="tag gray">invoices</span><span class="tag gray">expenses</span><span class="tag gray">cashflow</span><span class="tag gray">plans</span><span class="tag gray">tracking</span><span class="tag gray">geofences</span><span class="tag gray">sync</span><span class="tag gray">migration</span><span class="tag gray">contracts</span><span class="tag gray">support-tickets</span><span class="tag gray">notifications</span><span class="tag gray">automations</span><span class="tag gray">whatsapp</span><span class="tag gray">bot</span><span class="tag gray">plates</span><span class="tag gray">webhooks</span><span class="tag gray">settings</span><span class="tag gray">integrations</span><span class="tag gray">reports</span><span class="tag gray">bulk-import</span>
+        <span class="tag">agenda</span><span class="tag">dunning</span><span class="tag">leads</span><span class="tag">nps</span><span class="tag">payouts</span><span class="tag">referrals</span><span class="tag">client-portal</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- BACKEND PHP -->
+  <section id="backend-php">
+    <h2><span class="dot" style="background:var(--muted)"></span>Backend PHP <span class="pill gray" style="margin-left:8px">legado vivo</span></h2>
+    <p class="sec-sub">Versão <span class="mono">5.5.4</span> (index.php:106). Framework próprio, sem Composer. Ainda em produção no cPanel, com hardening recente (WAF, AES-256, rate limit).</p>
+    <div class="grid g4">
+      <div class="kpi t"><div class="n">41</div><div class="l">Controllers</div></div>
+      <div class="kpi"><div class="n">16</div><div class="l">Models</div></div>
+      <div class="kpi p"><div class="n">12</div><div class="l">Classes core</div></div>
+      <div class="kpi o"><div class="n">174</div><div class="l">Rotas</div></div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <table>
+        <thead><tr><th>Bloco de rotas</th><th>Middleware</th><th>Qtde</th></tr></thead>
+        <tbody>
+          <tr><td>Públicas</td><td><span class="mono">—</span></td><td>12</td></tr>
+          <tr><td>Super admin</td><td><span class="mono">auth · profile:super_admin</span></td><td>13</td></tr>
+          <tr><td>Protegidas (tenant)</td><td><span class="mono">auth · tenant · profile:*</span></td><td>149</td></tr>
+        </tbody>
+      </table>
+      <p style="margin-top:12px;color:var(--muted);font-size:13px">Core: Auth · Crypto · Database · Debug · Env · JWT · Model · Request · Response · Router · Security · Validator · &nbsp; Services: HttpClient · AsaasService · WhatsAppService · TraccarService · TraccarClientFactory (5).</p>
+    </div>
+  </section>
+
+  <!-- FRONTEND -->
+  <section id="frontend">
+    <h2><span class="dot" style="background:var(--indigo)"></span>Frontend Web (PWA)</h2>
+    <p class="sec-sub">React 19.2 · Vite 7.3 · <span class="mono">base:'/'</span> · <span class="mono">baseURL:'/api'</span>. Build sai em <span class="mono">public/</span>.</p>
+    <div class="grid g2">
+      <div class="card">
+        <h3>Números e comportamento</h3>
+        <ul class="clean">
+          <li><b>48 páginas</b> · <b>44 rotas</b> em App.jsx</li>
+          <li>JWT em <span class="mono">localStorage(rastor_token)</span>; 401 desloga; <b>sem refresh no cliente</b></li>
+          <li><span class="badge b-warn">Atenção</span> Sem gate de perfil por rota no front: qualquer autenticado navega para qualquer path. Controle real é no backend; front só filtra o menu.</li>
+          <li><b>Nenhuma lib de mapa ou gráfico</b> — gráficos são div+CSS</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Componentes e utils</h3>
+        <div class="taglist">
+          <span class="tag">Layout</span><span class="tag">Topbar</span><span class="tag">Sidebar</span><span class="tag">PageHeader</span><span class="tag">StatusFilterCards</span><span class="tag">CrudPage</span><span class="tag">Term (tooltips)</span>
+        </div>
+        <div class="taglist" style="margin-top:10px">
+          <span class="tag gray">formatting.js</span><span class="tag gray">ui.jsx</span><span class="tag gray">statusFilters.js</span><span class="tag gray">glossary.js</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MOBILE -->
+  <section id="mobile">
+    <h2><span class="dot" style="background:var(--green)"></span>Mobile App (React Native)</h2>
+    <p class="sec-sub">Expo SDK 54 · RN 0.81.5 · React Navigation 7 · <span class="mono">com.trackmax.rastor</span> · API <span class="mono">painel.rastor.com.br/api</span>.</p>
+    <div class="grid g2">
+      <div class="card">
+        <h3>Telas (~41)</h3>
+        <table>
+          <tbody>
+            <tr><td>Listagens (<span class="mono">listings.tsx</span>)</td><td><b>25</b></td></tr>
+            <tr><td>Placeholders (<span class="mono">placeholders.tsx</span>)</td><td><b>10</b></td></tr>
+            <tr><td>Dashboard · Login · Reports</td><td>3</td></tr>
+            <tr><td>Fechamentos (vendedor/técnico)</td><td>2</td></tr>
+            <tr><td>Instalador (Home + OS detalhe)</td><td>2</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h3>Navegação por perfil</h3>
+        <ul class="clean">
+          <li>Sem token → <b>Login</b></li>
+          <li>perfil <span class="mono">instalador</span> → <b>InstallerStack</b> (só Home + OS, sem ERP)</li>
+          <li>demais → <b>DrawerNavigator</b> (super_admin vê 2 seções; tenant vê 12 seções coloridas)</li>
+          <li>JWT em <span class="mono">AsyncStorage(rastor.token)</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- SITE + TOOLS -->
+  <section id="site">
+    <h2><span class="dot" style="background:var(--orange)"></span>Site de marketing + Tools</h2>
+    <div class="grid g2">
+      <div class="card">
+        <h3>Landing <span class="mono">site/</span></h3>
+        <p style="font-size:13.5px;color:var(--ink2)">Single-page HTML/CSS/JS vanilla, sem framework nem build. Design Cupertino igual ao painel.</p>
+        <div class="taglist" style="margin-top:10px">
+          <span class="tag">Widget de voz TTS (Web Speech API)</span><span class="tag">Lightbox 11 telas</span><span class="tag">Drawer mobile</span><span class="tag gray">nav sticky glass</span>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Pipeline <span class="mono">tools/</span></h3>
+        <p style="font-size:13.5px;color:var(--ink2)"><span class="mono">convert-images.mjs</span> (sharp): converte os prints de <span class="mono">PRINT_WEB/</span> em WebP e gera logos com fundo transparente para o <span class="mono">site/assets/</span>.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- BANCO -->
+  <section id="banco">
+    <h2><span class="dot" style="background:var(--green)"></span>Banco de dados</h2>
+    <p class="sec-sub">MariaDB 10.11 (driver <span class="mono">mysql</span> no Prisma) · container <span class="mono">rastor-db</span> · <b>56 models Prisma</b>, 5 enums · 64 tabelas no SQL estático do PHP.</p>
+    <div class="grid g3">
+      <div class="card"><h3>Multi-tenant &amp; usuários</h3><div class="taglist"><span class="tag gray">tenants</span><span class="tag gray">tenant_settings</span><span class="tag gray">tenant_integrations</span><span class="tag gray">users</span><span class="tag gray">user_permissions</span><span class="tag gray">user_sessions</span></div></div>
+      <div class="card"><h3>CRM &amp; comercial</h3><div class="taglist"><span class="tag gray">clients</span><span class="tag gray">client_leads</span><span class="tag gray">client_status_history</span><span class="tag gray">sellers</span><span class="tag gray">seller_sales</span><span class="tag gray">seller_commissions</span></div></div>
+      <div class="card"><h3>Veículos &amp; dispositivos</h3><div class="taglist"><span class="tag gray">vehicles</span><span class="tag gray">devices</span><span class="tag gray">device_models</span><span class="tag gray">chips</span><span class="tag gray">operadoras</span><span class="tag gray">apns</span><span class="tag gray">tecnologias</span></div></div>
+      <div class="card"><h3>Rastreamento</h3><div class="taglist"><span class="tag gray">tracking_devices</span><span class="tag gray">last_positions</span><span class="tag gray">tracking_events</span><span class="tag gray">geofences</span><span class="tag gray">position_history</span><span class="tag gray">plate_cache</span></div></div>
+      <div class="card"><h3>Técnico &amp; financeiro</h3><div class="taglist"><span class="tag gray">service_orders</span><span class="tag gray">installers</span><span class="tag gray">installation_points</span><span class="tag gray">invoices</span><span class="tag gray">payments</span><span class="tag gray">expenses</span><span class="tag gray">contracts</span></div></div>
+      <div class="card"><h3>Roadmap v6.3</h3><div class="taglist"><span class="tag">dunning_rules</span><span class="tag">dunning_steps</span><span class="tag">dunning_executions</span><span class="tag">nps_responses</span><span class="tag">referrals</span><span class="tag">payouts</span></div></div>
+    </div>
+  </section>
+
+  <!-- INTEGRACOES -->
+  <section id="integracoes">
+    <h2><span class="dot" style="background:var(--orange)"></span>Integrações externas</h2>
+    <p class="sec-sub">Credenciais de tenant ficam cifradas no banco (não em env global).</p>
+    <table>
+      <thead><tr><th>Serviço</th><th>Tipo</th><th>Endpoint</th><th>Onde</th></tr></thead>
+      <tbody>
+        <tr><td><b>Asaas</b></td><td>Cobrança</td><td><span class="mono">api.asaas.com/v3</span></td><td>services/billing · invoices, client-portal</td></tr>
+        <tr><td><b>MercadoPago</b></td><td>Pagamento</td><td>webhook</td><td>modules/webhooks</td></tr>
+        <tr><td><b>PayTrackMax</b></td><td>Gateway próprio</td><td>webhook</td><td>modules/webhooks</td></tr>
+        <tr><td><b>Traccar / TrackMax</b></td><td>Rastreamento GPS</td><td>dinâmico por tenant</td><td>TraccarClientFactory · tracking, sync, migration, vehicles</td></tr>
+        <tr><td><b>wdapi2</b></td><td>Consulta de placas</td><td><span class="mono">wdapi2.com.br</span></td><td>modules/plates · cache em plate_cache</td></tr>
+        <tr><td><b>BrasilAPI</b></td><td>Lookup CNPJ</td><td><span class="mono">brasilapi.com.br</span></td><td>frontend (browser direto)</td></tr>
+        <tr><td><b>ViaCEP</b></td><td>Lookup CEP</td><td><span class="mono">viacep.com.br</span></td><td>frontend (browser direto)</td></tr>
+        <tr><td><b>WhatsApp</b></td><td>Mensageria</td><td>dinâmico por tenant</td><td>services/whatsapp · dunning, nps, referrals, bot <span class="badge b-div">enfileira, sem worker</span></td></tr>
+        <tr><td><b>SMTP</b></td><td>E-mail</td><td>config por tenant</td><td>services/email (nodemailer) · dunning</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- INFRA -->
+  <section id="infra">
+    <h2><span class="dot" style="background:var(--teal)"></span>Infraestrutura &amp; Deploy</h2>
+    <div class="grid g3">
+      <div class="card"><h3>rastor-db</h3><p style="font-size:13px;color:var(--ink2)"><span class="mono">mariadb:10.11</span><br>127.0.0.1:3306 (loopback)<br>vol: mariadb_data + initdb</p></div>
+      <div class="card"><h3>rastor-api</h3><p style="font-size:13px;color:var(--ink2)">build backend-node/Dockerfile<br>porta interna 3000<br>vol: rastor_uploads</p></div>
+      <div class="card"><h3>rastor-web</h3><p style="font-size:13px;color:var(--ink2)"><span class="mono">nginx:alpine</span><br>127.0.0.1:8080:80<br>serve public/ + proxy /api</p></div>
+    </div>
+    <div class="grid g2" style="margin-top:16px">
+      <div class="card">
+        <h3>VPS produção</h3>
+        <ul class="clean">
+          <li>Contabo Ubuntu 24.04 · <span class="mono">/opt/rastor</span></li>
+          <li>Domínio <b>painel.rastor.com.br</b></li>
+          <li>SSL Let's Encrypt no nginx do host: 443 → <span class="mono">127.0.0.1:8080</span></li>
+          <li>Coabita com <span class="mono">vl01.trackmax.com.br</span></li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>cPanel legado</h3>
+        <ul class="clean">
+          <li><span class="mono">trackmax.com.br/sistemas/rastor/rastor_v1</span></li>
+          <li>Backend PHP 5.5.4 · LiteSpeed</li>
+          <li><span class="badge b-leg">Mantido em paralelo</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- FLUXOS -->
+  <section id="fluxos">
+    <h2><span class="dot" style="background:var(--indigo)"></span>Fluxos de comunicação</h2>
+    <div class="flow">
+      <div><span class="step">Browser / Mobile</span><span class="arw">→</span><span class="step">nginx host :443 (SSL)</span><span class="arw">→</span><span class="step">nginx container :8080</span><span class="arw">→</span><span class="step">SPA public/ &nbsp;OU&nbsp; /api → Node :3000</span><span class="arw">→</span><span class="step db">MariaDB :3306</span></div>
+      <hr style="border:none;border-top:1px solid var(--sep);margin:14px 0">
+      <div><span class="step">Node</span><span class="arw">→</span><span class="step ext">Asaas</span><span class="step ext">Traccar (por tenant)</span><span class="step ext">wdapi2</span><span class="step ext">WhatsApp</span><span class="step ext">SMTP</span></div>
+      <div style="margin-top:8px"><span class="step">Frontend (browser)</span><span class="arw">→ direto →</span><span class="step ext">BrasilAPI</span><span class="step ext">ViaCEP</span></div>
+      <div style="margin-top:8px"><span class="step ext">Asaas / MercadoPago / PayTrackMax</span><span class="arw">→ webhook →</span><span class="step">Node /api/webhooks/payments</span></div>
+      <div style="margin-top:8px"><span class="step">Portais públicos (sem JWT)</span><span class="arw">→</span><span class="step">/portal/auth · /portal/nps/:token · /portal/indique/:code · /contracts/sign/:token</span></div>
+    </div>
+    <div class="legend">
+      <span><span class="sq" style="background:rgba(0,122,255,.5)"></span>interno</span>
+      <span><span class="sq" style="background:rgba(255,149,0,.5)"></span>externo</span>
+      <span><span class="sq" style="background:rgba(52,199,89,.5)"></span>banco</span>
+    </div>
+  </section>
+
+  <!-- DEPS -->
+  <section id="deps">
+    <h2><span class="dot"></span>Dependências principais</h2>
+    <div class="grid g2">
+      <div class="card">
+        <h3>Backend Node</h3>
+        <div class="taglist">
+          <span class="tag">express ^5.0</span><span class="tag">@prisma/client ^5.22</span><span class="tag">jose ^5.9 (JWT)</span><span class="tag">bcrypt ^5.1</span><span class="tag">undici ^6.21</span><span class="tag">nodemailer ^8.0</span><span class="tag">multer ^2.1</span><span class="tag">zod ^3.23</span><span class="tag">helmet ^8.0</span><span class="tag">pino ^9.5</span><span class="tag gray">typescript 5.7</span><span class="tag gray">vitest 2.1</span>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Frontend</h3>
+        <div class="taglist">
+          <span class="tag">react ^19.2</span><span class="tag">react-router-dom ^7.13</span><span class="tag">axios ^1.13</span><span class="tag gray">vite ^7.3</span>
+        </div>
+        <h3 style="margin-top:16px">Mobile</h3>
+        <div class="taglist">
+          <span class="tag">expo ~54</span><span class="tag">react-native 0.81.5</span><span class="tag">@react-navigation 7</span><span class="tag">axios ^1.16</span><span class="tag gray">async-storage 2.2</span>
+        </div>
+        <h3 style="margin-top:16px">Tools</h3>
+        <div class="taglist"><span class="tag gray">sharp ^0.34</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DIVERGENCIAS -->
+  <section id="divergencias">
+    <h2><span class="dot" style="background:var(--red)"></span>Divergências: documentação × código</h2>
+    <div class="callout warn">Auditoria feita lendo o código. A única doc fiel é <b>memory/project_estado_v6_3.md</b>. O <b>CLAUDE.md</b> está congelado na v6.2 e ignora todo o roadmap v6.3.</div>
+    <table>
+      <thead><tr><th>Afirmação da doc</th><th>Código real</th><th>Veredito</th></tr></thead>
+      <tbody>
+        <tr><td><span class="mono">dashboard-design-brief.md</span> descreve o dashboard do RASTOR</td><td>Descreve o sistema <b>CentralMax</b> (Atendimentos/Prestadores/Beneficiários). Dashboard.jsx reusa só o esqueleto visual (classes <span class="mono">cm-*</span>, comentário "estilo CentralMax")</td><td><span class="badge b-div">Diverge</span></td></tr>
+        <tr><td>CLAUDE.md: 40 controllers PHP</td><td>41 (falta ClientPortalController)</td><td><span class="badge b-div">Diverge</span></td></tr>
+        <tr><td>CLAUDE.md: 195+ rotas PHP</td><td>174 reais</td><td><span class="badge b-div">Diverge</span></td></tr>
+        <tr><td>CLAUDE.md: 38 páginas frontend</td><td>48 páginas</td><td><span class="badge b-div">Diverge</span></td></tr>
+        <tr><td>CLAUDE.md: 4 services PHP</td><td>5 (TraccarClientFactory)</td><td><span class="badge b-div">Diverge</span></td></tr>
+        <tr><td>Versão atual (6.2 / 5.5.2 / 6.3.0)</td><td>5 números conflitantes; sem fonte única</td><td><span class="badge b-div">Diverge</span></td></tr>
+        <tr><td>SOBRE.md: NPS/régua/D-1 enviados por WhatsApp</td><td>Não há worker consumindo <span class="mono">whatsapp_queue</span>; só enfileira</td><td><span class="badge b-div">Diverge (grave)</span></td></tr>
+        <tr><td>CLAUDE.md "Deploy e Servidor": cPanel v5.5.0</td><td>Build real é VPS (<span class="mono">base:'/'</span>, <span class="mono">'/api'</span>)</td><td><span class="badge b-warn">Obsoleto</span></td></tr>
+        <tr><td>CLAUDE.md: stack v6.2, sem v6.3</td><td>7 módulos novos em produção (agenda, dunning, leads, nps, payouts, referrals, client-portal)</td><td><span class="badge b-div">Diverge</span></td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- PENDENCIAS -->
+  <section id="pendencias">
+    <h2><span class="dot" style="background:var(--red)"></span>Pendências críticas (confirmadas no código)</h2>
+    <div class="callout danger">
+      <b>O showroom parece pronto, mas não dispara.</b> NPS, régua de cobrança e confirmação D-1 apenas <b>enfileiram</b> em <span class="mono">whatsapp_queue</span>. Não existe worker, cron ou consumer processando a fila. Sem isso, a alavanca "cobrar" (vendida no SOBRE.md) fica muda.
+    </div>
+    <ul class="clean">
+      <li class="r"><b>Worker de <span class="mono">whatsapp_queue</span></b> — inexistente (nenhum node-cron/bullmq/setInterval consumindo)</li>
+      <li class="r"><b>Cron diário</b> chamando <span class="mono">POST /dunning/run</span> — só acionamento manual</li>
+      <li class="r"><b>Cron mensal</b> de faturas recorrentes — inexistente</li>
+      <li class="o"><b>App do instalador</b> não empacotado (eas build)</li>
+      <li class="o"><b>Recompensa de indicação</b> não vira desconto em fatura</li>
+      <li class="o"><b>Versão canônica única</b> — hoje 5 valores conflitantes</li>
+      <li class="o"><b>APP_KEY mestra versionada no repo</b> — na VPS dá para mover para secret do container</li>
+    </ul>
+  </section>
+
+  <footer>
+    RASTOR · Mapa de arquitetura gerado a partir da leitura do código-fonte em 2026-08-05 · dados estruturados em <span class="mono">docs/arquitetura-rastor.json</span>
+  </footer>
+
+</div>
+</body>
+</html>

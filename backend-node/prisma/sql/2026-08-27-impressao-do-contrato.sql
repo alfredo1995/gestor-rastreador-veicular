@@ -1,0 +1,67 @@
+-- dialeto: ambos
+
+-- A IMPRESSAO DO CONTRATO, PARA QUEM TEM O DOCUMENTO PODER CONFERIR
+--
+-- ─── O que a vistoria de 27/08/2026 encontrou ────────────────────────
+--
+-- "Armazenamento — o PDF nao e guardado, e regerado a cada pedido. Decisao
+-- registrada: `contracts.conteudo` ja e a copia congelada, e guardar o PDF
+-- criaria uma segunda verdade. O preco e nao haver arquivo para anexar sem
+-- passar pelo sistema."
+--
+-- A decisao esta certa e continua de pe. O que estava pela metade era o que a
+-- PAGA. A v6.8.16 escreveu, ao justificar nao guardar o arquivo:
+--
+--   "o rodape carrega a impressao SHA-256 do conteudo: qualquer copia do
+--    documento se prova vinda do mesmo texto (...) E o que se cita numa
+--    disputa."
+--
+-- So que **nao havia como conferir a impressao**. Medido antes de escrever
+-- este delta: nenhuma rota, publica ou autenticada, aceitava um hash e
+-- respondia sobre ele. Quem recebia o contrato via, no rodape de toda pagina,
+-- um hexadecimal que nao tinha onde checar — decoracao, e nao prova.
+--
+-- ─── Por que uma COLUNA, se isso nao e uma segunda verdade ───────────
+--
+-- Porque a busca precisa de um lugar por onde comecar. Sem coluna, conferir
+-- uma impressao exigiria ler `conteudo` de TODOS os contratos e hashear cada
+-- um a cada consulta.
+--
+-- E ela nao contradiz a decisao de 26/08 porque **nao e fonte de verdade
+-- nenhuma**: e um INDICE. A conferencia usa a coluna para achar o candidato e
+-- entao RECALCULA o SHA-256 de `conteudo` antes de confirmar qualquer coisa.
+-- Uma coluna adulterada, defasada ou preenchida a mao nao produz confirmacao
+-- falsa — produz "nao confere". Ha teste plantando exatamente esse caso.
+--
+-- Ou seja: a verdade continua sendo o texto congelado; a coluna so diz por
+-- onde procurar.
+--
+-- ─── Por que aceita o codigo CURTO ───────────────────────────────────
+--
+-- O rodape imprime 16 caracteres em toda pagina, e os 64 completos so no bloco
+-- de assinatura. Isso foi decisao da v6.8.16, pelo motivo certo: "pagina solta
+-- de contrato circula". Entao quem tem UMA folha tem 16 caracteres — e a
+-- conferencia precisa funcionar com eles, senao o rodape continua servindo
+-- para nada. 16 hexadecimais sao 64 bits; a colisao dentro dos contratos de
+-- uma empresa nao e preocupacao real, e mesmo assim a recontagem por
+-- recalculo elimina o falso positivo.
+--
+-- ─── Nulo e permitido, e nao e descuido ──────────────────────────────
+--
+-- Contrato gerado antes desta versao nao tem a coluna preenchida. Ele continua
+-- valendo, continua gerando PDF, e a conferencia simplesmente nao o encontra
+-- pela impressao. Preencher a coluna para tras exigiria hashear o conteudo de
+-- todos — o que e barato hoje (ZERO contratos em producao, medido) mas seria
+-- uma escrita em massa sobre documento assinado, e essa nao e uma coisa que se
+-- faz de passagem numa migracao.
+
+ALTER TABLE contracts ADD COLUMN IF NOT EXISTS impressao VARCHAR(64);
+
+-- Busca por PREFIXO (o codigo curto do rodape). Este indice serve a busca
+-- exata; para `LIKE 'abc%'` usar indice, o PostgreSQL exige `text_pattern_ops`
+-- ou collation C.
+--
+-- Nao foi criado assim de proposito: sao ZERO contratos hoje e algumas dezenas
+-- no horizonte previsivel, onde a varredura custa menos que o indice
+-- adicional. Fica registrado para o dia em que a tabela crescer.
+CREATE INDEX IF NOT EXISTS idx_contracts_impressao ON contracts (impressao);

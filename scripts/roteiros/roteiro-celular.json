@@ -1,0 +1,188 @@
+{
+  "prefixo": "roteiro-",
+  "largura_da_tela": 236,
+  "titulo": "O dia do técnico no celular",
+  "etiqueta": "Percorrido em produção &nbsp;·&nbsp; 07/10/2026 &nbsp;·&nbsp; empresa 66 (base de teste)",
+  "linha": "Dezoito passos, do login à ordem fechada, percorridos de verdade no painel — cada print é a resposta que o servidor deu, e não uma tela montada para a foto. A ordem é a <span class=\"dado\">OS-000335</span>, instalação na Panificadora Pão Dourado, atribuída a <strong>Técnico Teste Geral</strong>.",
+  "provas": [
+    {
+      "titulo": "Sem botão Editar",
+      "texto": "O técnico inicia e conclui. Remarcar, trocar o técnico e escrever a nota são da gestão — e a API recusa os três."
+    },
+    {
+      "titulo": "Só as ordens dele",
+      "texto": "O recorte é do servidor. Pedir a ordem de um colega pelo número responde 404."
+    },
+    {
+      "titulo": "Conversa com o escritório",
+      "texto": "Cada recado com autor, papel e hora. Ninguém apaga o recado de ninguém."
+    },
+    {
+      "titulo": "Conclusão com prova",
+      "texto": "Check-list de chegada e de saída, material lançado, foto e conjunto conferido."
+    }
+  ],
+  "atos": {
+    "Chegar": "O técnico abre o dia e diz que chegou",
+    "Falar com o escritório": "A dúvida de campo não espera a volta",
+    "Executar": "Conferir, vistoriar, lançar e fotografar",
+    "Fechar": "A ordem só fecha com tudo cumprido"
+  },
+  "gravado": [
+    [
+      "Situação da ordem",
+      "concluída",
+      "ok"
+    ],
+    [
+      "Conclusão",
+      "07/10/2026 12:12"
+    ],
+    [
+      "Respostas de check-list",
+      "42 <span style=\"color:var(--tinta-fraca)\">(21 antes + 21 depois)</span>"
+    ],
+    [
+      "Materiais lançados",
+      "1"
+    ],
+    [
+      "Fotos da instalação",
+      "1"
+    ],
+    [
+      "Recados na conversa",
+      "1"
+    ],
+    [
+      "Placa",
+      "ativada na conclusão",
+      "ok"
+    ]
+  ],
+  "fora": [
+    [
+      "Assinatura do cliente.",
+      "Esta empresa não a exige para fechar a ordem — é parâmetro dela, não do sistema. Com a exigência ligada, ela entra na mesma lista de pendências do passo 16."
+    ],
+    [
+      "Teste de transmissão.",
+      "“O rastreador está falando?” precisa de plataforma de rastreamento ligada à empresa; a 66 está em modo manual e a resposta seria “não deu para medir” — que é âmbar, e não vermelho, de propósito."
+    ],
+    [
+      "Montar o conjunto.",
+      "Quem monta rastreador, chip e placa é a <b>gestão</b>; o técnico <b>confere</b> IMEI e ICCID contra a etiqueta. As três montagens deste roteiro foram feitas pelo painel do escritório, antes da visita."
+    ]
+  ],
+  "rodape": "Nenhum cliente real aparece aqui: a empresa 66 é a base de teste, e os quatro clientes deste roteiro foram criados para ela. Os prints saem do navegador em 412&nbsp;×&nbsp;915 — a tela de quem está em campo.",
+  "passos": [
+    {
+      "arquivo": "01-login",
+      "ato": "Chegar",
+      "titulo": "A entrada",
+      "texto": "O técnico entra com o login dele — <code>tecnico.geral@</code>, perfil instalador. O painel é o mesmo endereço do escritório; o que muda é o que ele alcança, e isso é decidido no servidor, não na tela."
+    },
+    {
+      "arquivo": "02-agenda",
+      "ato": "Chegar",
+      "titulo": "O dia dele, e só o dele",
+      "texto": "Oito visitas hoje. Cada cartão traz a hora grande, a situação, o cliente, o serviço, a placa e o endereço — e três botões: <strong>Ver</strong>, a <strong>conversa</strong> (azul, com a contagem, quando há recado por ler) e <strong>Iniciar</strong>. Não há <strong>Editar</strong>: remarcar, trocar o técnico e escrever a nota são da gestão, e a API recusa os três. A ordem que ele já começou nem botão tem — diz “em andamento, conclua em Minhas Ordens”."
+    },
+    {
+      "arquivo": "03-iniciar",
+      "ato": "Chegar",
+      "titulo": "“Cheguei”",
+      "texto": "Um toque em <strong>▶ Iniciar</strong>. A ordem vai para <em>em andamento</em> e o horário real de chegada fica gravado (<code>data_inicio</code>). Tocar de novo não reescreve essa hora: ela é a prova de quando o serviço começou."
+    },
+    {
+      "arquivo": "04-conversa-escrevendo",
+      "ato": "Falar com o escritório",
+      "titulo": "O recado do campo",
+      "texto": "A conversa da ordem abre no mesmo cartão. O técnico escreve do lado de quem está no cliente; o escritório responde do outro lado. Até 06/10 os dois escreviam no MESMO campo de observação — quem salvasse por último apagava o recado do outro, sem erro e sem histórico."
+    },
+    {
+      "arquivo": "05-conversa-enviada",
+      "ato": "Falar com o escritório",
+      "titulo": "Entrou com autor e hora",
+      "texto": "O recado aparece com o nome, o papel (<em>técnico em campo</em>) e a hora. Ninguém apaga nem reescreve recado de ninguém. O escritório vê o mesmo balão, do lado de lá, e o cartão da agenda dele passa a mostrar a contagem."
+    },
+    {
+      "arquivo": "06-minhas-ordens",
+      "ato": "Executar",
+      "titulo": "Minhas Ordens",
+      "texto": "A lista traz apenas as ordens atribuídas a ele. Não é um filtro da tela: o recorte é do servidor, e pedir a ordem de um colega pelo número responde 404."
+    },
+    {
+      "arquivo": "07-detalhe",
+      "ato": "Executar",
+      "titulo": "A ordem aberta",
+      "texto": "O endereço escrito e <strong>desenhado no mapa</strong> — para “AV. DUQUE DE CAXIAS, 455, EM FRENTE AO POSTO” o desenho vale mais que o texto. Abaixo, cliente, telefone e o veículo."
+    },
+    {
+      "arquivo": "08-conjunto",
+      "ato": "Executar",
+      "titulo": "Conferir o conjunto",
+      "texto": "IMEI do rastreador, ICCID do chip, modelo e operadora — <strong>montados pela gestão</strong>, conferidos por ele contra a etiqueta do aparelho. Se não baterem, não instale: avise o escritório. Ao lado, a lista do que falta para fechar a ordem, que é a regra desta empresa, não do sistema."
+    },
+    {
+      "arquivo": "09-checklist-antes-vazio",
+      "ato": "Executar",
+      "titulo": "Check-list de chegada",
+      "texto": "Vinte e um itens, em duas passagens. O <strong>ANTES</strong> é a vistoria de chegada: o que já estava quebrado quando ele chegou. É o que defende o instalador de levar a culpa por avaria que não causou."
+    },
+    {
+      "arquivo": "10-checklist-antes-marcado",
+      "ato": "Executar",
+      "titulo": "“Tudo OK” de uma vez",
+      "texto": "O caso comum é um veículo sem nenhuma avaria — e obrigar vinte e um toques nesse caso ensina a responder sem olhar. O botão marca todos, e o que estiver diferente ele corrige item a item."
+    },
+    {
+      "arquivo": "11-checklist-antes-salvo",
+      "ato": "Executar",
+      "titulo": "Gravado",
+      "texto": "O aviso confirma a passagem gravada. Daqui em diante, o que mudar aparece na comparação com a passagem de saída."
+    },
+    {
+      "arquivo": "12-item-digitado",
+      "ato": "Executar",
+      "titulo": "O material usado",
+      "texto": "Chicote, fusível, sirene, hora técnica. Sem os itens, “quanto essa instalação custou” não tem resposta — a ordem só carregaria o valor cobrado."
+    },
+    {
+      "arquivo": "13-item-lancado",
+      "ato": "Executar",
+      "titulo": "O custo real",
+      "texto": "O item entra na lista com o total ao lado. Esta empresa exige ao menos um material lançado para fechar a ordem."
+    },
+    {
+      "arquivo": "14-foto",
+      "ato": "Executar",
+      "titulo": "Onde o aparelho ficou",
+      "texto": "A foto da instalação é o registro de onde o rastreador foi escondido. Ela não fica numa pasta pública: o servidor nega a pasta e a imagem passa pela API, que confere de quem é a ordem antes de entregar o arquivo."
+    },
+    {
+      "arquivo": "15-checklist-depois",
+      "ato": "Executar",
+      "titulo": "Check-list de saída",
+      "texto": "A segunda passagem é a única prova de que a instalação não quebrou nada. O sistema compara as duas e aponta, numa lista curta, o item que funcionava antes e não funciona depois — conferir vinte e um pares a olho é o que ninguém faz."
+    },
+    {
+      "arquivo": "16-antes-de-concluir",
+      "ato": "Fechar",
+      "titulo": "As pendências zeradas",
+      "texto": "Check-list dos dois lados, um material lançado, uma foto enviada e o conjunto montado. Só agora o botão de concluir fecha alguma coisa — antes disso ele responde dizendo exatamente o que falta."
+    },
+    {
+      "arquivo": "17-concluida",
+      "ato": "Fechar",
+      "titulo": "Concluída pelo celular",
+      "texto": "A resposta do servidor diz o que aconteceu junto: <em>“Ordem concluída e placa ativada. Sem comissão: a ordem não tem vendedor.”</em> Concluir uma instalação ATIVA a placa — é daí que nasce a cobrança e, quando há vendedor na ordem, a comissão."
+    },
+    {
+      "arquivo": "18-agenda-final",
+      "ato": "Fechar",
+      "titulo": "A agenda depois",
+      "texto": "A visita sai das pendências do dia e passa a dizer “concluída — não se edita”. Reabrir existe, exige motivo e é da gestão."
+    }
+  ]
+}

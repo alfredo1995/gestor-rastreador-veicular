@@ -1,0 +1,174 @@
+{
+  "prefixo": "admin-",
+  "titulo": "O mesmo dia, do lado do escritório",
+  "etiqueta": "Percorrido em produção &nbsp;·&nbsp; 07/10/2026 &nbsp;·&nbsp; empresa 66 (base de teste)",
+  "linha": "O par do roteiro do celular: aqui é a <strong>administração</strong> quem abre o painel, e o que ela faz é justamente o que o técnico não pode — marcar a visita, atribuir o técnico, montar o conjunto, responder o campo e encerrar o assunto. Dezesseis passos, clicados de verdade, terminando na <span class=\"dado\">OS-000335</span> que o técnico fechou no celular.",
+  "provas": [
+    {
+      "titulo": "Quem marca é o escritório",
+      "texto": "Dia, hora e técnico saem daqui. A API recusa os três campos para o perfil instalador."
+    },
+    {
+      "titulo": "Quem monta é a gestão",
+      "texto": "Rastreador + chip + placa num conjunto só, antes da visita. O técnico confere contra a etiqueta."
+    },
+    {
+      "titulo": "O fio é o mesmo",
+      "texto": "O recado do campo e a resposta do escritório vivem na mesma conversa, com autor e hora."
+    },
+    {
+      "titulo": "Encerrar sem apagar",
+      "texto": "Fechada a conversa, ninguém escreve mais — e tudo o que foi dito continua à vista."
+    }
+  ],
+  "atos": {
+    "Abrir o dia": "O que a empresa tem pela frente",
+    "Marcar a visita": "O que o técnico não pode fazer",
+    "Preparar o conjunto": "A placa precisa ter de onde receber posição",
+    "Falar com o campo": "Responder, e saber quando encerrar",
+    "Conferir o que foi entregue": "O registro que fecha o dia"
+  },
+  "titulo_gravado": "O que esta rodada escreveu",
+  "gravado": [
+    [
+      "Ordem criada",
+      "manutenção, amanhã 15:00"
+    ],
+    [
+      "Técnico atribuído",
+      "Tecnico Teste Geral"
+    ],
+    [
+      "Conjunto montado",
+      "DEM4D04 + TK303 + ALGAR",
+      "ok"
+    ],
+    [
+      "Resposta na conversa",
+      "1"
+    ],
+    [
+      "Conversa",
+      "encerrada",
+      "ok"
+    ],
+    [
+      "Ordem conferida",
+      "OS-000335, concluída"
+    ]
+  ],
+  "fora": [
+    [
+      "Cobrança.",
+      "Fatura e régua estão <b>desligadas</b> nesta empresa por decisão do dono, desde o disparo em massa de 30/08/2025. Concluir a ordem ativou a placa; emitir a mensalidade é outro ato, e não entra num roteiro de demonstração."
+    ],
+    [
+      "Comissão.",
+      "A ordem deste roteiro não tem vendedor, e o servidor diz isso na própria resposta da conclusão. Com vendedor na ordem, a ativação lança a comissão."
+    ],
+    [
+      "Nota fiscal.",
+      "A emissão depende de certificado e de integração fiscal da empresa — a 66 não tem, e inventar uma NFS-e numa base de teste ensinaria a confiar num número que não existe."
+    ]
+  ],
+  "rodape": "Mesma empresa de teste do roteiro do celular, mesmo dia, mesma ordem. Os prints saem do navegador em 1366&nbsp;×&nbsp;940 — a tela de quem trabalha sentado.",
+  "passos": [
+    {
+      "arquivo": "01-login",
+      "ato": "Abrir o dia",
+      "titulo": "A entrada da administração",
+      "texto": "O mesmo endereço do técnico, outra conta: <code>admin.geral@</code>. O que cada um alcança é decidido no servidor — o menu apenas reflete isso."
+    },
+    {
+      "arquivo": "02-painel",
+      "ato": "Abrir o dia",
+      "titulo": "O painel",
+      "texto": "Os números do dia e do mês: clientes, placas ativas, ordens por situação e o que está em aberto. É a primeira tela porque responde “o que mudou desde ontem?”."
+    },
+    {
+      "arquivo": "03-agenda",
+      "ato": "Abrir o dia",
+      "titulo": "As rotas dos técnicos",
+      "texto": "A agenda do escritório mostra <strong>todos</strong> os técnicos lado a lado, agrupados por pessoa, com a contagem do dia e o botão de otimizar a rota. O técnico vê só a linha dele."
+    },
+    {
+      "arquivo": "04-ordens",
+      "ato": "Marcar a visita",
+      "titulo": "A fila da empresa",
+      "texto": "Ordens de Serviço: tudo o que está marcado, em execução ou fechado — com busca por número ou cliente e filtro por situação e por tipo."
+    },
+    {
+      "arquivo": "05-form-vazio",
+      "ato": "Marcar a visita",
+      "titulo": "Nova ordem, em seções",
+      "texto": "O formulário é dividido em <em>Serviço</em>, <em>Cliente e veículo</em>, <em>Execução</em>, <em>Agenda e valor</em> e <em>Descrição</em>. Cliente, veículo, instalador e vendedor são campos de BUSCA, e não listas: com 403 placas, um <code>select</code> vira roda gigante."
+    },
+    {
+      "arquivo": "06-form-preenchido",
+      "ato": "Marcar a visita",
+      "titulo": "Quem, onde e quando",
+      "texto": "Cliente, placa, técnico, endereço, <strong>dia e hora</strong> e o valor do serviço. Os três primeiros campos da Execução são exatamente os que a API recusa para o perfil instalador: remarcar visita é combinar com o cliente, e quem fala com o cliente é o escritório."
+    },
+    {
+      "arquivo": "07-ordem-criada",
+      "ato": "Marcar a visita",
+      "titulo": "A ordem entra na fila",
+      "texto": "Ela nasce com número próprio e já aparece na lista e na agenda do técnico — no celular dele, na hora marcada."
+    },
+    {
+      "arquivo": "08-montagem-lista",
+      "ato": "Preparar o conjunto",
+      "titulo": "O que já está montado",
+      "texto": "Cada cartão é um conjunto <strong>veículo + rastreador + chip</strong>, com a situação e a data. Sem conjunto, a placa não tem de onde receber posição — e a ordem de instalação não fecha."
+    },
+    {
+      "arquivo": "09-montagem-modal",
+      "ato": "Preparar o conjunto",
+      "titulo": "Montar",
+      "texto": "Três escolhas: a placa, o rastreador do estoque e o chip. As listas só mostram o que está <strong>livre</strong>: aparelho já montado em outro veículo não aparece, e é assim que o estoque não mente."
+    },
+    {
+      "arquivo": "10-montagem-feita",
+      "ato": "Preparar o conjunto",
+      "titulo": "O conjunto pronto",
+      "texto": "O vínculo nasce com data. Quando a ordem for concluída, é por ele que a placa ganha a data de ativação — o começo da cobrança."
+    },
+    {
+      "arquivo": "11-conversa",
+      "ato": "Falar com o campo",
+      "titulo": "O recado chegou",
+      "texto": "O cartão da agenda fica azul com a contagem, e o quadro abre no fio do técnico: “Cheguei na padaria, veículo liberado”. Mesma conversa do celular dele, lado de cá."
+    },
+    {
+      "arquivo": "12-conversa-respondida",
+      "ato": "Falar com o campo",
+      "titulo": "A resposta",
+      "texto": "O escritório responde no mesmo fio, e o balão sai à direita com nome, papel e hora. Nada reescreve o recado do outro: cada mensagem é uma linha própria."
+    },
+    {
+      "arquivo": "13-conversa-encerrada",
+      "ato": "Falar com o campo",
+      "titulo": "Assunto encerrado",
+      "texto": "<strong>Encerrar</strong> fecha a porta de escrita — ninguém escreve mais, nem o técnico, nem quem encerrou. As mensagens continuam à vista, com quem encerrou e quando. Reabrir existe, e só a gestão encerra: o técnico calaria o escritório no meio de uma pendência."
+    },
+    {
+      "arquivo": "14-ordem-concluida",
+      "ato": "Conferir o que foi entregue",
+      "titulo": "A ordem que o técnico fechou",
+      "texto": "Endereço no mapa, cliente, veículo e o conjunto montado — a mesma ficha que ele viu no celular, na tela de quem confere."
+    },
+    {
+      "arquivo": "16-registro-fim",
+      "ato": "Conferir o que foi entregue",
+      "titulo": "O registro do dia",
+      "texto": "A foto da instalação, o material lançado e as <strong>duas passagens do check-list lado a lado</strong> — 21 itens antes, 21 depois. É aqui que “a instalação não quebrou nada” deixa de ser promessa e vira registro. Embaixo, a conversa da ordem."
+    },
+    {
+      "arquivo": "17-semana",
+      "ato": "Conferir o que foi entregue",
+      "titulo": "A semana por técnico",
+      "texto": "Sete dias por pessoa, com a contagem de cada dia: é a visão que diz quem está sobrecarregado antes de a semana começar."
+    }
+  ],
+  "modo": "largo"
+}

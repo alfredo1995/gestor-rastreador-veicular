@@ -1,0 +1,29 @@
+{
+  "//": [
+    "Por que esta pasta tem tsconfig PROPRIO, sem `extends`.",
+    "",
+    "`png.ts` e `assinatura.ts` sao TypeScript puro — nao importam React",
+    "Native — e por isso a suite do BACKEND os testa direto",
+    "(service-orders/assinatura-do-app.test.ts e service-orders.campo.test.ts):",
+    "o codigo que desenha a assinatura do tecnico e conferido uma vez so, onde",
+    "ja existe suite.",
+    "",
+    "O tsconfig da raiz do mobile estende `expo/tsconfig.base`, que so existe",
+    "em mobile/node_modules. Quando o Vitest do backend transforma estes",
+    "arquivos, o oxc sobe a arvore, acha aquele tsconfig e morre com",
+    "`[TSCONFIG_ERROR] Failed to load tsconfig 'expo/tsconfig.base'` — e os dois",
+    "arquivos de teste falhavam INTEIROS, com 0 casos executados.",
+    "",
+    "Este arquivo e encontrado primeiro e nao depende do Expo. Nao muda o app:",
+    "`tsc -p mobile` e o Metro continuam lendo o tsconfig da raiz."
+  ],
+  "compilerOptions": {
+    "strict": true,
+    "target": "ESNext",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "lib": ["ESNext"],
+    "esModuleInterop": true,
+    "skipLibCheck": true
+  }
+}

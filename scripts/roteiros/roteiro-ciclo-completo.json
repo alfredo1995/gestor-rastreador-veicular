@@ -1,0 +1,524 @@
+{
+  "titulo": "Do Telefonema ao Caixa",
+  "etiqueta": "Percorrido em produção &nbsp;·&nbsp; 09/10/2026 &nbsp;·&nbsp; empresa 66 (base de teste)",
+  "linha": "O ciclo inteiro de um negócio, do primeiro telefonema até o dinheiro entrar — <strong>56 telas clicadas de verdade</strong>, na mesa da empresa e no celular do técnico. Um interessado liga, vira cartão no funil, vira cliente, assina contrato, ganha placa, ordem e visita marcada; o técnico instala e conclui pelo telefone; e é essa conclusão que <strong>ativa a placa, lança a comissão e destrava a primeira fatura</strong>.",
+  "provas": [
+    {
+      "titulo": "O ciclo fecha",
+      "texto": "Lead #1525 → cliente #228 → contrato #30 assinado → OS-000370 concluída → comissão de R$ 6,99 → fatura #148 paga. O mesmo negócio, do começo ao fim, sem nenhuma etapa feita por fora do painel."
+    },
+    {
+      "titulo": "A conclusão é o gatilho",
+      "texto": "Nada cobra enquanto a ordem não fecha. A data de ativação nasce na conclusão da instalação — e é dela que saem a primeira mensalidade, a comissão do vendedor e a vigência do contrato."
+    },
+    {
+      "titulo": "Dois aparelhos, uma corrente",
+      "texto": "Quarenta telas na mesa da empresa e dezesseis no celular — o do técnico em campo e o do cliente, que assina o contrato pelo link sem nunca ter login."
+    },
+    {
+      "titulo": "Não é maquete",
+      "texto": "Cada passo foi clicado contra o sistema no ar, e os que dependem do anterior mostram, ao lado, o que o servidor devolveu depois. Onde a medida aparece em verde, foi conferida no banco."
+    }
+  ],
+  "preparo_sub": "Este percurso ESCREVE: ele cria cliente, assina contrato, conclui ordem e dá baixa em fatura. Faça tudo na empresa de teste — nunca em cliente real — e confira os itens abaixo antes de começar, porque faltando qualquer um deles você trava no meio e o motivo não fica óbvio.",
+  "preparo": [
+    [
+      "Onde",
+      "Empresa <strong>66 · TESTE GERAL</strong>, modo manual e sem nenhuma integração de cobrança ligada. Nada que você fizer aqui alcança alguém de fora: nenhuma mensagem sai, nenhum boleto é registrado em banco."
+    ],
+    [
+      "Dois logins",
+      "<code>admin.geral@rastor.com.br</code> para a mesa e <code>tecnico.geral@rastor.com.br</code> para o celular. São pessoas diferentes de propósito: metade do que este roteiro prova é que a gestão prepara e o técnico só confere."
+    ],
+    [
+      "Estoque livre",
+      "Pelo menos <strong>um rastreador e um chip</strong> sem montagem, em Dispositivos. Sem eles o ato 6 não tem o que montar — e sem montagem a ordem de instalação não fecha."
+    ],
+    [
+      "Equipe",
+      "Um instalador <strong>com login vinculado</strong> (Cadastros › Instaladores) e um vendedor em Cadastros › Vendedores. Instalador sem login existe no cadastro e não aparece em celular nenhum; ordem sem vendedor conclui normalmente e <em>não gera comissão</em>."
+    ],
+    [
+      "Um plano e um modelo",
+      "Uma linha na Tabela de Preços (aqui: Rastreamento Plus, R$ 69,90) e ao menos um modelo em Contratos. O preço da placa é o que a fatura cobra e a base da comissão; sem modelo não há o que gerar no ato 4."
+    ],
+    [
+      "O que a empresa exige para concluir",
+      "Nesta empresa a ordem só fecha com <strong>check-list antes e depois, uma foto e um material lançado</strong> (Configurações › parâmetros de ordens). Com outra exigência ligada — assinatura do cliente, por exemplo — acrescente o passo, senão o técnico trava no fim."
+    ],
+    [
+      "Para repetir sozinho",
+      "<code>SENHA='…' node scripts/roteiros/percorrer-ciclo-completo.mjs</code> refaz este percurso inteiro e grava os 56 prints. Ele escolhe placa e CNPJ ainda livres a cada rodada e apaga o que a rodada anterior deixou."
+    ]
+  ],
+  "atos": {
+    "O telefonema": "Quem ligou entra no funil — com o retorno já marcado",
+    "O funil, até o ganho": "Avançar de estágio, perder com motivo, e converter em cliente",
+    "A placa": "O veículo com plano, que é o que se cobra",
+    "O contrato": "Gerado do modelo na mesa, assinado no celular do cliente",
+    "A visita marcada": "A ordem de instalação com dia, hora, técnico e vendedor",
+    "O conjunto": "Rastreador, chip e placa montados pela GESTÃO",
+    "O técnico, em campo": "O dia de trabalho inteiro, no telefone dele",
+    "O que a conclusão destravou": "A ativação, e a comissão que nasce com ela",
+    "O dinheiro": "A fatura, a baixa, e o caixa do mês",
+    "O que fica armado": "O que passa a acontecer sozinho — e o que está desligado de propósito"
+  },
+  "passos": [
+    {
+      "ato": "O telefonema",
+      "arquivo": "01-login",
+      "titulo": "A porta",
+      "texto": "Entre em <strong>painel.rastor.com.br</strong> com o login de administração da empresa de teste. É a mesma porta para todos os perfis: o que muda depois do login é o menu, e sobretudo o que o servidor deixa cada um fazer."
+    },
+    {
+      "ato": "O telefonema",
+      "arquivo": "02-painel",
+      "titulo": "O quadro antes do negócio existir",
+      "texto": "Olhe o painel <em>antes</em> de começar. Guardar este número é o que vai dar sentido ao último passo: no fim do percurso a mesma tela mostra uma placa a mais em serviço e um recebimento a mais no mês."
+    },
+    {
+      "ato": "O telefonema",
+      "arquivo": "03-funil",
+      "titulo": "Onde o negócio começa",
+      "texto": "<strong>CRM › Funil de Vendas.</strong> Seis colunas, e cada uma soma o dinheiro que está parado nela. Nenhum cliente nasce aqui já comprando: o funil existe para que o que ainda é conversa tenha lugar, e para que se saiba quanto vale o que está em aberto."
+    },
+    {
+      "ato": "O telefonema",
+      "arquivo": "04-lead-vazio",
+      "titulo": "Abrir a ficha do interessado",
+      "texto": "<strong>+ Novo Lead.</strong> O formulário vem em seções — contato, o que ele tem para rastrear, e o acompanhamento. Preencha na ordem em que a conversa acontece: é a mesma ordem em que a pessoa ao telefone fala."
+    },
+    {
+      "ato": "O telefonema",
+      "arquivo": "05-lead-contato",
+      "titulo": "Quem ligou",
+      "texto": "Nome, documento e os dois canais — telefone e WhatsApp. O campo mascara enquanto você digita: você escreve <code>43988776655</code> e a tela mostra <code>(43) 98877-6655</code>.\n\nNo banco ficam só os dígitos, e isso é correto — a máscara é desenho da tela. O quadro escuro à esquerda mostra as duas coisas lado a lado, que é como este roteiro confere tudo que depende de um passo anterior."
+    },
+    {
+      "ato": "O telefonema",
+      "arquivo": "06-lead-valor",
+      "titulo": "O que ele quer, e quando ligar de volta",
+      "texto": "Marca, modelo, quantidade e <strong>plano</strong> — a lista de planos é a sua tabela de preços, então o valor estimado sai da mesma fonte que vai faturar depois.\n\nA <strong>Próxima Ação</strong> é o primeiro agendamento do negócio, e não é a visita: é o retorno do telefone. Quem vende marca aqui; quem instala nunca vê este campo."
+    },
+    {
+      "ato": "O telefonema",
+      "arquivo": "07-lead-no-funil",
+      "titulo": "O cartão entra em Novos",
+      "texto": "Salvo, o lead vira cartão na primeira coluna e a soma dela sobe. O quadro mostra o que o servidor devolveu: o retorno foi pedido para 10:30 de São Paulo e foi gravado como 10:30 — <em>conferido no fuso certo, e não comparando o texto cru da API com o relógio de parede.</em>"
+    },
+    {
+      "ato": "O funil, até o ganho",
+      "arquivo": "08-ficha-do-lead",
+      "titulo": "Abrir o cartão",
+      "texto": "<strong>Clique no cartão</strong> para abrir a ficha. Ela mostra onde o lead está e a fileira de para onde ele pode ir — mover de estágio é um clique, e não um formulário."
+    },
+    {
+      "ato": "O funil, até o ganho",
+      "arquivo": "09-qualificado",
+      "titulo": "Qualificado",
+      "texto": "Tem frota e tem verba: <strong>Qualificados</strong>. O cartão troca de coluna e as duas somas se ajustam na hora. É assim que o funil responde à pergunta que o dono faz toda semana — quanto está parado em cada etapa."
+    },
+    {
+      "ato": "O funil, até o ganho",
+      "arquivo": "10-proposta",
+      "titulo": "Proposta enviada",
+      "texto": "<strong>Proposta.</strong> Daqui para a frente o valor estimado deixa de ser chute e passa a ser o que foi oferecido — e é esse número que vai aparecer na placa, no contrato e na fatura, sem ninguém redigitar."
+    },
+    {
+      "ato": "O funil, até o ganho",
+      "arquivo": "11-negociacao",
+      "titulo": "Em negociação",
+      "texto": "<strong>Negociação.</strong> O estágio existe para separar quem está decidindo de quem só recebeu o preço: são conversas diferentes, e misturar as duas é o que faz a previsão de fechamento mentir."
+    },
+    {
+      "ato": "O funil, até o ganho",
+      "arquivo": "12-perda-pede-motivo",
+      "titulo": "Perder exige motivo",
+      "texto": "Experimente arrastar para <strong>Perdidos</strong>: o sistema pede o motivo e não aceita um clique seco. Lead perdido sem motivo é a informação mais cara que uma empresa de rastreamento joga fora — é ela que diz se o problema é preço, prazo ou cobertura.\n\nAqui o negócio não foi perdido: <strong>Cancelar</strong>, e seguimos."
+    },
+    {
+      "ato": "O funil, até o ganho",
+      "arquivo": "13-convertido",
+      "titulo": "Converter em cliente",
+      "texto": "<strong>Converter em Cliente.</strong> O lead vai para Ganhos e, no mesmo ato, nasce o cadastro de cliente com os dados que já foram digitados uma vez. O quadro confere as duas coisas: o estágio virou <code>ganho</code> e o lead passou a apontar para um cliente de verdade."
+    },
+    {
+      "ato": "O funil, até o ganho",
+      "arquivo": "14-cliente",
+      "titulo": "O cadastro que nasceu do lead",
+      "texto": "<strong>CRM › Clientes</strong>, e busque pelo nome. Repare que a busca é digitada na tela — pôr o termo no endereço não filtra nada, porque a lista lê o que está no campo.\n\nDaqui em diante este cadastro é a âncora de tudo: placa, contrato, ordem e fatura todos apontam para ele."
+    },
+    {
+      "ato": "A placa",
+      "arquivo": "15-veiculo",
+      "titulo": "Cadastrar a placa",
+      "texto": "<strong>Dispositivos › Veículos › + Novo Veículo.</strong> Placa, marca, modelo, cor — e os dois campos que importam para o dinheiro: o <strong>cliente</strong> e o <strong>plano</strong>.\n\nO plano é o preço daquela placa. Não é um preço por cliente: um cliente com dez caminhões pode ter dez planos diferentes, e é por isso que a fatura e a comissão leem aqui, e não no cadastro do cliente."
+    },
+    {
+      "ato": "A placa",
+      "arquivo": "16-veiculo-salvo",
+      "titulo": "Cadastrada, e ainda sem cobrar",
+      "texto": "A placa entra na lista e <em>não cobra nada</em>. Ela tem cliente, tem plano, e não tem data de ativação — e é a data de ativação, não o cadastro, que liga o faturamento.\n\nIsto é a trava mais importante do sistema inteiro: vender não cobra, cadastrar não cobra. Só instalar cobra."
+    },
+    {
+      "ato": "O contrato",
+      "arquivo": "17-modelos-de-contrato",
+      "titulo": "Os modelos",
+      "texto": "<strong>Operacional › Contratos.</strong> O que fica guardado aqui é o TEXTO — escrito uma vez, com variáveis como <code>{cliente_nome}</code> e <code>{placa}</code> no lugar dos dados. Cada contrato gerado é esse texto com os valores daquele cliente já dentro."
+    },
+    {
+      "ato": "O contrato",
+      "arquivo": "18-gerar-escolher-cliente",
+      "titulo": "Para quem este contrato vai",
+      "texto": "<strong>✍️ Gerar contrato</strong> no modelo, e busque o cliente pelo nome ou documento. É por isso que a placa entrou antes: o contrato gerado agora já sai dizendo qual veículo e qual plano foram contratados."
+    },
+    {
+      "ato": "O contrato",
+      "arquivo": "19-contrato-gerado",
+      "titulo": "O contrato nasce com link próprio",
+      "texto": "Gerado, ele ganha um <strong>link de assinatura</strong> e os campos para mandá-lo — WhatsApp e e-mail já vêm preenchidos do cadastro. O link é um endereço público com token: quem o tem assina, e ninguém precisa de login.\n\n<em>Nesta empresa de teste nada é enviado de verdade: não há integração de WhatsApp nem SMTP ligados.</em>"
+    },
+    {
+      "ato": "O contrato",
+      "arquivo": "20-contrato-pendente",
+      "titulo": "Pendente — falta o cliente",
+      "texto": "Em <strong>Contratos emitidos</strong> ele aparece como pendente. Gerar não é assinar: até alguém abrir o link e assinar, o contrato é só um documento esperando."
+    },
+    {
+      "ato": "O contrato",
+      "arquivo": "21-assinar-abre",
+      "titulo": "O que o cliente recebe",
+      "texto": "Agora a tela muda de dono. Abra o link <strong>como o cliente abriria</strong> — no telefone, sem login. É esta a página que decide se o contrato volta assinado ou vira um telefonema pedindo ajuda.\n\nO texto do contrato vem inteiro, rolável, acima dos campos."
+    },
+    {
+      "ato": "O contrato",
+      "arquivo": "22-assinar-campos",
+      "titulo": "Nome e documento já preenchidos",
+      "texto": "Role até o fim: nome e CPF/CNPJ chegam preenchidos com o que está no cadastro, para o cliente conferir em vez de digitar. Corrigir é possível — o que ele escrever é o que fica registrado como assinante."
+    },
+    {
+      "ato": "O contrato",
+      "arquivo": "23-assinar-tracado",
+      "titulo": "Assinar com o dedo",
+      "texto": "<strong>Assine no quadro.</strong> Enquanto não houver traço, o botão fica desligado — e, abaixo dele, uma linha diz exatamente o que falta, em vez de deixar a pessoa olhando um botão morto.\n\nO quadro mostra a medida: traço desenhado, botão habilitado."
+    },
+    {
+      "ato": "O contrato",
+      "arquivo": "24-assinado",
+      "titulo": "Assinado",
+      "texto": "<strong>Assinar contrato.</strong> Ficam registrados o nome, o documento, a data e o endereço de rede de onde a assinatura partiu — e isso é dito ao cliente <em>antes</em> de ele assinar, não depois.\n\nAbrir o mesmo link de novo mostra a confirmação, e não um erro."
+    },
+    {
+      "ato": "O contrato",
+      "arquivo": "25-contrato-assinado-painel",
+      "titulo": "Na mesa da empresa",
+      "texto": "De volta ao painel, o contrato mudou de pendente para <strong>assinado</strong>, com quem assinou e quando. O quadro confere no banco: o mesmo contrato #30, agora com nome e data de assinatura."
+    },
+    {
+      "ato": "A visita marcada",
+      "arquivo": "26-ordens",
+      "titulo": "A fila da empresa",
+      "texto": "<strong>Operacional › Ordens de Serviço.</strong> Tudo que precisa de alguém indo até o carro passa por aqui: instalação, manutenção, retirada, vistoria."
+    },
+    {
+      "ato": "A visita marcada",
+      "arquivo": "27-ordem-tipo",
+      "titulo": "O tipo diz o que vai acontecer",
+      "texto": "<strong>Nova ordem</strong>, tipo <strong>Instalação</strong>. Leia o aviso embaixo do campo: <em>“Ao concluir, esta ordem ATIVA a placa: é dela que saem a primeira fatura e a vigência do contrato.”</em>\n\nO tipo não é etiqueta — é o que decide se fechar esta ordem vai começar a cobrar alguém."
+    },
+    {
+      "ato": "A visita marcada",
+      "arquivo": "28-ordem-preenchida",
+      "titulo": "Cliente, placa, técnico — e vendedor",
+      "texto": "Escolha o cliente, a placa (só aparecem as dele), o <strong>instalador</strong>, o endereço, o dia e a hora.\n\nE escolha o <strong>vendedor</strong>. É o campo mais fácil de pular e o que custa dinheiro a alguém: a comissão nasce do vendedor DESTA ordem, escolhido por uma pessoa. Quem vendeu o cliente anos atrás não herda a placa vendida hoje."
+    },
+    {
+      "ato": "A visita marcada",
+      "arquivo": "29-ordem-salva",
+      "titulo": "A ordem entra na fila",
+      "texto": "Salva, ela aparece com número, situação e o técnico. O quadro confere dia e hora no banco — foi aqui que moraram dois defeitos de horário, um que andava três horas a cada Salvar e outro que apagava a data na edição e sumia com a ordem da agenda, os dois respondendo 200."
+    },
+    {
+      "ato": "A visita marcada",
+      "arquivo": "30-agenda-dia",
+      "titulo": "O dia, técnico por técnico",
+      "texto": "<strong>Operacional › Agenda Técnicos.</strong> O mesmo compromisso, visto por quem distribui o trabalho: uma coluna por técnico, o dia inteiro à vista.\n\n<em>Marque a visita para HOJE se quiser percorrer o ciclo numa sentada</em> — a agenda do técnico abre no dia de hoje, e uma visita de amanhã simplesmente não está lá."
+    },
+    {
+      "ato": "O conjunto",
+      "arquivo": "31-montagem-lista",
+      "titulo": "Quem monta é a gestão",
+      "texto": "<strong>Dispositivos › Montar Veículo.</strong> Este é o passo que mais confunde quem está começando: o técnico <em>não</em> monta o conjunto no celular. Ele confere.\n\nAbrindo esta tela a partir da ordem, o conjunto já nasce atado a ela — e é esse vínculo que faz a placa ganhar ativação quando a ordem fechar."
+    },
+    {
+      "ato": "O conjunto",
+      "arquivo": "32-montagem-modal",
+      "titulo": "Rastreador + chip + placa",
+      "texto": "<strong>Nova Montagem:</strong> escolha o veículo, o rastreador e o chip. As três listas só oferecem o que está livre — aparelho já montado em outro carro não aparece, e é assim que o estoque não mente."
+    },
+    {
+      "ato": "O conjunto",
+      "arquivo": "33-montagem-feita",
+      "titulo": "Montado, e ainda sem ativar",
+      "texto": "O conjunto existe, está ligado à ordem… e continua <strong>sem data de ativação</strong>. Montar é preparar; ativar é concluir. O quadro mostra os dois fatos juntos, que é a única forma de a diferença ficar clara.\n\nDesmontar depois não apaga nada: a montagem antiga vira histórico, com data de remoção."
+    },
+    {
+      "ato": "O técnico, em campo",
+      "arquivo": "34-login-tecnico",
+      "titulo": "Outro aparelho, outra pessoa",
+      "texto": "Agora o telefone do técnico. <strong>Saia e entre com o login dele</strong> — perfil instalador. Não é um modo da mesma conta: é outra conta, com outro menu e outras permissões no servidor."
+    },
+    {
+      "ato": "O técnico, em campo",
+      "arquivo": "35-agenda-tecnico",
+      "titulo": "Minha Agenda",
+      "texto": "Ele cai direto nas ordens dele. O menu tem quatro itens, e as telas de cadastro, estoque e financeiro respondem 403 — <em>o menu curto não é a proteção; a proteção é a recusa do servidor.</em>"
+    },
+    {
+      "ato": "O técnico, em campo",
+      "arquivo": "36-iniciar",
+      "titulo": "Iniciar a visita",
+      "texto": "<strong>Iniciar.</strong> A ordem passa a “em andamento” e o escritório vê isso na hora, sem telefonema. É o primeiro registro de que alguém chegou."
+    },
+    {
+      "ato": "O técnico, em campo",
+      "arquivo": "37-ordem-no-celular",
+      "titulo": "A ordem aberta",
+      "texto": "<strong>Abrir.</strong> Tudo que ele precisa está numa página só: endereço, cliente, veículo, o que foi pedido, e o conjunto que a gestão montou."
+    },
+    {
+      "ato": "O técnico, em campo",
+      "arquivo": "38-conferir-conjunto",
+      "titulo": "Conferir IMEI e ICCID",
+      "texto": "Role até o conjunto. O IMEI do rastreador e o ICCID do chip estão escritos ali para serem <strong>comparados com o aparelho na mão</strong> — não para serem digitados.\n\nÉ a diferença entre o sistema dizer o que deveria estar no carro e alguém anotar o que achou que estava."
+    },
+    {
+      "ato": "O técnico, em campo",
+      "arquivo": "39-checklist-antes-vazio",
+      "titulo": "O estado do carro na chegada",
+      "texto": "O <strong>check-list ANTES</strong> existe por um motivo só: o que estava quebrado antes de o técnico encostar no carro. Sem ele, qualquer defeito que o cliente notar depois é discussão sem prova."
+    },
+    {
+      "ato": "O técnico, em campo",
+      "arquivo": "40-checklist-antes-salvo",
+      "titulo": "Marcado e gravado",
+      "texto": "<strong>Tudo OK</strong> marca a lista inteira de uma vez, e <strong>Salvar check-list ANTES</strong> grava. A partir daqui, o estado de chegada está registrado com hora."
+    },
+    {
+      "ato": "O técnico, em campo",
+      "arquivo": "41-material",
+      "titulo": "O material usado",
+      "texto": "<strong>Itens e peças:</strong> o que foi gasto na instalação, com valor. É o que transforma “a instalação saiu por R$ 150” em custo real — e é o número que diz se o preço da instalação paga o trabalho."
+    },
+    {
+      "ato": "O técnico, em campo",
+      "arquivo": "42-foto",
+      "titulo": "Onde o aparelho ficou",
+      "texto": "<strong>Fotos.</strong> Uma foto de onde o rastreador foi instalado. Meses depois, quando alguém precisar mexer — ou quando o cliente disser que o aparelho não está lá —, é esta foto que responde.\n\n<em>A imagem deste percurso é um desenho de ensaio, e se identifica como tal: o roteiro não fotografa veículo de ninguém.</em>"
+    },
+    {
+      "ato": "O técnico, em campo",
+      "arquivo": "43-checklist-depois",
+      "titulo": "O estado na saída",
+      "texto": "<strong>Depois › Tudo OK › Salvar check-list DEPOIS.</strong> O par com o da chegada: o que entrou e o que saiu. A comparação fica guardada na ordem, lado a lado."
+    },
+    {
+      "ato": "O técnico, em campo",
+      "arquivo": "44-antes-de-concluir",
+      "titulo": "O que falta para concluir",
+      "texto": "Com tudo cumprido, o botão fecha a ordem. Faltando algo, a lista do que falta aparece <strong>colada ao botão</strong> — e não só no topo da página, onde ninguém está olhando.\n\nA exigência que não é opcional é a montagem: concluir instalação sem conjunto montado é recusado, porque a placa ficaria sem data de ativação e sem ela não há fatura nem comissão."
+    },
+    {
+      "ato": "O técnico, em campo",
+      "arquivo": "45-concluida",
+      "titulo": "Concluída",
+      "texto": "<strong>Concluir ordem.</strong> Para o técnico, o dia acabou. Para o sistema, é o instante em que o negócio vira receita — e os três passos seguintes são consequência deste clique."
+    },
+    {
+      "ato": "O que a conclusão destravou",
+      "arquivo": "46-placa-ativada",
+      "titulo": "A ativação",
+      "texto": "Volte à mesa. O conjunto agora tem <strong>data de ativação</strong>, carimbada pela conclusão da ordem.\n\nUm detalhe que engana: essa data não mora no cadastro do veículo, e sim na <strong>montagem</strong>. É de lá que o faturamento e o indicador de mensalidade leem quais placas cobram — e procurá-la no lugar errado faz uma ativação correta parecer que não aconteceu."
+    },
+    {
+      "ato": "O que a conclusão destravou",
+      "arquivo": "47-veiculo-ativo",
+      "titulo": "A placa em serviço",
+      "texto": "Na lista de veículos, a mesma placa agora está em serviço, com rastreador e chip. Do ponto de vista do cliente, é aqui que o contrato começa a valer."
+    },
+    {
+      "ato": "O que a conclusão destravou",
+      "arquivo": "48-comissao",
+      "titulo": "A comissão do vendedor",
+      "texto": "<strong>Equipe › Comissões.</strong> A linha nasceu sozinha, na ativação: 10% sobre os R$ 69,90 da placa, R$ 6,99, disponível depois de 30 dias.\n\nEla não foi lançada quando o cliente foi cadastrado, nem quando o contrato foi assinado — de propósito. Comissão paga antes da instalação é comissão sobre receita que pode nunca entrar."
+    },
+    {
+      "ato": "O dinheiro",
+      "arquivo": "49-faturas",
+      "titulo": "A cobrança do cliente",
+      "texto": "<strong>Financeiro › Faturas.</strong> Com a placa ativada, existe o que cobrar. Nesta empresa a emissão automática está desligada, então a primeira fatura é lançada à mão — que é também o jeito de ver a conta sem nada acontecer por fora."
+    },
+    {
+      "ato": "O dinheiro",
+      "arquivo": "50-fatura-nova",
+      "titulo": "A primeira mensalidade",
+      "texto": "<strong>+ Novo:</strong> cliente, valor e vencimento. O cliente se escolhe pelo nome e documento, nunca por um número — e o valor é o do plano da placa, que é a mesma fonte da comissão.\n\n<em>Nada daqui vai a banco nenhum: não há gateway ligado nesta empresa, e nenhum boleto é registrado.</em>"
+    },
+    {
+      "ato": "O dinheiro",
+      "arquivo": "51-fatura-aberta",
+      "titulo": "Em aberto",
+      "texto": "A fatura entra em aberto, esperando o vencimento. É neste estado que a régua de cobrança agiria, se estivesse ligada — e é por isso que ela não está."
+    },
+    {
+      "ato": "O dinheiro",
+      "arquivo": "52-fatura-paga",
+      "titulo": "A baixa",
+      "texto": "<strong>Dar baixa</strong> marca a fatura como paga, com data. Só administrador faz baixa manual — e fatura já paga só volta atrás pela mesma mão.\n\nO quadro confere no banco: fatura #148, paga."
+    },
+    {
+      "ato": "O dinheiro",
+      "arquivo": "53-caixa",
+      "titulo": "O caixa do mês",
+      "texto": "<strong>Financeiro › Fluxo de Caixa.</strong> Aqui entra o que foi <strong>pago</strong> — fatura recebida e despesa quitada. Fatura em aberto não aparece, e é essa a diferença entre o que a empresa faturou e o que ela tem."
+    },
+    {
+      "ato": "O dinheiro",
+      "arquivo": "54-painel-depois",
+      "titulo": "O mesmo painel, no fim",
+      "texto": "Compare com o passo 02. Uma placa a mais em serviço, um recebimento a mais no mês, uma ordem concluída — e cada um desses números tem, agora, um caminho inteiro atrás dele que você percorreu."
+    },
+    {
+      "ato": "O que fica armado",
+      "arquivo": "55-regua",
+      "titulo": "A régua — desligada de propósito",
+      "texto": "<strong>Financeiro › Régua de Cobrança</strong> é o que cobraria sozinho: aviso antes do vencimento, lembrete depois, suspensão. Está desligada nesta empresa, e deve continuar.\n\nEm 30/08/2026 ela foi ligada com faturas retroativas e disparou cobrança em massa para quem não devia nada, porque conta os dias a partir da CRIAÇÃO da fatura, não do vencimento. Ligar a régua é a última coisa que se faz, e só depois de ensaiar contra dados de teste."
+    },
+    {
+      "ato": "O que fica armado",
+      "arquivo": "56-fechamentos",
+      "titulo": "Onde a comissão vira pagamento",
+      "texto": "<strong>Fechamentos › Vendedores</strong> é onde o que foi lançado vira dinheiro saindo. Nós não pagamos nada aqui.\n\n<em>Atenção ao percorrer:</em> comissão tem duas portas de pagamento — esta tela e o botão de pagar dentro de Comissões. Em 04/09/2026 as duas foram usadas para a mesma comissão e o vendedor recebeu duas vezes. Escolha uma e fique nela."
+    }
+  ],
+  "titulo_gravado": "O que esta rodada escreveu",
+  "gravado": [
+    [
+      "Lead criado",
+      "#1525 — CICLO COMPLETO TRANSPORTES LTDA"
+    ],
+    [
+      "Estágio final",
+      "ganho",
+      "ok"
+    ],
+    [
+      "Retorno marcado",
+      "10/10/2026 10:30 — gravado 10:30",
+      "ok"
+    ],
+    [
+      "Cliente criado",
+      "#228, do próprio lead",
+      "ok"
+    ],
+    [
+      "Placa",
+      "CIC4A24 · Rastreamento Plus · R$ 69,90"
+    ],
+    [
+      "Contrato",
+      "#30 — assinado pelo cliente no link público",
+      "ok"
+    ],
+    [
+      "Ordem de serviço",
+      "OS-000370 — instalação, 09/10/2026 às 09:00"
+    ],
+    [
+      "Montagem",
+      "#572 — IMEI 359000087006919 + ICCID 89552000000943398832",
+      "ok"
+    ],
+    [
+      "Ativação da placa",
+      "09/10/2026 — carimbada na conclusão da ordem",
+      "ok"
+    ],
+    [
+      "Comissão lançada",
+      "R$ 6,99 — 10% de R$ 69,90, na ativação",
+      "ok"
+    ],
+    [
+      "Fatura",
+      "#148 — R$ 69,90, paga",
+      "ok"
+    ]
+  ],
+  "fora": [
+    [
+      "Emitir a cobrança no banco.",
+      "Nenhum boleto, PIX ou carnê foi registrado em gateway nenhum — esta empresa não tem integração de cobrança, e a emissão automática está desligada."
+    ],
+    [
+      "A régua de cobrança.",
+      "Nenhuma mensagem de cobrança saiu. Ligar a régua é decisão do dono, e exige ensaio antes: a primeira execução alcança todo o passivo de uma vez."
+    ],
+    [
+      "Pagar a comissão.",
+      "Ela foi lançada e ficou lançada. Pagar é outro ato, em Fechamentos — e com duas portas possíveis, é onde já se pagou duas vezes."
+    ],
+    [
+      "Rastreamento de verdade.",
+      "A empresa de teste é modo manual: não há plataforma do outro lado, então nenhuma posição, evento, geocerca ou bloqueio foi exercitado aqui."
+    ],
+    [
+      "O pós-venda.",
+      "NPS, portal do cliente, indicações e suporte continuam de pé no sistema e não entram neste percurso."
+    ],
+    [
+      "O ano seguinte.",
+      "Reajuste anual pelo IPCA, renovação de contrato e segunda mensalidade são o ciclo recomeçando, e pedem tempo passado — não cabem numa rodada."
+    ]
+  ],
+  "tropecos": [
+    [
+      "Concluir antes de montar.",
+      "A ordem de instalação é recusada sem conjunto montado, e a mensagem diz por quê — sem a montagem a placa fica sem data de ativação, e é dela que saem a primeira fatura e a vigência do contrato. Monte sempre antes de o técnico fechar."
+    ],
+    [
+      "Ordem sem vendedor.",
+      "Conclui normalmente, ativa a placa, fatura certo — e não nasce comissão nenhuma. O campo fica no fim da seção Execução e é o mais fácil de pular."
+    ],
+    [
+      "Placa sem plano.",
+      "Mesma classe de silêncio: sem preço na placa não há sobre o que calcular, e a comissão sai como “sem preço na placa”. A fatura também não tem de onde puxar o valor."
+    ],
+    [
+      "Procurar a ativação no veículo.",
+      "A data de ativação mora na MONTAGEM, não no cadastro do veículo. Eu mesmo medi o lugar errado ao escrever este roteiro: li um campo que não existe, recebi vazio e quase publiquei um print dizendo que a ativação falhou — com a comissão de R$ 6,99 na tela ao lado provando o contrário."
+    ],
+    [
+      "Marcar a visita para amanhã.",
+      "A agenda do técnico abre no dia de hoje. Ordem de amanhã existe, está correta, e não aparece no telefone dele — percorrendo o ciclo numa sentada, marque para hoje."
+    ],
+    [
+      "Instalador sem login.",
+      "O cadastro de instalador e a conta de acesso são coisas separadas. Instalador sem usuário vinculado recebe a ordem no papel e em celular nenhum; a tela avisa isso ao escolher."
+    ],
+    [
+      "O texto do contrato — corrigido no mesmo dia.",
+      "O percurso pegou a página de assinatura mostrando o Markdown do modelo em cru: <code>**TERMO DE ADESÃO Nº**</code>, crases em volta das lacunas e as seis tabelas achatadas em 112 linhas de <code>|</code>. A culpa não era do modelo, que está certo: o PDF sempre desenhou tudo isso, e são as TELAS que não entendiam o formato — a de assinatura e a prévia do painel. Corrigido e no ar em 09/10/2026; <strong>os prints 21 a 24 são de antes da correção</strong>. Junto saiu um defeito que só a tela mostra: variável vazia em <code>**{encarregado_nome}**</code> vira <code>****</code>, e os quatro asteriscos iam impressos na cláusula da LGPD."
+    ],
+    [
+      "O encarregado de dados (DPO) — preenchido em 09/10/2026.",
+      "A cláusula 17 do modelo cita <code>{encarregado_nome}</code> e <code>{encarregado_email}</code>, e a empresa não tinha nenhum dos dois: o contrato saía dizendo “Encarregado pelo tratamento de dados: — ”. Agora diz <strong>FLAVIA — contato.testegeral@rastor.com.br</strong>, que são o responsável e o e-mail que já estavam no cadastro — não um nome inventado nem uma caixa que ninguém lê. <em>Em Configurações › Privacidade e LGPD, e é o primeiro lugar a conferir numa empresa nova:</em> a LGPD exige indicar quem atende o titular, e sem isso o contrato promete um canal que não existe."
+    ],
+    [
+      "Confundir a empresa.",
+      "Antes de qualquer clique que grave, confira em qual empresa a sessão está. Teste nunca encosta em cliente real — e já houve conclusão errada por julgar uma tela sem olhar de quem era o login."
+    ]
+  ],
+  "rodape": "<p>Percorrido em <strong>09/10/2026</strong> contra <strong>painel.rastor.com.br</strong>, na empresa 66 (TESTE GERAL), por <code>scripts/roteiros/percorrer-ciclo-completo.mjs</code> — 56 prints, duas larguras, um negócio só. Os números do rodapé e dos quadros escuros são desta rodada: refazer o percurso produz outros identificadores, e o que precisa continuar valendo é a ORDEM entre as etapas, não os códigos.</p><p>Cada quadro escuro sobre um print é uma medição feita no banco no instante daquela tela — verde quer dizer conferido, e não “a tela mostrou”. Foi assim que dois defeitos de horário e uma ativação medida no lugar errado apareceram.</p>"
+}

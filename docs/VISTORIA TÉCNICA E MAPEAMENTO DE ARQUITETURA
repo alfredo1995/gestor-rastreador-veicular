@@ -1,0 +1,104 @@
+# SOLICITAÇÃO DE VISTORIA TÉCNICA E MAPEAMENTO DE ARQUITETURA
+
+## Objetivo
+Realizar vistoria completa no sistema [INFORMAR SISTEMA/REPOSITÓRIO] e gerar o mapa
+da arquitetura, verificando se o fluxo operacional está implementado de ponta a ponta,
+sem lacunas entre módulos. Não alterar código — apenas ler, mapear e documentar.
+
+## Escopo — Fluxo operacional a ser conferido
+
+1. **Integração / Sincronização**
+   - Sincronização via API com a plataforma de rastreamento (Traccar).
+   - Verificar sentido do fluxo (uni ou bidirecional), autenticação, tratamento de
+     erro, reprocessamento e frequência de sincronismo.
+
+2. **Cadastros base**
+   - Rastreadores, chips M2M, veículos, clientes e usuários.
+   - Conferir unicidade (IMEI, ICCID, placa, CPF/CNPJ), padronização de texto e
+     integridade referencial.
+
+3. **Vínculos / Montagem**
+   - Montagem: rastreador + chip + placa.
+   - Vínculo da montagem (placa) com o usuário/cliente.
+   - Verificar histórico de vínculos (troca de rastreador, troca de chip, transferência
+     de veículo) e se há rastreabilidade das movimentações.
+
+4. **Comercial**
+   - Cadastro de planos e contratos.
+   - Regras de vigência, valor, periodicidade e reajuste.
+
+5. **Ordem de Serviço**
+   - Abertura da OS (instalação, manutenção, retirada, migração).
+   - Execução pelo técnico: abertura da OS em campo, checklist ANTES e checklist DEPOIS
+     da instalação, com evidências (fotos, assinatura, geolocalização, data/hora).
+   - Encerramento da OS e reflexo no status da montagem/ativação.
+
+6. **Contrato e assinatura**
+   - Envio do contrato ao cliente para assinatura.
+   - Verificar geração do PDF, canal de envio, registro de aceite e armazenamento do
+     documento assinado.
+
+7. **Faturamento**
+   - Início da cobrança com base no plano e contrato, por cliente ou por placa.
+   - Verificar gatilho de início (ativação, conclusão da OS ou assinatura), geração de
+     fatura, meios de pagamento e conciliação de baixa (webhook/retorno).
+
+8. **Comunicação com clientes**
+   - Envio de mensagens: informativos gerais, avisos de vencimento e cobrança.
+   - Verificar canais utilizados, segmentação de destinatários e log de envio.
+
+9. **Bloqueio e desbloqueio por inadimplência**
+   - Checagem da quantidade de dias configurada para bloqueio por falta de pagamento.
+   - Bloqueio automático do usuário e desbloqueio imediato após confirmação do pagamento.
+   - Verificar se o parâmetro de dias é configurável, se a rotina é automática
+     (agendada) e se o desbloqueio é acionado pela confirmação de pagamento.
+
+## Escopo — Módulo de Rede de Vendas e Instalação
+
+Verificar existência e completude do módulo de cadastro e controle de:
+- **Técnicos**
+- **Vendedores**
+- **Indicadores**
+- **Pontos de Instalação** — locais autorizados a executar instalações, cada um com
+  técnico ou responsável vinculado.
+
+Controles esperados sobre esses cadastros:
+- Vínculo das vendas e das ordens de serviço ao técnico, vendedor, indicador e ponto
+  de instalação responsável.
+- Apuração de comissionamento ou valores pré-definidos por venda, por instalação e
+  por ativação.
+- Relatório de produção e valores a pagar por período e por responsável.
+
+## Entregáveis
+
+1. Mapa da arquitetura: módulos, responsabilidades e integrações entre eles.
+2. Diagrama do fluxo de dados ponta a ponta (cadastro → montagem → OS → contrato →
+   cobrança → bloqueio/desbloqueio).
+3. Modelo de dados: tabelas envolvidas, chaves e relacionamentos.
+4. Inventário de integrações externas (API de rastreamento, gateway de pagamento,
+   envio de mensagens).
+5. **Matriz de cobertura** — para cada item do escopo acima, classificar como:
+   `IMPLEMENTADO` / `PARCIAL` / `INEXISTENTE`, indicando arquivo, rota e tabela.
+6. Lista de lacunas, pontos de ruptura do fluxo e processos que dependem de ação manual.
+7. Plano de correção priorizado por impacto operacional.
+
+## Critério de aceite
+A vistoria só é considerada concluída quando for possível percorrer o fluxo completo,
+do cadastro do rastreador até o bloqueio por inadimplência e o desbloqueio após
+pagamento, identificando em cada etapa o módulo, a tabela e o responsável pela
+transição de status.
+
+## Fluxo do Sistema 
+Cliente e venda → contrato assinado → OS de instalação → o técnico instala e é aí que a montagem (rastreador + chip + placa) nasce → ativação → faturamento → régua → bloqueio e desbloqueio.
+
+
+## O fluxo operacional resumido segue a ordem cronológica da operação:
+
+- Cliente e Venda: Entrada do cliente e escolha do plano.
+- Contrato Assinado: Formalização e registro do aceite do cliente.
+- OS de Instalação: Abertura da ordem de serviço e envio da demanda para o campo.
+- Instalação e Montagem: O técnico realiza a instalação e vincula formalmente Rastreador + Chip + Placa.
+- Ativação: Liberação da montagem e início do rastreamento ativo.
+- Faturamento: Disparo do ciclo de cobrança e emissão da fatura.
+- Régua de Comunicação: Envio de lembretes de vencimento, avisos e notificações de cobrança.
+- Bloqueio e Desbloqueio: Suspensão automática por atraso e liberação imediata após a baixa do pagamento.

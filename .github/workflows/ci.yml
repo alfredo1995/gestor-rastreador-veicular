@@ -1,0 +1,525 @@
+# Roda a suite a cada push e pull request.
+#
+# Ate aqui eram 331 testes que ninguem executava automaticamente: bastava um
+# merge sem rodar para o valor deles virar zero.
+#
+# Os passos abaixo NAO foram escritos de cabeca. Sao a receita de bootstrap
+# exercitada de banco vazio ate suite verde, e ela revelou dois defeitos que so
+# aparecem em infraestrutura nova (sequencia do PostgreSQL e colisao de chave
+# unica em repasse) — os mesmos que fariam este arquivo ficar vermelho sempre.
+
+name: CI
+
+on:
+  push:
+    # `branches-ignore` em vez de `branches: ['**']` por causa de uma conta
+    # travada, nao de estilo: o PR do Dependabot chega como DUAS execucoes do
+    # mesmo commit — uma por `push` da branch, outra por `pull_request` — e o
+    # `concurrency` abaixo nao desduplica, porque `github.ref` difere nas duas
+    # (`refs/heads/dependabot/...` x `refs/pull/N/merge`).
+    #
+    # Medido em 08/10/2026: dos 322 runs de outubro, 50 estavam em branch
+    # `dependabot/`, exatamente 25 por evento. Metade era retrabalho pago com
+    # os 2.000 minutos/mes da franquia, que acabaram no dia 5 e deixaram o CI
+    # recusando job ate o fim do mes.
+    #
+    # Branch de gente continua rodando no push. A do Dependabot roda uma vez
+    # so, pelo pull request — que e o lugar onde o resultado e lido.
+    branches-ignore: ['dependabot/**']
+  pull_request:
+  # DISPARO MANUAL, pela aba Actions ou `gh workflow run ci.yml`.
+  #
+  # Existe porque uma execucao que morre em `startup_failure` NAO pode ser
+  # reexecutada ("This workflow run cannot be retried"), e `startup_failure` e
+  # exatamente o que o GitHub devolve quando a conta esta com billing travado —
+  # zero segundo, nenhuma anotacao, e a API nao diz o motivo.
+  #
+  # Foi o caso deste repositorio de 26/08 a 18/09/2026. Quando o billing foi
+  # destravado, nao havia nenhuma forma de CONFERIR se o CI tinha voltado sem
+  # inventar um commit so para disparar a esteira. Agora ha.
+  workflow_dispatch:
+
+# Push seguido de push na mesma branch cancela a execucao anterior: o resultado
+# do commit velho nao interessa mais.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # ─── TRIAGEM: quais raias esta gravacao precisa rodar ────────────────
+  #
+  # Por que existe: em 05/10/2026 os 2.000 minutos/mes de Actions acabaram no
+  # quinto dia do mes, e o GitHub passou a RECUSAR os jobs antes de comecar —
+  # cinco X vermelhos em 4 segundos, com a mensagem de billing escondida na aba
+  # de anotacoes. Ficaram 153 commits sem nenhuma verificacao automatica, e
+  # esse e exatamente o cenario de "CI vermelho cronico desliga a guarda": o X
+  # deixa de ser lido, e o lint que estourou em 29/09 passou dias sem ninguem
+  # ver pela mesma razao.
+  #
+  # O consumo era desnecessario, e da para medir: dos mesmos 153 commits,
+  # NENHUM tocou `mobile/` — e o job de tipos do app rodou nos 153. O job de
+  # testes do backend, o mais caro dos cinco, rodou 153 vezes para os 39
+  # commits que mexeram em `backend-node/`.
+  #
+  # Entao cada raia passa a rodar so quando a pasta dela muda. O que NAO se
+  # filtra, de proposito:
+  #
+  # · `.github/workflows/ci.yml` liga TODAS as raias. Sem isso, mexer no
+  #   proprio CI nunca seria verificado por ele — a pior classe de ponto cego.
+  # · `backend-node/src/workers/agendador.ts` liga a raia do FRONTEND, porque
+  #   `conferir:jobs` le esse arquivo para cobrar que todo job tenha explicacao
+  #   na tela de Automacoes. Filtrar por pasta sem olhar o que a guarda LE
+  #   desarmaria justamente a guarda que existe para job novo.
+  # · Qualquer duvida liga tudo (ver `tudo()` abaixo). Guarda cara e melhor que
+  #   guarda ausente.
+  triagem:
+    name: Triagem (o que mudou)
+    runs-on: ubuntu-latest
+    outputs:
+      backend: ${{ steps.filtro.outputs.backend }}
+      frontend: ${{ steps.filtro.outputs.frontend }}
+      mobile: ${{ steps.filtro.outputs.mobile }}
+      deps: ${{ steps.filtro.outputs.deps }}
+    steps:
+      # Sem `checkout`: a lista de arquivos vem da API, que responde em
+      # segundos. Clonar a historia so para rodar um `git diff` custaria mais
+      # minuto do que a triagem economiza.
+      - id: filtro
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          ANTES: ${{ github.event.before }}
+          DEPOIS: ${{ github.sha }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          set -u
+
+          # FALLBACK: liga as quatro raias. Usado quando nao da para saber o
+          # que mudou — branch nova (`before` so zeros), push forcado sobre um
+          # commit que nao existe mais, disparo manual, ou a API fora do ar.
+          # A escolha e deliberada: o modo de falha de um filtro e ficar VERDE
+          # sem ter olhado nada, e verde mentiroso e pior que minuto gasto.
+          tudo() {
+            echo "liguei TUDO — $1"
+            for raia in backend frontend mobile deps; do
+              echo "$raia=true" >> "$GITHUB_OUTPUT"
+            done
+          }
+
+          if [ -n "${PR:-}" ]; then
+            mudou=$(gh api --paginate "repos/$REPO/pulls/$PR/files" \
+              --jq '.[].filename') || { tudo "a API de PR nao respondeu"; exit 0; }
+          elif [ -z "$ANTES" ] || [ "$ANTES" = "0000000000000000000000000000000000000000" ]; then
+            tudo "branch nova: nao ha com o que comparar"; exit 0
+          else
+            mudou=$(gh api "repos/$REPO/compare/$ANTES...$DEPOIS" \
+              --jq '.files[].filename') || { tudo "o compare falhou (push forcado?)"; exit 0; }
+          fi
+
+          if [ -z "$mudou" ]; then
+            tudo "a API nao listou arquivo nenhum"; exit 0
+          fi
+
+          echo "arquivos nesta gravacao:"
+          echo "$mudou" | sed 's/^/  /'
+
+          # O proprio CI liga tudo.
+          # O proprio CI, e a guarda que confere ESTA decisao, ligam tudo.
+          # A guarda entra aqui porque sem ela uma edicao que so a enfraquecesse
+          # nao acionaria raia nenhuma — e ela seria revisada por nada.
+          if echo "$mudou" | grep -qE '^(\.github/workflows/|scripts/conferir-triagem-do-ci\.mjs$)'; then
+            tudo "o proprio CI (ou a guarda da triagem) mudou"; exit 0
+          fi
+
+          tem() { echo "$mudou" | grep -qE "$1"; }
+
+          # `agendador.ts` entra no frontend porque `conferir:jobs` o le.
+          backend=false;  tem '^backend-node/' && backend=true
+          frontend=false; tem '^frontend/' && frontend=true
+          tem '^backend-node/src/workers/agendador\.ts$' && frontend=true
+          mobile=false;   tem '^mobile/' && mobile=true
+          deps=false;     tem '^(backend-node|frontend|mobile)/package(-lock)?\.json$' && deps=true
+
+          for par in "backend=$backend" "frontend=$frontend" "mobile=$mobile" "deps=$deps"; do
+            echo "$par" >> "$GITHUB_OUTPUT"
+            echo "raia $par"
+          done
+
+  # ─── TESTES e LINT sao jobs SEPARADOS, de proposito (25/09/2026) ──────
+  #
+  # Ate aqui eram um job so, na ordem Tipos -> Lint -> Testes. O Lint tem um
+  # TETO de avisos (`--max-warnings`); quando a divida de complexidade crescia
+  # e estourava o teto, o passo falhava e os Testes NEM RODAVAM — uma questao
+  # de HIGIENE (estilo/complexidade) escondia o sinal de CORRECAO (a suite).
+  # O time levava um X vermelho sem saber se o codigo funcionava.
+  #
+  # Agora o teste roda na propria raia, independente do lint. Os dois seguem
+  # OBRIGATORIOS antes do deploy — mas um lint vermelho nunca mais zera o sinal
+  # dos testes. A licao de 21/08 continua de pe: um ERRO de eslint (nao aviso)
+  # derruba o job de lint, e o teto impede a divida crescer. So deixaram de
+  # estar amarrados um no outro.
+  backend-testes:
+    name: Backend — testes (PostgreSQL)
+    needs: triagem
+    if: needs.triagem.outputs.backend == 'true'
+    runs-on: ubuntu-latest
+
+    # So PostgreSQL, por decisao do dono do sistema em 19/08/2026: e o banco de
+    # producao e o MariaDB nao recebe mais escrita.
+    #
+    # A matriz nos dois bancos existia para pegar a classe de defeito que a
+    # migracao introduziu — comparacao de texto, cast de data, ON CONFLICT.
+    # Ela cumpriu o papel: os quatro defeitos que so apareciam num dos lados
+    # foram encontrados e corrigidos.
+    #
+    # O QUE SE PERDE: se um dia alguem voltar `DB_PROVIDER` para `mysql` (o
+    # plano de volta ainda existe no compose), nada mais garante que a suite
+    # passa la. Reativar e simples — devolver a `strategy: matrix` e o servico
+    # do mariadb, que ficam no historico deste arquivo.
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: raiz
+          POSTGRES_DB: rastor
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd="pg_isready -U postgres"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+
+    env:
+      NODE_ENV: test
+      TZ: America/Sao_Paulo
+      DB_PROVIDER: postgres
+      # DATABASE_URL (MariaDB) continua definida porque `config/env.ts` a exige
+      # sempre (`z.string().min(1)`), independente de DB_PROVIDER: sem ela o
+      # processo nem sobe. Nao ha banco MySQL no CI — e nao precisa haver,
+      # porque com DB_PROVIDER=postgres nenhuma consulta vai para la.
+      DATABASE_URL: mysql://root:raiz@127.0.0.1:3306/rastor
+      DATABASE_URL_POSTGRES: postgresql://postgres:raiz@127.0.0.1:5432/rastor
+      # Chaves de teste. Nao sao segredo: existem so para o processo subir.
+      APP_KEY: base64:Zm9vYmFyMTIzNDU2Nzg5MGFiY2RlZmdoaWprbG1ub3A=
+      JWT_SECRET: segredo-de-teste-com-mais-de-16-chars
+      CORS_ALLOWED_ORIGINS: http://localhost:5173
+      # Obrigatoria desde 21/08/2026: entra nos links enviados ao cliente final
+      # e nao tem padrao, de proposito. Sem ela o processo nao sobe.
+      APP_URL: http://localhost:5173
+
+    defaults:
+      run:
+        working-directory: backend-node
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: backend-node/package-lock.json
+
+      - run: npm ci
+
+      - name: Gerar clientes Prisma
+        run: |
+          npx prisma generate --schema prisma/schema.prisma
+          npx prisma generate --schema prisma/schema.postgres.prisma
+
+      # As MESMAS tres etapas do deploy (deploy/vps/deploy.sh), na mesma ordem.
+      #
+      # O CI so fazia a primeira. Enquanto `prisma/sql/` nao era aplicado em
+      # lugar nenhum isso passava despercebido; agora o banco do CI seria
+      # diferente do de producao — e o teste que passasse aqui nao diria nada
+      # sobre la. Rodar o processo oficial e o que faz o CI valer.
+      - name: Criar as tabelas (schema)
+        run: npm run db:schema
+
+      # `db push` desfaz o que nao conhece — indice sobre expressao, coluna
+      # gerada. O migrador vem depois dele, sempre.
+      - name: Aplicar os deltas de banco
+        run: npm run db:migrar
+
+      # Sem isto o banco tem tabelas e nenhuma linha: a suite autentica com um
+      # usuario real e nao teria como entrar.
+      - name: Semear (base + demonstracao)
+        run: |
+          npm run db:semear
+          npm run db:semear:demo
+
+      # A suite recusa banco sem esta marca (scripts/trava-do-banco-de-teste.mjs).
+      # O banco do CI nasce vazio a cada execucao: e descartavel por definicao.
+      - name: Marcar o banco como descartavel
+        run: npm run test:marcar-banco -- --banco rastor
+
+      - name: Tipos
+        run: npx tsc --noEmit
+
+      - name: Testes
+        run: npm test
+
+  # Lint na PROPRIA raia: nao precisa de banco, seed nem Prisma gerado (a config
+  # do eslint nao e type-aware e `teto-de-complexidade.mjs` e analise estatica).
+  # Por isso e rapido e roda em paralelo aos testes, sem um bloquear o outro.
+  backend-lint:
+    name: Backend — lint
+    needs: triagem
+    if: needs.triagem.outputs.backend == 'true'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend-node
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: backend-node/package-lock.json
+      - run: npm ci
+
+      # `npm run lint` tem um TETO de avisos (`--max-warnings`), e nao apenas
+      # "zero erros". A razao esta em 21/08/2026: um unico erro de eslint ficou
+      # invisivel no meio de 210 avisos permanentes e derrubou este passo por
+      # TRES DIAS. Enquanto Lint e Testes eram o mesmo job, a suite inteira nao
+      # rodava junto — hoje sao jobs separados (ver o topo), entao um lint
+      # vermelho aponta a divida sem esconder se o codigo passa.
+      #
+      # O teto e uma catraca: impede a divida CRESCER sem exigir mutirao para
+      # zerar. Ao consertar avisos, baixe o numero em `backend-node/package.json`
+      # — se ele nao baixar, o teto perde o sentido e a divida volta a subir.
+      #
+      # Falhou com "too many warnings"? Voce ADICIONOU um aviso. Conserte-o, ou
+      # justifique com um `eslint-disable` explicando o porque na linha.
+      #
+      # ─── O segundo teto, por FUNCAO (18/09/2026) ──────────────────────
+      #
+      # A catraca acima conta avisos, e so isso. Uma funcao podia ir de
+      # complexidade 10 para 49 sem mexer no contador — continua sendo UM
+      # aviso. Foi o que aconteceu: o handler de `POST /integrations/:id/test`
+      # chegou a 49 de complexidade e 105 linhas com a suite verde.
+      #
+      # Por isso `npm run lint` agora roda tambem
+      # `scripts/teto-de-complexidade.mjs`, que afirma sobre o PIOR CASO. Os
+      # numeros dele sao a foto de 18/09 ("ninguem piora daqui"), e nao a meta
+      # — a meta segue sendo a do `eslint.config.js`. Ao refatorar, baixe os
+      # dois numeros juntos.
+      # TETO DE AVISOS (backend): `--max-warnings` em package.json e uma
+      # CATRACA — complexidade so sobe quando alguem decide que vale, e sobe
+      # junto com o numero. Subiu de 197 para 201 em 01/10/2026, depois de o CI
+      # ficar vermelho desde 29/09 sem ninguem notar. Os quatro avisos novos:
+      #   service-orders/transmissao.ts  medirTransmissao      (complexidade 18)
+      #   vehicles/estado-do-veiculo.ts  estadoDoVeiculo       (complexidade 12)
+      #   tracking/estado-do-aparelho.ts localizacaoDaPosicao  (complexidade 11)
+      #   core/senha.ts                  motivoDeSenhaFraca    (complexidade 11)
+      # Nenhum deles foi refatorado: o teto registra a divida, nao a perdoa.
+      # Quem mexer nessas funcoes de novo, baixe o numero junto.
+      - name: Lint
+        run: npm run lint
+
+      # Metade do texto que o cliente le sai DAQUI, e nao do painel: toda
+      # recusa de formulario e todo aviso de integracao vira faixa vermelha na
+      # tela. Em 05/10/2026 eram 316 mensagens sem acento — "Usuario nao
+      # encontrado", "Veiculo nao disponivel". A guarda so acusa `errors.*`,
+      # `message:` e `success(...)`; log de servidor fica fora de proposito.
+      - name: Acentos nas mensagens de tela
+        run: npm run conferir:acentos
+
+      # A triagem decide se as OUTRAS raias rodam, entao um erro nela nao fica
+      # vermelho: fica VERDE sem ter olhado o codigo. A guarda extrai o bloco
+      # `run:` do passo `filtro` e executa o MESMO texto que roda no GitHub,
+      # contra doze casos — inclusive os quatro que mandam ligar tudo por
+      # duvida, e o que exige que `agendador.ts` acione o FRONTEND (porque e
+      # `conferir:jobs` quem le esse arquivo).
+      #
+      # Mora aqui, e nao no job do frontend, porque mexer em `ci.yml` liga
+      # todas as raias — entao esta guarda roda sempre que a triagem muda.
+      - name: Triagem do CI (o filtro que liga as raias)
+        working-directory: .
+        run: node scripts/conferir-triagem-do-ci.mjs --autoteste
+
+  frontend:
+    name: Frontend
+    needs: triagem
+    if: needs.triagem.outputs.frontend == 'true'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      # O lint PEGA variavel inexistente (`no-undef`), que o build do Vite
+      # compila sem reclamar — a pagina so quebra ao abrir. Ficou de fora do CI
+      # ate 01/10/2026, e e exatamente o erro que o build nao ve.
+      - run: npm run lint
+      # Variavel CSS que ninguem define nao da erro nenhum: pinta o fallback,
+      # sempre a cor do tema CLARO. Em 01/10/2026 eram 14 delas em 30 arquivos,
+      # e os indicadores saiam BRANCOS no tema escuro.
+      - run: npm run conferir:tokens
+      # Status que nao esta no STATUS_BADGE_MAP sai CINZA junto com todos os
+      # outros, e classe `ios-badge-*` sem CSS vira texto solto sem pilula. Os
+      # dois sao mudos. Em 02/10/2026 eram 15 estados em uso no cinza — os
+      # cinco de Chamados identicos entre si, que foi como o dono percebeu.
+      - run: npm run conferir:badges
+      # Job novo no agendador sem explicacao na tela de Automacoes aparece com
+      # o nome tecnico cru (`sync-eventos`, `ipca`) e sem dizer o que faz. Nada
+      # quebra: a tela cai no fallback e segue funcionando. Em 01/10/2026 eram
+      # OITO dos doze assim.
+      - run: npm run conferir:jobs
+      # Tela nova fora do padrao de UI nao quebra nada: ela abre, funciona, e
+      # fica diferente de todas as outras. A vistoria chegou a 55 de 55 em
+      # 01/10/2026 e esta trava existe para que esse numero nao volte a cair
+      # sem ninguem notar. Excecao legitima se declara no topo do script, com
+      # o motivo escrito.
+      - run: npm run conferir:ui
+      # Acento faltando em texto de tela nao quebra nada — build, lint e a
+      # vistoria de UI passam todos. Em 05/10/2026 a tela dizia ao CLIENTE
+      # "Fatura em aberto nao e caixa", "28 placas faturadas / mes" e
+      # "Proximo" em toda lista. A guarda so acusa o que saberia corrigir
+      # sozinha, entao vermelho aqui e sempre texto de verdade.
+      - run: npm run conferir:acentos
+      # Acento em NOME DE CAMPO desliga o campo inteiro sem erro nenhum:
+      # `form.tipo_veículo` e `undefined`, a coluna e `tipo_veiculo`, e o zod
+      # do backend descarta a chave desconhecida em silencio — a API responde
+      # 200 e a tela diz "salvo". Em 06/10/2026 o Tipo do veiculo estava assim
+      # nos TRES caminhos (abrir, digitar e consultar placa), e so apareceu por
+      # acaso. A regra exige `_` no nome, para nao acusar prosa.
+      - run: npm run conferir:campos
+      # Data vinda da API num `<input type="date">` abre o campo VAZIO: o HTML
+      # so aceita YYYY-MM-DD, recebe o ISO completo e descarta em silencio.
+      # Quem edita conclui que o sistema perdeu a data — e onde ela e
+      # obrigatoria (fatura, despesa) o `required` trava a edicao inteira.
+      # Relatado em 06/10/2026 na Data de Compra do rastreador.
+      - run: npm run conferir:datas
+      # A planilha baixada do proprio botao "Baixar modelo" voltava com as SEIS
+      # colunas de veiculo na lista de "nao reconheci": o modelo escreve o
+      # ROTULO ("Marca do veiculo") e o campo se chama `veiculo_marca`. Coluna
+      # ignorada nao da erro — o lead entraria sem veiculo, sem cor e sem
+      # quantidade, e isso so apareceria na hora de montar a proposta. Medido
+      # em 07/10/2026, e invisivel para quem testa com cabecalho curto.
+      - run: npm run conferir:modelo
+      # A consulta de placa devolve o vocabulario do DOCUMENTO ("AUTOMOVEL",
+      # "MOTOCICLETA", "Branca"), e nenhuma dessas palavras existe nos
+      # seletores de Tipo e Cor do funil. Gravado cru, o campo aparece
+      # preenchido, a API responde 200 e o `<select>` volta "Nao informado" na
+      # proxima abertura — preenchimento que se desfaz sem erro nenhum.
+      - run: npm run conferir:placa
+      # O `handleField` do CrudPage MAIUSCULIZA todo campo de texto sem marca,
+      # e isso esta certo para nome, cidade, marca e modelo. Para credencial,
+      # nao: a senha do APN gravada "VIVO" em vez de "vivo" nao autentica, o
+      # chip nao conecta, e isso aparece la na ponta como rastreador que nunca
+      # reporta posicao — sem erro, sem 422, sem log. Medido num print em
+      # 09/10/2026, com o campo ao lado saindo certo por acidente.
+      - run: npm run conferir:credenciais
+      # O painel nao tem teste automatizado; o build ao menos pega erro de
+      # sintaxe, import quebrado e dependencia ausente antes do deploy.
+      - run: npm run build
+
+  mobile:
+    name: Mobile (tipos)
+    needs: triagem
+    if: needs.triagem.outputs.mobile == 'true'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - run: npm ci
+      - run: npx tsc --noEmit
+
+  # ─────────────────────────────────────────────────────────────────────
+  # VARREDURA DE DEPENDENCIA
+  #
+  # Ate 08/09/2026 nao havia NENHUMA: nem `npm audit` aqui, nem Dependabot.
+  # Falha conhecida em pacote de terceiro entrava sem ninguem saber, e saia no
+  # dia em que alguem atualizasse por outro motivo. E o unico passo do CI que
+  # cobre codigo que nao e nosso — e sao 15 dependencias de producao no
+  # backend carregando tudo o que fala com a internet.
+  #
+  # ─── Por que uma arvore BARRA e a outra so RELATA ────────────────────
+  #
+  # Nao e falta de rigor com o app: e a diferenca entre o que roda exposto e o
+  # que roda na maquina de quem compila.
+  #
+  #   backend-node   responde na internet, com credencial de gateway,
+  #                  token de sessao e o banco atras. BARRA.
+  #   frontend       vai para o navegador do usuario. BARRA.
+  #   mobile         RELATA. Medido em 08/09/2026: 33 avisos, e as 17
+  #                  altas/criticas saem TODAS de `expo` -> `@expo/cli`,
+  #                  `metro`, `metro-config`, `postcss`, `browserslist`,
+  #                  `tar`, `shell-quote`. E o EMPACOTADOR, que roda na
+  #                  maquina de quem builda e nao entra no .apk nem no .ipa.
+  #                  `expo` figura como dependencia de producao no
+  #                  package.json porque o pacote e ao mesmo tempo o runtime e
+  #                  a CLI — o `npm audit` nao tem como separar os dois.
+  #
+  # Barrar no app deixaria o CI vermelho por 17 avisos que so somem quando o
+  # Expo publicar versao nova, e um vermelho permanente ensina a ignorar o X —
+  # inclusive o do backend, que e o que importa. E a mesma razao pela qual a
+  # regua de cobranca nao pode disparar alarme que nunca zera: alarme falso nao
+  # adiciona ruido, ele desliga o alarme verdadeiro.
+  #
+  # O que RESOLVE o app e a triagem que o dono ja fez a mao em 85fe671
+  # ("axios 1.16.0 -> 1.20.0, a unica falha que ia dentro do aplicativo"):
+  # olhar a lista e perguntar de cada uma se ela viaja para a loja. O relatorio
+  # abaixo existe para essa pergunta ter onde ser feita, e o `dependabot.yml`
+  # existe para ela ser feita sem depender de alguem lembrar.
+  #
+  # ─── Por que `--audit-level=moderate`, e nao `high` ──────────────────
+  #
+  # Porque hoje as duas arvores que barram estao em ZERO, entao nao ha divida
+  # herdada para tolerar — e o projeto ja tratou falha moderada como coisa a
+  # corrigir (v6.8.43, `qs` 6.15.3 -> 6.16.0, duas moderadas). Escolher `high`
+  # agora seria abrir uma faixa de tolerancia sem ter nada dentro dela.
+  #
+  # ─── `--omit=dev` ────────────────────────────────────────────────────
+  #
+  # Falha em ferramenta de teste ou de lint nao alcanca quem usa o sistema. O
+  # que interessa aqui e o que sobe no container.
+  dependencias:
+    name: Dependencias (npm audit)
+    needs: triagem
+    if: needs.triagem.outputs.deps == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Backend — o que responde na internet
+        working-directory: backend-node
+        run: npm audit --omit=dev --audit-level=moderate
+
+      - name: Painel — o que vai para o navegador
+        working-directory: frontend
+        run: npm audit --omit=dev --audit-level=moderate
+
+      # Nao barra (ver o cabecalho). Escreve no RESUMO da execucao para a lista
+      # ficar visivel sem precisar abrir o log do passo — relatorio que exige
+      # tres cliques e relatorio que ninguem le.
+      - name: App — relatorio, sem barrar
+        working-directory: mobile
+        if: always()
+        run: |
+          echo '## App mobile — dependencias' >> "$GITHUB_STEP_SUMMARY"
+          echo '' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Nao barra o CI: a arvore alta/critica e o empacotador (Expo CLI, Metro),' >> "$GITHUB_STEP_SUMMARY"
+          echo 'que roda na maquina de quem compila e nao entra no aplicativo publicado.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'A pergunta a fazer sobre cada linha abaixo e: **esta viaja para a loja?**' >> "$GITHUB_STEP_SUMMARY"
+          echo '' >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          npm audit --omit=dev 2>&1 | tail -40 >> "$GITHUB_STEP_SUMMARY" || true
+          echo '```' >> "$GITHUB_STEP_SUMMARY"

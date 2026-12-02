@@ -1,0 +1,301 @@
+{
+  "titulo": "Quem Indica, Quem Ganha",
+  "etiqueta": "Percorrido em produção &nbsp;·&nbsp; 09/10/2026 &nbsp;·&nbsp; empresa 66 (base de teste)",
+  "linha": "O programa de indicação do RASTOR, percorrido inteiro — <strong>23 telas clicadas de verdade</strong>, da primeira indicação até a recompensa paga. E ele tem <strong>dois caminhos</strong> que se chamam parecido e funcionam de formas diferentes: o cliente que indica um amigo pelo link, e o parceiro cadastrado que traz o lead. Os dois só se encontram no fechamento do mês.",
+  "provas": [
+    {
+      "titulo": "Dois caminhos, um fechamento",
+      "texto": "O cliente PADARIA PÃO DOURADO indicou pelo link e recebeu R$ 50,00. O parceiro DESPACHANTE ROTA LEGAL trouxe um lead e recebeu R$ 80,00. As duas linhas aparecem lado a lado, com a origem marcada em cada uma."
+    },
+    {
+      "titulo": "A recompensa não nasce sozinha",
+      "texto": "Converter o lead indicado em cliente NÃO converte a indicação. Quem decide o valor e fecha o ciclo é uma pessoa, no botão Creditar — e sem esse clique o fechamento nunca vê o negócio."
+    },
+    {
+      "titulo": "O valor combinado congela",
+      "texto": "Quando o lead do parceiro vira ganho, a recompensa vira número fixo. Subimos o combinado de R$ 80 para R$ 120 e reapuramos o mês: continuou R$ 80 — o passado não se reescreve."
+    },
+    {
+      "titulo": "Até o pagamento",
+      "texto": "O percurso não para na apuração: marca a recompensa do parceiro como paga. É a única porta de pagamento do indicador — diferente da comissão do vendedor, que tem duas."
+    }
+  ],
+  "preparo_sub": "Este percurso ESCREVE: cria cliente, lead, indicação e parceiro, e marca um fechamento como pago. Faça na empresa de teste, nunca em cliente real. E antes de começar, entenda a diferença abaixo — ela é a coisa mais importante desta página, e confundir os dois caminhos faz procurar botão onde não existe.",
+  "preparo": [
+    [
+      "Caminho A — o cliente indica",
+      "Quem indica é um <strong>cliente seu</strong>. Ele tem um link próprio, o amigo preenche uma página pública sem login, e nasce um lead junto com uma linha em <strong>CRM › Indicações</strong>. A recompensa é decidida caso a caso, pelo admin."
+    ],
+    [
+      "Caminho B — o parceiro",
+      "Quem indica é um <strong>terceiro cadastrado</strong> em Equipe › Indicadores (despachante, corretora, oficina), com chave PIX e um valor combinado. Aqui <em>não há link</em>: a gestão aponta o parceiro no campo “Indicado por” do lead."
+    ],
+    [
+      "Onde",
+      "Empresa <strong>66 · TESTE GERAL</strong>. Nada aqui alcança ninguém de fora — a página pública de indicação é real, mas o cliente e o parceiro são fictícios, criados no próprio percurso."
+    ],
+    [
+      "Quem pode o quê",
+      "A tela de Indicações abre para admin, supervisor e vendedor; <strong>só o administrador credita</strong> a recompensa, porque creditar é mexer em dinheiro de cliente. O cadastro de parceiros é de admin, supervisor e financeiro."
+    ],
+    [
+      "O que precisa existir antes",
+      "Nada além de <strong>um cliente</strong>. O código de indicação nasce sozinho com o cadastro de cada cliente — você não precisa ligar nem configurar o programa em lugar nenhum."
+    ],
+    [
+      "Para repetir sozinho",
+      "<code>SENHA='…' node scripts/roteiros/percorrer-afiliados.mjs</code> refaz este percurso e grava os 23 prints. Ele escolhe um CNPJ livre a cada rodada e cancela o que a anterior deixou."
+    ]
+  ],
+  "atos": {
+    "As duas portas": "Onde cada caminho mora no menu",
+    "O cliente indica": "Do link ao crédito da recompensa",
+    "O parceiro indica": "Do cadastro à recompensa congelada",
+    "O fechamento": "Onde os dois se encontram, e o dinheiro sai"
+  },
+  "passos": [
+    {
+      "ato": "As duas portas",
+      "arquivo": "01-programa",
+      "titulo": "CRM › Indicações",
+      "texto": "Esta é a tela do <strong>caminho A</strong>: tudo que chegou por link de cliente. Os cartões do topo somam o que já foi prometido e o que já foi creditado em recompensas.\n\nRepare no que ela <em>não</em> tem: nenhum botão para começar. Não há “nova indicação” — toda linha daqui nasce de alguém usando um link."
+    },
+    {
+      "ato": "As duas portas",
+      "arquivo": "02-parceiros",
+      "titulo": "Equipe › Indicadores",
+      "texto": "E esta é a do <strong>caminho B</strong>: o cadastro de parceiros, com chave PIX e o valor combinado por indicação.\n\nSão duas tabelas diferentes, e é de propósito. Um cliente que indica é alguém que já compra de você; um parceiro é um terceiro que vive de trazer negócio. As contas, os documentos e a forma de pagar não são as mesmas."
+    },
+    {
+      "ato": "O cliente indica",
+      "arquivo": "03-cliente-indicador",
+      "titulo": "O cliente já nasce com um código",
+      "texto": "Todo cliente cadastrado recebe um <strong>código de indicação</strong> automaticamente — aqui, <code>INDBCYC4VQU</code>. O link dele é <code>/portal/indique/&lt;código&gt;</code>.\n\n<em>E aqui está o primeiro achado:</em> não existe botão nenhum, em tela nenhuma, para ver esse link de um cliente que ainda não indicou ninguém. O botão “Link” só aparece dentro de um cartão de indicação — que só nasce depois de alguém usar o link. Ovo e galinha."
+    },
+    {
+      "ato": "O cliente indica",
+      "arquivo": "04-landing",
+      "titulo": "O que o amigo recebe",
+      "texto": "A página pública, no telefone de quem foi indicado. <strong>Sem login, sem cadastro, sem app.</strong> Ela diz quem indicou e pede o mínimo.\n\nÉ a única tela do RASTOR que uma pessoa de fora vê por vontade própria — e por isso ela é curta."
+    },
+    {
+      "ato": "O cliente indica",
+      "arquivo": "05-landing-preenchida",
+      "titulo": "Só o nome é obrigatório",
+      "texto": "Telefone, e-mail, cidade e modelo do veículo ajudam a montar a proposta, e podem ficar em branco. Pedir documento aqui derrubaria metade das indicações: quem está fazendo um favor ao amigo não preenche formulário longo."
+    },
+    {
+      "ato": "O cliente indica",
+      "arquivo": "06-landing-obrigado",
+      "titulo": "Entrou",
+      "texto": "O indicado vê um agradecimento e a marca da empresa — e nada mais. Ele <em>não</em> vê preço, não cria senha e não entra no painel.\n\nDo outro lado, um clique criou <strong>duas coisas</strong>: um lead no funil e uma linha de indicação."
+    },
+    {
+      "ato": "O cliente indica",
+      "arquivo": "07-indicacao-pendente",
+      "titulo": "A indicação aparece, pendente",
+      "texto": "Na tela de Indicações a linha nasce <strong>pendente</strong>, com o código que foi usado e a recompensa em R$ 0,00.\n\nZero não é erro: a recompensa ainda não foi decidida. O programa não arbitra valor sozinho — quem paga escolhe quanto, e quando."
+    },
+    {
+      "ato": "O cliente indica",
+      "arquivo": "08-lead-no-funil",
+      "titulo": "E o lead entra no funil",
+      "texto": "O indicado é um lead como qualquer outro, em <strong>Novos</strong>, com origem <code>indicação</code>. Daqui para a frente quem vende trabalha normalmente: qualifica, faz proposta, negocia.\n\nSe o cliente que indicou tiver vendedor, o lead já nasce na carteira dele."
+    },
+    {
+      "ato": "O cliente indica",
+      "arquivo": "09-qualificada",
+      "titulo": "Qualificar a indicação",
+      "texto": "<strong>Qualificar</strong> diz “este indicado tem perfil e está em negociação”. É um estado intermediário para quem acompanha o programa saber o que ainda pode virar dinheiro — e o que já morreu.\n\nO estágio do lead e o status da indicação são contas separadas, e as duas telas mostram coisas diferentes de propósito."
+    },
+    {
+      "ato": "O cliente indica",
+      "arquivo": "10-indicacao-nao-acompanha",
+      "titulo": "O achado: converter o lead não converte a indicação",
+      "texto": "Convertemos o lead em cliente — e a medição mostra o que acontece do outro lado: <strong>nada</strong>. A indicação continua qualificada, sem data de conversão.\n\nNão é esquecimento de quem opera: <em>nenhuma linha de código liga a conversão do lead a</em> <code>referrals</code>. E como o fechamento soma por data de conversão, uma indicação que ninguém creditar simplesmente nunca aparece para pagamento — sem erro, sem aviso."
+    },
+    {
+      "ato": "O cliente indica",
+      "arquivo": "11-creditar",
+      "titulo": "Creditar: onde uma pessoa decide",
+      "texto": "<strong>Creditar</strong> abre o quadro com duas perguntas: quanto, e <em>como</em> será creditada. O segundo campo é texto livre porque a resposta varia — desconto na próxima fatura, PIX, bônus de mensalidade.\n\nSó administrador vê este botão. Creditar é mexer em dinheiro de cliente."
+    },
+    {
+      "ato": "O cliente indica",
+      "arquivo": "12-creditada",
+      "titulo": "Creditada",
+      "texto": "Um clique grava três coisas de uma vez: o valor, a marca de aplicada e o status <strong>convertido</strong> com a data.\n\nAtenção ao que “aplicada” significa: <em>o valor foi decidido</em>, e não que o dinheiro saiu. Não existe estado intermediário — quem quiser saber o que já foi pago olha o fechamento, não esta tela."
+    },
+    {
+      "ato": "O cliente indica",
+      "arquivo": "13-link-do-cliente",
+      "titulo": "Agora sim, o link",
+      "texto": "Com a indicação existindo, o cartão ganha o botão <strong>Link</strong> — e aí dá para copiar e mandar para o cliente indicar de novo.\n\nÉ a outra ponta do achado do passo 03: o programa funciona bem para quem <em>já</em> indicou uma vez, e não tem porta de entrada para o primeiro."
+    },
+    {
+      "ato": "O parceiro indica",
+      "arquivo": "14-parceiro-novo",
+      "titulo": "Cadastrar o parceiro",
+      "texto": "<strong>Equipe › Indicadores › + Novo.</strong> Nome, contato, <strong>chave PIX</strong> — para onde vai a recompensa — e <strong>quanto se combinou pagar</strong> por indicação que fechar.\n\nO valor fica em branco quando não houve combinação, e isso é diferente de zero: zero diria “combinamos não pagar”."
+    },
+    {
+      "ato": "O parceiro indica",
+      "arquivo": "15-parceiro-salvo",
+      "titulo": "No cadastro",
+      "texto": "O parceiro entra ativo, com a recompensa à vista no cartão. A partir de agora ele aparece no seletor “Indicado por” de todo lead novo."
+    },
+    {
+      "ato": "O parceiro indica",
+      "arquivo": "16-lead-do-parceiro",
+      "titulo": "O lead que ele trouxe",
+      "texto": "<strong>Novo Lead</strong>, e no fim do formulário o campo <strong>Indicado por</strong>. Escolher o parceiro muda a origem do lead para “indicação” sozinho.\n\nAqui não há link nem página pública: o parceiro liga, manda no WhatsApp ou traz o cliente na porta, e quem registra é a sua equipe."
+    },
+    {
+      "ato": "O parceiro indica",
+      "arquivo": "17-lead-salvo",
+      "titulo": "O vínculo existe; a recompensa ainda não",
+      "texto": "O lead guarda para quem ele aponta, e nada mais. <strong>Lead em aberto não gera recompensa nenhuma</strong> — a mesma regra do resto do sistema: ninguém recebe por negócio que ainda não fechou."
+    },
+    {
+      "ato": "O parceiro indica",
+      "arquivo": "18-recompensa-congelada",
+      "titulo": "Ganhou: a recompensa congela",
+      "texto": "Convertido o lead, o valor combinado hoje é <strong>copiado para dentro do lead</strong> e nunca mais muda. Ele deixa de ser “o que combinamos com o parceiro” e passa a ser “o que devemos por este negócio”.\n\nTodo caminho que torna o lead ganho passa por aqui — cadastrar já ganho, editar, arrastar no funil, converter em cliente."
+    },
+    {
+      "ato": "O fechamento",
+      "arquivo": "19-fechamento-antes",
+      "titulo": "Fechamentos › Indicadores",
+      "texto": "O fechamento é por <strong>mês</strong>, e nasce vazio: ele não apura sozinho. O aviso no alto da tela já conta o que vai somar — as duas fontes, pela data da conversão."
+    },
+    {
+      "ato": "O fechamento",
+      "arquivo": "20-fechamento-apurado",
+      "titulo": "Os dois caminhos, lado a lado",
+      "texto": "<strong>Gerar / Atualizar</strong> apura o mês. O cliente aparece com R$ 50,00 e o parceiro com R$ 80,00, cada cartão marcado com a origem — <code>Cliente</code> ou <code>Parceiro</code>.\n\nEssa marca não é enfeite: os números de cliente e de parceiro são sequências separadas e <em>colidem</em>. Sem a origem, o parceiro nº 3 e o cliente nº 3 virariam a mesma linha — o defeito que já zerou um pagamento de técnico."
+    },
+    {
+      "ato": "O fechamento",
+      "arquivo": "21-pago",
+      "titulo": "Pagar",
+      "texto": "<strong>Pagar</strong> marca a linha como quitada, com data. O comprovante e a nota se anexam no próprio cartão.\n\nA recompensa do indicador tem <strong>uma única porta</strong>, e é esta. Vale dizer porque a comissão do vendedor tem duas — e em 04/09/2026 as duas foram usadas para a mesma comissão, pagando em dobro."
+    },
+    {
+      "ato": "O fechamento",
+      "arquivo": "22-congelado",
+      "titulo": "A prova de que o passado não se reescreve",
+      "texto": "Subimos o combinado do parceiro de R$ 80 para R$ 120 e mandamos apurar o mês de novo. O fechamento <strong>continuou R$ 80</strong>.\n\nÉ o que o congelamento do passo 18 garante: reajustar o que se paga a um parceiro não muda o que já foi apurado — e, principalmente, não faz um mês já pago passar a dizer que ainda se deve."
+    },
+    {
+      "ato": "O fechamento",
+      "arquivo": "23-programa-no-fim",
+      "titulo": "O ciclo do afiliado, fechado",
+      "texto": "De volta à tela de Indicações: a indicação está convertida, com a recompensa creditada, e o parceiro já recebeu.\n\nDo link enviado por um cliente até o dinheiro saindo, sem nenhuma etapa feita por fora do painel."
+    }
+  ],
+  "titulo_gravado": "O que esta rodada escreveu",
+  "gravado": [
+    [
+      "Cliente que indicou",
+      "#232 — PADARIA PÃO DOURADO LTDA"
+    ],
+    [
+      "Código de indicação",
+      "INDBCYC4VQU — nasceu com o cadastro",
+      "ok"
+    ],
+    [
+      "Indicação criada pelo link",
+      "#18 — MERCEARIA DOIS IRMÃOS",
+      "ok"
+    ],
+    [
+      "Lead do indicado",
+      "#1528 — origem: indicação",
+      "ok"
+    ],
+    [
+      "O indicado virou cliente",
+      "#233",
+      "ok"
+    ],
+    [
+      "Recompensa creditada",
+      "R$ 50,00 — decidida no botão Creditar",
+      "ok"
+    ],
+    [
+      "Parceiro cadastrado",
+      "#6 — DESPACHANTE ROTA LEGAL · PIX"
+    ],
+    [
+      "Recompensa congelada no lead",
+      "R$ 80,00 — na conversão",
+      "ok"
+    ],
+    [
+      "Fechamento de 2026-10",
+      "cliente R$ 50,00 + parceiro R$ 80,00",
+      "ok"
+    ],
+    [
+      "Pagamento",
+      "parceiro: pago",
+      "ok"
+    ],
+    [
+      "Combinado subiu para R$ 120",
+      "fechamento seguiu R$ 80",
+      "ok"
+    ]
+  ],
+  "fora": [
+    [
+      "Pagar a recompensa do cliente.",
+      "Só o parceiro foi quitado. A do cliente ficou creditada e em aberto de propósito, para a tela continuar mostrando os dois estados lado a lado."
+    ],
+    [
+      "Comprovante e nota fiscal.",
+      "Os dois se anexam no cartão do fechamento e não foram enviados — são arquivo de verdade, e não há nenhum que faça sentido numa empresa fictícia."
+    ],
+    [
+      "O indicado virando receita.",
+      "Ele virou cliente e parou aí. Placa, contrato, instalação e fatura são o outro roteiro — o do ciclo completo."
+    ],
+    [
+      "Cancelar e reabrir uma indicação.",
+      "Os botões existem no cartão (Cancelar, e Reabrir depois de cancelada) e não entram neste percurso."
+    ],
+    [
+      "Avisar o indicador.",
+      "Nenhuma mensagem é disparada para quem indicou — nem quando a indicação chega, nem quando a recompensa é creditada. Quem avisa é uma pessoa."
+    ]
+  ],
+  "tropecos": [
+    [
+      "Procurar o link na ficha do cliente.",
+      "Não está lá, e não está em lugar nenhum: o botão “Link” só existe dentro de um cartão de indicação já existente. Para entregar o primeiro link a um cliente, hoje, é preciso montá-lo à mão a partir do código dele — ou pedir para alguém consultar. É o buraco mais visível do programa."
+    ],
+    [
+      "Achar que converter o lead fecha a indicação.",
+      "Não fecha. A indicação só vira convertida quando alguém clica em Creditar, e é esse clique que grava a data que o fechamento usa. Uma indicação que trouxe cliente e nunca foi creditada não aparece em pagamento nenhum, sem nenhum aviso."
+    ],
+    [
+      "Ler “recompensa aplicada” como “recompensa paga”.",
+      "São a mesma gravação: o botão Creditar marca as duas coisas juntas. “Aplicada” quer dizer que o valor foi decidido. Para saber o que saiu do caixa, o lugar é Fechamentos."
+    ],
+    [
+      "Confundir as duas listas.",
+      "“Indicações” (CRM) é o caminho do cliente; “Indicadores” (Equipe) é o cadastro de parceiros. Nomes quase iguais, tabelas diferentes, e nenhuma linha em comum até o fechamento."
+    ],
+    [
+      "Mudar o valor combinado esperando corrigir o mês.",
+      "Não corrige: o valor congela no lead quando ele vira ganho. Para acertar um mês já apurado, mexa no fechamento, não no cadastro do parceiro."
+    ],
+    [
+      "Esperar que o indicado saiba que foi indicado.",
+      "A página agradece e acaba. Não há e-mail, não há WhatsApp, não há aviso ao indicador de que a indicação dele chegou. Se o programa depende de as pessoas voltarem a indicar, esse aviso é trabalho de alguém."
+    ]
+  ],
+  "rodape": "<p>Percorrido em <strong>09/10/2026</strong> contra <strong>painel.rastor.com.br</strong>, na empresa 66 (TESTE GERAL), por <code>scripts/roteiros/percorrer-afiliados.mjs</code> — 23 prints, os dois caminhos, um fechamento. O cliente, o indicado e o parceiro são fictícios, criados no próprio percurso; os identificadores mudam a cada rodada, e o que precisa continuar valendo é a ORDEM entre as etapas.</p><p>Cada quadro escuro sobre um print é uma medição feita no banco no instante daquela tela — verde quer dizer conferido. Foi assim que o achado do passo 10 apareceu: a tela não reclama de nada, e só a medição mostra que a indicação ficou para trás.</p><p>Irmão deste documento: <strong>Do Telefonema ao Caixa</strong>, que percorre o ciclo de um negócio do primeiro contato até a fatura paga.</p>"
+}

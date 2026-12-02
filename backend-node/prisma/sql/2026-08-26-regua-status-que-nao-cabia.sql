@@ -1,0 +1,48 @@
+-- dialeto: postgres
+
+-- QUATRO STATUS DA REGUA NAO CABIAM NA COLUNA
+--
+-- ─── Como isto apareceu ──────────────────────────────────────────────
+--
+-- Achado pelo teste de ponta a ponta escrito em 26/08/2026, ao percorrer o
+-- fluxo inteiro pela primeira vez. Nenhum teste de unidade o pegaria: eles
+-- trabalham sobre um `prisma` falso, e limite de coluna so existe no banco.
+--
+-- ─── O defeito ───────────────────────────────────────────────────────
+--
+-- `dunning_executions.status` era VARCHAR(20). Quatro dos valores que o
+-- proprio codigo grava passam disso:
+--
+--     26  plataforma_somente_leitura
+--     23  sem_integracao_whatsapp
+--     22  sem_integracao_traccar
+--     22  rastreamento_reativado
+--
+-- O INSERT falha, e ninguem tratava a falha nesse ponto: a excecao sobe por
+-- `aplicarPasso` -> `processarFatura` -> `runWorker` e ABORTA A RODADA INTEIRA
+-- da empresa. As faturas seguintes daquele dia nao recebem aviso nenhum, e o
+-- agendador registra so "regua de cobranca: empresa falhou".
+--
+-- ─── Por que era iminente, e nao teorico ─────────────────────────────
+--
+-- `plataforma_somente_leitura` e exatamente o que a suspensao grava quando
+-- `TRACKING_SOMENTE_LEITURA` esta ligada — que era o estado de producao no dia
+-- em que a regua e o passo de bloqueio foram ligados. E
+-- `rastreamento_reativado` e o status de SUCESSO do desbloqueio: o cliente
+-- pagava, o rastreamento voltava na plataforma, e o registro dessa volta
+-- falhava — deixando no historico "reativacao_falha" sobre uma reativacao que
+-- deu certo.
+--
+-- ─── Por que 40, e nao 30 ────────────────────────────────────────────
+--
+-- O maior valor de hoje tem 26. Trinta caberia por quatro caracteres, e a
+-- proxima combinacao de prefixo com sufixo estoura de novo — foi assim que
+-- este limite foi atingido. Quarenta e folga sem custo: em VARCHAR o
+-- PostgreSQL guarda o que existe, e nao o teto.
+--
+-- O gemeo para MariaDB e `-mariadb.sql`: o comando de alterar tipo de coluna
+-- nao e o mesmo nos dois bancos (`ALTER COLUMN ... TYPE` contra `MODIFY`), e
+-- marcar o arquivo como "ambos" faria o plano de volta falhar na primeira
+-- linha. Mesmo par de `2026-08-25-trilha-de-auditoria`.
+
+ALTER TABLE dunning_executions ALTER COLUMN status TYPE VARCHAR(40);

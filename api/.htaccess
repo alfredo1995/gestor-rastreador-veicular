@@ -1,0 +1,53 @@
+# ============================================================
+# RASTOR API - .htaccess - Security Hardened
+# ============================================================
+
+Options -Indexes -MultiViews
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Handle Authorization Header
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+    # Bloquear acesso direto a diretorios internos
+    RewriteRule ^config(/|$) - [F,L]
+    RewriteRule ^core(/|$) - [F,L]
+    RewriteRule ^models(/|$) - [F,L]
+    RewriteRule ^middleware(/|$) - [F,L]
+    RewriteRule ^services(/|$) - [F,L]
+    RewriteRule ^sql(/|$) - [F,L]
+    RewriteRule ^controllers(/|$) - [F,L]
+
+    # Bloquear arquivos PHP internos (exceto entry points permitidos)
+    RewriteRule ^autoload\.php$ - [F,L]
+    RewriteRule ^debug\.php$ - [F,L]
+
+    # Permitir apenas: index.php, migrations.php, encrypt-tool.php, test.html
+    # Redirect everything else to index.php (API router)
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^(.*)$ index.php [QSA,L]
+</IfModule>
+
+# Bloquear extensoes sensiveis
+<FilesMatch "\.(env|ini|log|sh|sql|bak|old|tmp|swp|dist|cfg|conf|yaml|yml|toml|md)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+</FilesMatch>
+
+# Bloquear autoload.php e debug.php
+<FilesMatch "^(autoload|debug)\.php$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+</FilesMatch>
+
+# Bloquear arquivos ocultos
+<FilesMatch "^\.">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+</FilesMatch>
