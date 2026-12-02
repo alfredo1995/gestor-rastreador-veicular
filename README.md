@@ -6,7 +6,7 @@ ERP SaaS multi-tenant para empresas de rastreamento veicular: cliente, veículo,
 rastreador, chip, contrato, fatura, ordem de serviço, régua de cobrança e
 relatórios.
 
-**Em produção:** https://painel.rastor.com.br
+**Em produção:** https://gestor-rastreamento-veicular.vercel.app
 
 > O RASTOR ** conversa por API com plataformas de rastreamentos e
 > cuida de tudo que vem depois — o cadastro, o dinheiro e a operação.
