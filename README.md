@@ -8,8 +8,7 @@ relatórios.
 
 **Em produção:** https://painel.rastor.com.br
 
-> O RASTOR **não recebe posição de GPS nem decodifica protocolo de rastreador.**
-> Ele conversa por API com a plataforma de rastreamento (Traccar / TrackMax) e
+> O RASTOR ** conversa por API com plataformas de rastreamentos e
 > cuida de tudo que vem depois — o cadastro, o dinheiro e a operação.
 
 ---
