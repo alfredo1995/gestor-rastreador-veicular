@@ -210,9 +210,3 @@ automático nem `.git` em `/opt/rastor`; confira `codigo.commit` em `GET /api/he
 | Variável de ambiente ignorada | Não foi declarada no `docker-compose.yml` |
 
 ---
-
-Software proprietário. Todos os direitos reservados.
-=======
-# rastor-veicular-novo
-RASTOR ERP SaaS multi-tenant para rastreamento veicular - versao limpa (remocao de referencias a william)
->>>>>>> ded488841cd32af1a3709deb3e54e0e43ea4006f
