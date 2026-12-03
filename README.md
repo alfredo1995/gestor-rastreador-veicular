@@ -8,7 +8,7 @@ relatórios.
 
 **Em produção:** https://gestor-rastreamento-veicular.vercel.app
 
-> O RASTOR ** conversa por API com plataformas de rastreamentos e
+> O GESTOR ** conversa por API com plataformas de rastreamentos e
 > cuida de tudo que vem depois — o cadastro, o dinheiro e a operação.
 
 ---
